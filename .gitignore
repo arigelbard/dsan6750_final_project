@@ -1,2 +1,4 @@
 data/
 .quarto/
+/.quarto/
+**/*.quarto_ipynb

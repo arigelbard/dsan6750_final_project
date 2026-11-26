@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>final_project</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-dbab97eabfcaea9af2a02b245a501eeb.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script async="" src="https://hypothes.is/embed.js"></script>
+<script>
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    document.body.classList.add('hypothesis-enabled');
+  });
+</script>
+
+
+<meta name="citation_title" content="final_project">
+<meta name="citation_author" content="Ari Gelbard">
+<meta name="citation_language" content="en">
+<meta name="citation_reference" content="citation_title=Centros clandestinos de detención; citation_author=Poblaciones; citation_fulltext_html_url=https://poblaciones.org/2019/06/28/centros-clandestinos-de-detencion/;">
+<meta name="citation_reference" content="citation_title=The Social Bases of Political Parties in Argentina, 1912-2003; citation_abstract=To what extent has the Argentine party system been polarized along class lines? The political historiography gives mixed and contradictory answers to this question. We explore the social bases of Argentina’s political parties using an original database, the most comprehensive database of Argentine elections yet assembled, and new methods of ecological inference that yield more reliable results than previous analyses. We identify two distinct party systems, one in place between 1912 and 1940, the other emerging after 1946. The first party system was not consistently class based, but the second was, with the Radical Party representing the middle classes and the Peronists, workers and the poor. Still, there were important exceptions. Lower-class support for the Peronists, as proxied by literacy rates, declined during Perón’s exile, which implies that the party had trouble mobilizing lower-class illiterate voters. Since the return to democracy in 1983, class polarization has again found some expression in the party system. /// ¿Cuán polarizado por clase socioeconómica ha sido el sistema partidario en la Argentina? La historiografía política nos ofrece respuestas variadas y contradictorias a esta pregunta. En este trabajo exploramos las bases sociales de los partidos políticos argentinos usando una base de datos original, la más completa de elecciones argentinas que se haya construido. Además aplicamos métodos novedosos de inferencia ecológica que producen resultados más confiables que estudios anteriores. Identificamos dos sistemas partidarios distintos, uno existente entre 1912 y 1940, y el otro surgiendo después del 1946. El primer sistema partidario no fue consistentemente basado en las clases sociales, pero el segundo sí lo fue, con el partido radical representando las clases medias y el peronista las clases trabajadoras y pobres. Sin embargo, hubo excepciones. El apoyo que la clase baja dio al peronismo, medido con tazas de alfabetismo como proxy, declinó durante el exilio de Juan Perón, sugiriendo que el partido no pudo movilizar votantes analfabetos pobres. Desde la transición democrática en el 1983, la polarización económica ha vuelto a ser expresada en el sistema partidario.; citation_author=Noam Lupu; citation_author=Susan C. Stokes; citation_publication_date=2009; citation_cover_date=2009; citation_year=2009; citation_fulltext_html_url=https://www.jstor.org/stable/20488169; citation_issue=1; citation_issn=0023-8791; citation_volume=44; citation_firstpage=58; citation_lastpage=87; citation_journal_title=Latin American Research Review; citation_publisher=The Latin American Studies Association;">
+<meta name="citation_reference" content="citation_title=La última dictadura militar argentina; citation_abstract=La dictadura impuesta en 1976 por las Fuerzas Armadas con apoyo civil tuvo varias fases y atravesó tensiones entre diversas visiones sobre la economía y el Estado. A diferencia de dictaduras como la chilena, en Argentina las Fuerzas Armadas ejercieron un poder colegiado entre las tres armas. A 40 años de la restauración democrática, resulta aún importante volver sobre los objetivos del golpe, sus dimensiones económicas y sociales regresivas y sus tecnologías represivas, y sobre los vínculos entre la sociedad y el régimen militar.; citation_author=Gabriela Águila; citation_publication_date=2023-12; citation_cover_date=2023-12; citation_year=2023; citation_fulltext_html_url=https://www.nuso.org/articulo/308-la-ultima-dictadura-militar-argentina/; citation_journal_title=Nueva Sociedad  Democracia y política en América Latina;">
+<meta name="citation_reference" content="citation_title=Peronism; citation_abstract=Peronism is one of the main social and political movements in contemporary Argentina. It owes its name to its founder Juan Domingo Perón – three-time president of Argentina (1946–1952, 1952–1955, and 1973–1974). Peronism is a national-populist movement related to the first incorporation of laborers into Argentina’s political arena. The movement since then has evolved and diversified. The origins, ideology, internal organization, popular culture, and transformations until the present are analyzed here.; citation_author=Federico M. Rossi; citation_publication_date=2022; citation_cover_date=2022; citation_year=2022; citation_fulltext_html_url=https://onlinelibrary.wiley.com/doi/abs/10.1002/9780470674871.wbespm366.pub2; citation_doi=10.1002/9780470674871.wbespm366.pub2; citation_isbn=978-0-470-67487-1; citation_firstpage=1; citation_lastpage=4; citation_inbook_title=The Wiley-Blackwell Encyclopedia of Social and Political Movements;">
+<meta name="citation_reference" content="citation_title=Políticas de shock en la agonía del estado peronista: El Rodrigazo y el Mondelliazo<BR>[Shock policies in the agony of the Peronist state: The Rodrigazo and the Mondelliazo]; citation_abstract=Within the economic policies implemented by the six Economy Ministers of the Peronist government of 1973-1976 there exist two cases in which shock policies or shock adjustments were done with the aim to correct the problems that the Argentinean economy was suffering. those were the shock programs implemented by Minsiters Celestino Rodrigo (June 1975-July 1975) and Emilio Mondelli (February 1976- March 1976). Among the problems that they had to face there was a huge crisis in the commercial balance (partially provoked by international factors), a fiscal crisis and a slowdown in economic growth. the more relevant aspects of this adjustement plan was the intention of doing the adjustment cutting real wages through an increase in public services prices and wages freeze. This adjustment plans had a huge impact on investment (particullarly the Rodrigazo) and on economic activity. The failure of both plans lead to a deepening of the political crisis, to an inflationary spiral and to a recession. This determined the beginning of the end of the import sustitution industrialization in Argentina. this change in economic pattern will be later emphasized by the militar govenment that took the power through a Coup D´Etat on March 24, 1976, implementing an economic model based on capital and financial rent instead of production.; citation_author=Federico Marongiu; citation_publication_date=2006-07; citation_cover_date=2006-07; citation_year=2006; citation_fulltext_html_url=https://ideas.repec.org//p/pra/mprapa/6338.html; citation_journal_title=MPRA Paper; citation_publisher=University Library of Munich, Germany;">
+<meta name="citation_reference" content="citation_title=Actitudes sociales en dictadura: Entre la oposición y la resistencia. Argentina (1976-1983); citation_abstract=xx; citation_author=Gabriela Gomes; citation_author=Camillo Robertini; citation_publication_date=2026-03; citation_cover_date=2026-03; citation_year=2026; citation_fulltext_html_url=https://www.sociohistorica.fahce.unlp.edu.ar/article/view/SHe273; citation_issue=57; citation_doi=10.24215/18521606e273; citation_issn=1852-1606; citation_firstpage=e273; citation_lastpage=e273; citation_journal_title=Sociohistórica;">
+<meta name="citation_reference" content="citation_title=Argentina’s Trials: New Ways of Writing Memory; citation_abstract=The last Argentine dictatorship (1976–1983) left a legacy of an estimated 30,000 desaparecidos (disappeared people). Three decades later, the wall of impunity is now being torn down. Trials are spreading across Argentina and hundreds of repressors are being judged. These trials are public spaces for collective memory making, political arenas for competing memory battles, and forums in which new information and perspectives about what happened under state terrorism continually emerge. Through the testimonies of survivors and the claims of the defense teams we gain new knowledge about the level and scope of the human rights abuses, how the repressive apparatus worked, the everyday “normality” of state terrorism, and society’s complicity.; citation_author=Susana Kaiser; citation_publication_date=2015-05; citation_cover_date=2015-05; citation_year=2015; citation_fulltext_html_url=https://journals.sagepub.com/doi/10.1177/0094582X15570885; citation_issue=3; citation_doi=10.1177/0094582X15570885; citation_issn=0094-582X, 1552-678X; citation_volume=42; citation_firstpage=193; citation_lastpage=206; citation_journal_title=Latin American Perspectives;">
+<meta name="citation_reference" content="citation_title=El final del silencio. Dictadura, sociedad y derechos humanos en la transición (Argentina, 1979-1983); citation_abstract=Marina Franco, El final del silencio. Dictadura, sociedad y derechos humanos en la transición (Argentina, 1979-1983), Buenos Aires, FCE, 2018, 411 páginas; citation_author=Marina Franco; citation_publication_date=2020-06; citation_cover_date=2020-06; citation_year=2020; citation_doi=10.48160/18520499prismas24.1157; citation_volume=24; citation_firstpage=345; citation_lastpage=347; citation_journal_title=Prismas - Revista de historia intelectual;">
+<meta name="citation_reference" content="citation_title=Nunca más : The report of the Argentine National Commission on the Disappeared ; with an introduction by Ronald Dworkin; citation_abstract=xxviii, 463 p., [16] p. of plates : 23 cm; Translation of: Nunca más; Includes index; &quot;In association with Index on Censorship, London.&quot;; citation_author=Comisión Nacional sobre la Desaparición de Personas (CONADEP); citation_publication_date=1986; citation_cover_date=1986; citation_year=1986; citation_fulltext_html_url=http://archive.org/details/nuncamsreportofa0000arge; citation_isbn=978-0-374-22350-2;">
+<meta name="citation_reference" content="citation_title=Registro Unificado de Víctimas del Terrorismo de Estado; citation_abstract=####Base de datos con información actualizada sobre víctimas del accionar represivo ilegal del Estado argentino y centros clandestinos de detención El Registro tiene a su cargo la elaboración y actualización permanente de una base de datos de alcance nacional y carácter federal, con información sistematizada sobre las víctimas del accionar represivo ilegal del Estado argentino.; citation_publication_date=2022-06; citation_cover_date=2022-06; citation_year=2022; citation_fulltext_html_url=https://www.argentina.gob.ar/derechoshumanos/ANM/rutve; citation_journal_title=Argentina.gob.ar;">
+<meta name="citation_reference" content="citation_title=Poder y desaparición: Los campos de concentración en Argentina; citation_author=Pilar Calveiro; citation_publication_date=1998; citation_cover_date=1998; citation_year=1998; citation_isbn=978-950-581-185-4; citation_series_title=Puñaladas;">
+<meta name="citation_reference" content="citation_title=El “adentro” y el “afuera” durante el cautiverio en la ESMA. Apuntes para repensar la desaparición forzada de personas; citation_abstract=At the clandestine detention center in the Argentine Navy Mechanics School (ESMA), was installed a specific system of imprisonment, the so called “recuperation process”, that include a method for the kidnapped to go in and out which meant new ways of spreading the &quot;disappearing power&quot;. Based on survivors’ testimonies, this article studies all these movements, from three work logics: the repressive, the political, and the economic. This analysis allows us to rethink the concept of enforced disappearance and the &quot;disappearing power&quot;, as shown by the space and social fabrics built in imprisonment.; citation_author=Claudia Feld; citation_publication_date=2019-09; citation_cover_date=2019-09; citation_year=2019; citation_fulltext_html_url=https://www.sociohistorica.fahce.unlp.edu.ar/article/view/SHe087; citation_issue=44; citation_doi=10.24215/18521606e087; citation_issn=1852-1606; citation_firstpage=e087; citation_lastpage=e087; citation_journal_title=Sociohistórica;">
+<meta name="citation_reference" content="citation_title=Según un organismo oficial, hay 6348 casos registrados de desaparecidos en la dictadura; citation_abstract=El Registro Unificado de Víctimas del Terrorismo de Estado, dependiente del Ministerio de Justicia, informó la cifra a pedido de una ONG. En tanto, indicó uqe para el periodo 1973-1983 el número asciende a 8571.; citation_author=El Cronista; citation_publication_date=2016-11; citation_cover_date=2016-11; citation_year=2016; citation_fulltext_html_url=https://www.cronista.com/economia-politica/segun-un-organismo-oficial-hay-6348-casos-registrados-de-desaparecidos-en-la-dictadura/; citation_journal_title=El Cronista;">
+<meta name="citation_reference" content="citation_title=Sitios de Memoria; citation_abstract=Son aquellos lugares que funcionaron como **centros clandestinos de detención** (CCD) o donde sucedieron hechos emblemáticos vinculados al accionar del terrorismo de Estado hasta el 10 de diciembre de 1983. Los sitios constituyen hoy, entre otros testimonios, prueba judicial en los juicios por delitos de lesa humanidad.; citation_publication_date=2017-08; citation_cover_date=2017-08; citation_year=2017; citation_fulltext_html_url=https://www.argentina.gob.ar/derechoshumanos/sitiosdememoria/centrosclandestinos; citation_journal_title=Argentina.gob.ar;">
+<meta name="citation_reference" content="citation_title=Arquitectura para disciplinar. Reconstruyendo el funcionamiento de la base militar de Santa Lucia, Tucumán-Argentina. (1975-1983); citation_abstract=The Santa Lucía base, Dpto. Monteros, Tucumán functioned as a clandestine detention center (CCD) between February 1975 and 1982. Hundreds of residents and their families passed through it, the vast majority of whom were former workers of the Santa Lucia sugar mill and the sugar colonies linked to it. Based on the archaeological survey work and crossing interviews with survivors between 2014 and 2019, we present an extension of the reconstruction of the use of the facilities of the old mill as part of the CCD carried out in previous works (2014, 2015). Through an analysis of constructive form, visibility and movement, it was analyzed how the space of the old mill was restructured for operation. The hypothesis is that certain modifications were made for greater control of the space and of the detainees within it, as a panopticon. We present new data on features of CCD that have previously gone unreported. From what has been done, we want to contribute to the reflection on the close link between space and traumatic memory, between architecture and control of the bodies of the detained-disappeared, and the role of professionals in these contexts.; citation_author=Constanza Cattaneo; citation_publication_date=2022-12; citation_cover_date=2022-12; citation_year=2022; citation_fulltext_html_url=https://revistas.unc.edu.ar/index.php/antropologia/article/view/36085; citation_issue=3; citation_doi=10.31048/1852.4826.v15.n3.36085; citation_issn=1852-4826; citation_volume=15; citation_firstpage=07; citation_lastpage=20; citation_journal_title=Revista del Museo de Antropología;">
+<meta name="citation_reference" content="citation_title=El Ejército y la Armada en la estructura represiva a escala local : Bahía Blanca durante la última dictadura militar argentina; citation_abstract=Durante la última dictadura militar, Bahía Blanca era un territorio sitiado por fuerzas castrenses que contaban con los recursos necesarios para diagramar y poner en ejecución un complejo y articulado plan represivo. Dentro de esa arquitectura, el Ejército y la Armada ocuparon una posición central y estratégica. El presente artículo se centra en el arma terrestre y en la marina a escala local/regional, con el objetivo de identificar la normativa que dio marco a sus prácticas, las unidades disponibles para su despliegue represivo en el territorio, los acuerdos que realizaron en lo atinente al área de inteligencia y algunas de las disputas interfuerza que las atravesaron.&amp;nbsp;&amp;nbsp; La investigación se inscribe en el campo de estudios sobre la represión y dialoga de forma preferente con las líneas de trabajo que se ocupan de analizar el despliegue represivo del Ejército y la Armada durante la última dictadura militar.&amp;nbsp; El corpus fontanal está conformado por normativa militar, leyes y decretos, expedientes judiciales e informes de inteligencia.; citation_author=María Lorena Montero; citation_publication_date=2026-06; citation_cover_date=2026-06; citation_year=2026; citation_fulltext_html_url=https://perspectivasbonaerenses.cic.gba.gob.ar/index.php/revista/article/view/73; citation_issue=2; citation_doi=10.5281/zenodo.20848585; citation_issn=3072-9408; citation_volume=1; citation_firstpage=280; citation_lastpage=301; citation_journal_title=Perspectivas Bonaerenses. Revista de Humanidades y Ciencias Sociales de la provincia de Buenos Aires;">
+<meta name="citation_reference" content="citation_title=Archaeology of State Terrorism: Exploring the Territorial Strategies of Clandestine Repression in Argentina (1976–1983); citation_author=Bruno Alessandro Rosignoli; citation_publication_date=2015-09; citation_cover_date=2015-09; citation_year=2015; citation_fulltext_html_url=https://ri.conicet.gov.ar/items/60618aa4-91d5-4b85-9a89-e300ac7fa541; citation_issn=1555-8622; citation_volume=11; citation_firstpage=144; citation_lastpage=168; citation_journal_title=Archaeologies; citation_publisher=Springer;">
+<meta name="citation_reference" content="citation_title=Trayectorias de un espacio de reclusión. La ex Alcaidía de Roque Sáenz Peña – Chaco; citation_abstract=Durante la última dictadura militar en Argentina (1976-1983), los detenidos-desaparecidos fueron luego de secuestrados, desplazados a lo largo y ancho del país. La junta militar organizó en todo el territorio nacional una red de circuitos de centros clandestinos de detención por donde circulaban los detenidos-desaparecidos. Esta red de centros, organizado desde el estado y llevado a cabo por los grupos de tareas, tenía el fin de eliminar físicamente a los opositores políticos. Los centros clandestinos de detención como parte de plan sistemático de exterminio constituyeron una herramienta indispensable para cumplir tal fin.El objetivo general de este artículo consiste en reconstruir la historia de la Ex alcaidía de Roque Saenz Peña y avanzar en indagar el rol que cumplió durante la década del 70 como dispositivo represivo clandestino a la vez que parte del circuito represivo de la provincia de Chacho y del Noreste Argentino. A través del análisis de diferentes fuentes de información primarias-entrevistas a vecinos y sobrevivientes- y secundarias, y la integración de estas con el análisis de la espacialidad del sitio. El estudio de la espacialidad y materialidad de los Centros Clandestinos de Detención Tortura y Exterminio (CCDTyE) constituyen un aporte importante a la hora de reconstruir este período histórico marcando por la clandestinidad y las practicas de ocultamiento posteriores.; citation_author=Constanza Cattaneo; citation_publication_date=2018; citation_cover_date=2018; citation_year=2018; citation_fulltext_html_url=https://www.aacademica.org/urbania/64; citation_volume=7; citation_firstpage=21; citation_lastpage=46; citation_journal_title=Urbania. Revista latinoamericana de arqueología e historia de las ciudades;">
+<meta name="citation_reference" content="citation_title=Responsabilidad empresarial en delitos de lesa humanidad: Represión a trabajadores durante el terrorismo de Estado; citation_author=Ministerio de Justicia y Derechos Humanos de la Nación; citation_publication_date=2015; citation_cover_date=2015; citation_year=2015; citation_fulltext_html_url=https://www.argentina.gob.ar/sites/default/files/empresas_tomo_1-digital_infojus.pdf;">
+<meta name="citation_reference" content="citation_title=Of Victims and Executioners: Argentine State Terror, 1975-1979; citation_abstract=Scholars have found that state terror has been employed frequently against subdued, if not fully compliant, populations. Scholars have argued that regimes may attack groups whose characteristics seem incongruent with their own ideological agendas. Having fully internalized a set of doctrines, and being prone to exaggerate the extent and depth of the security threats facing them, authoritarian regimes may provoke long periods of unrestrained, disproportionate and unnecessary state terror. Drawing from the recent scholarly attempts to stipulate the conditions associated with the appearance of state terror, we delineate two major ideologies which have guided the Argentine military to perpetrate state terror as standard policy. In national security and free market ideologies, we claim, the Argentine rulers of the Proceso period found the rationale for making the disappearance of real and perceived adversaries a daily governmental routine. Combined, these ideologies provided motives to sustain high levels of repression and guidelines to select its victims. We examine social characteristics of the victims of Argentine state terror and analyze organizational and legal forms of coercion to reveal patterns that are consistent with ideological predispositions. We then demonstrate that individuals suffered a greater probability of victimization if they were members of particular trade unions perceived by the government to have obstructed its achievement of economic and security goals. These and other trends lead us to conclude that ideology was a motivating force behind the infamous Argentine &quot;Dirty War.&quot;; citation_author=David Pion-Berlin; citation_author=George A. Lopez; citation_publication_date=1991; citation_cover_date=1991; citation_year=1991; citation_fulltext_html_url=https://www.jstor.org/stable/2600389; citation_issue=1; citation_doi=10.2307/2600389; citation_issn=0020-8833; citation_volume=35; citation_firstpage=63; citation_lastpage=86; citation_journal_title=International Studies Quarterly; citation_publisher=[Oxford University Press, The International Studies Association];">
+<meta name="citation_reference" content="citation_title=Represión estatal y sindical contra la lucha obrera: La huelga de Hipasam (1975) y Guilford (1976). Sierra Grande y Comodoro Rivadavia, Patagonia argentina; citation_abstract=In this investigation, we analyze two strikes developed in the Argentine Patagonia, between 1975 and 1976. These processes of struggle shocked the cities and regions in which took place, involving other labour groups and suffering a harsh repressive response from the State. It had the support of the union leaderships that formally represented the workers in struggle. The article proposes relevant debates for the recent history of Argentina and its historiography: the role of union leader in the repression against the struggling worker movement, the lines of continuity between the constitutional government before 1976 and the dictatorship, and the regional specificities of the mechanisms implemented by the repressive system. We use various sources: press, official documents, interviews and bibliographic survey, among others.; citation_author=Gonzalo Pérez Álvarez; citation_author=Natalí Narváez; citation_publication_date=2022-03; citation_cover_date=2022-03; citation_year=2022; citation_fulltext_html_url=https://www.sociohistorica.fahce.unlp.edu.ar/article/view/she157; citation_issue=49; citation_doi=10.24215/18521606e157; citation_issn=1852-1606; citation_firstpage=e157; citation_lastpage=e157; citation_journal_title=Sociohistórica;">
+<meta name="citation_reference" content="citation_title=Ideology and state terror: How officer beliefs shaped repression during Argentina’s “Dirty War”; citation_abstract=How does ideology influence state terror? Studies on state repression have looked at the leaders’ decisionmaking to explain how much violence states use against internal enemies. However, government leaders usually rely on their security forces to produce violence. I argue that distinct ideological beliefs within the military apparatus produce different levels of repression even if leaders are determined to terrorize the population. I expect officers who share the ideology of their leader to willingly execute the government’s repressive program, while officers who do not share the leader’s convictions refuse to terrorize civilians. I study these dynamics in the case of Argentina’s Dirty War (1975–81) during which the government tasked its ideologically divided army with a nationwide terror campaign. Combining qualitative and quantitative data from historical sources, I identify the ideological beliefs and repressive behavior of military commanders. Consistent with my expectation, I find that loyal nationalist officers in the infantry, artillery, and communications branch of the army perpetrated significantly more violence than liberal cavalry officers who rejected the junta’s terror program. The results demonstrate that ideological beliefs within the state’s security apparatus can lead to violent outcomes that deviate from government orders.; citation_author=Adam Scharpf; citation_publication_date=2018; citation_cover_date=2018; citation_year=2018; citation_fulltext_html_url=https://www.jstor.org/stable/48596166; citation_issue=2; citation_issn=0022-3433; citation_volume=55; citation_firstpage=206; citation_lastpage=221; citation_journal_title=Journal of Peace Research; citation_publisher=Sage Publications, Inc.;">
+<meta name="citation_reference" content="citation_title=The Geography of Repression and Opposition to Autocracy; citation_abstract=State repression is a prominent feature of nondemocracies, but its effectiveness in quieting dissent and fostering regime survival remains unclear. We exploit the location of military bases before the coup that brought Augusto Pinochet to power in Chile in 1973, which is uncorrelated to precoup electoral outcomes, and show that counties near these bases experienced more killings and forced disappearances at the hands of the government during the dictatorship. Our main result is that residents of counties close to military bases both registered to vote and voted “No” to Pinochet’s continuation in power at higher rates in the crucial 1988 plebiscite that bolstered the democratic transition. Potential mechanisms include informational frictions on the intensity of repression in counties far from bases and shifts in preferences caused by increased proximity to the events. Election outcomes after democratization show no lasting change in political preferences.; citation_author=Maria Angélica Bautista; citation_author=Felipe González; citation_author=Luis R. Martínez; citation_author=Pablo Muñoz; citation_author=Mounu Prem; citation_publication_date=2023; citation_cover_date=2023; citation_year=2023; citation_fulltext_html_url=https://onlinelibrary.wiley.com/doi/abs/10.1111/ajps.12614; citation_issue=1; citation_doi=10.1111/ajps.12614; citation_issn=1540-5907; citation_volume=67; citation_firstpage=101; citation_lastpage=118; citation_journal_title=American Journal of Political Science;">
+</head>
+
+<body class="quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">final_project</h1>
+          </div>
+
+    
+    <div class="quarto-title-meta-container">
+      <div class="quarto-title-meta-column-start">
+            <div class="quarto-title-meta-author">
+          <div class="quarto-title-meta-heading">Author</div>
+          <div class="quarto-title-meta-heading">Affiliation</div>
+          
+                <div class="quarto-title-meta-contents">
+            <p class="author">Ari Gelbard </p>
+          </div>
+                <div class="quarto-title-meta-contents">
+                    <p class="affiliation">
+                        Georgetown University
+                      </p>
+                  </div>
+                    </div>
+        
+        <div class="quarto-title-meta">
+
+                      
+          
+                
+              </div>
+      </div>
+      <div class="quarto-title-meta-column-end quarto-other-formats-target">
+      <div class="quarto-alternate-formats"><div class="quarto-title-meta-heading">Other Formats</div><div class="quarto-title-meta-contents"><p><a href="index.docx"><i class="bi bi-file-word"></i>MS Word</a></p></div><div class="quarto-title-meta-contents"><p><a href="index-meca.zip" data-meca-link="true"><i class="bi bi-archive"></i>MECA Bundle</a></p></div></div></div>
+    </div>
+
+
+
+    <div class="quarto-other-links-text-target">
+    </div>  </div>
+</header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#abstract" id="toc-abstract" class="nav-link active" data-scroll-target="#abstract">Abstract</a></li>
+  <li><a href="#literature-review" id="toc-literature-review" class="nav-link" data-scroll-target="#literature-review">Literature Review</a></li>
+  <li><a href="#section" id="toc-section" class="nav-link" data-scroll-target="#section">Section</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+  
+
+
+<section id="abstract" class="level2">
+<h2 class="anchored" data-anchor-id="abstract">Abstract</h2>
+<p>On March 24, 1976, the Armed Forces in Argentina overthrew the constitutional government led by María Estela Martínez de Perón and established a military dictatorship over the country. Over the next few years, the government ran a systematic campaign of forced disappearance in which thousands of people were taken to clandestine detention centers (CCDs) spread across the country. This project will use spatial point pattern analysis to investigate whether the locations of these centers simply tracked where people lived, or whether they reflect where the government saw political threats based on the political ideology of an area, or something else.</p>
+<p>The main dataset is the 2014 Registro Unificado de Victimas del Terrorismo del Estado (RUVTE) registry of CCDs, compiled by Argentina’s Ministry of Justice and Human Rights. It contains 676 sites with latitude and longitude, of which 624 are marked as corroborated. For political ideology, the data comes from Lupu &amp; Stokes’ 2009 paper “The Social Bases of Political Parties in Argentina, 1912-2003” which has data on election results by departamento (similar to a US county) over time. I also have data from the RUVTE on the victims themselves, however, precise locations of disappearances are not known so this data would be aggregated at the departamento level.</p>
+<p>To start, I will focus on the greater Buenos Aires area which has 52 CCDs, and then, if time allows, expand to other provinces like Tucuman, which has an unusually high concentration of centers. I will map CCD locations and compute global and local Moran’s I on departamento-level CCD rates per capita. For the formal test, I will estimate the intensity function under a null model in which CCD intensity depends only on population density. I will run 999 Monte Carlo simulations of that model and compare the observed intensity and the inhomogeneous pair correlation function against the simulation. Then, I will add the political covariates to see whether they account for the remaining structure. Victim data can potentially be used to check whether centers and victims are distributed alike.</p>
+<p>This analysis will have several limitations. The registry likely undercounts sites, and discovery may be biased toward areas with more survivor testimony. Many CCDs operated inside pre-existing police and military facilities, so their locations may reflect existing infrastructure rather than deliberate placement. Also, the most recent electoral data predates the dictatorship (1973), and Peronist vote share is an imperfect proxy for ideology given the movement’s internal divisions.</p>
+</section>
+<section id="literature-review" class="level2">
+<h2 class="anchored" data-anchor-id="literature-review">Literature Review</h2>
+<p>Outline: - Paragraph 1: History and motivation - Paragraphs 2-3: Existing research (maybe one paragraph on regular analysis and another on spatial) - Paragraph 4: What I’m doing differently</p>
+<p>On March 24, 1976, the Armed Forces in Argentina overthrew the constitutional government led by María Estela Martínez de Perón and established a military dictatorship over the country <span class="citation" data-cites="aguila_ultima_2023">(<a href="#ref-aguila_ultima_2023" role="doc-biblioref">Águila 2023</a>)</span>. In the years leading up to the coup, political violence increased due to a combination of armed conflict, state-sanctioned repression, and an economic crisis. Leftist guerrilla groups were carrying out armed attacks, the government had authorized the military to “annihilate subversion” throughout the country, and a failed economic adjustment in 1975 had triggered rising inflation and a recession <span class="citation" data-cites="aguila_ultima_2023 marongiu_politicas_2006">(<a href="#ref-aguila_ultima_2023" role="doc-biblioref">Águila 2023</a>; <a href="#ref-marongiu_politicas_2006" role="doc-biblioref">Marongiu 2006</a>)</span>. By the time the armed forces took power, the government had almost no public support or political legitimacy, and there was little to no resistance to the coup <span class="citation" data-cites="aguila_ultima_2023">(<a href="#ref-aguila_ultima_2023" role="doc-biblioref">Águila 2023</a>)</span>. Many Argentines initially received the coup with a sense of relief. After years of political violence and economic instability, broad sectors of society, particularly the middle classes, viewed military rule as a response to their demand for order and stability. Popular magazines reinforced this view by framing the coup as a “necessary” solution to the political crisis and portraying guerrilla violence as a threat to society as a whole <span class="citation" data-cites="gomes_actitudes_2026">(<a href="#ref-gomes_actitudes_2026" role="doc-biblioref">Gomes and Robertini 2026</a>)</span>. Behind this image of order, however, the junta carried out a campaign of clandestine repression against anyone it considered “subversive,” kidnapping people, holding and torturing them in secret detention centers, and refusing to acknowledge that they had ever been detained <span class="citation" data-cites="calveiro_poder_1998">(<a href="#ref-calveiro_poder_1998" role="doc-biblioref">Calveiro 1998</a>)</span>. Over time, this support eroded. Mothers of the disappeared began publicly demanding information about their children, the economy fell into another severe crisis, and Argentina’s defeat by the United Kingdom in the 1982 Malvinas (Falklands) War destroyed what remained of the regime’s legitimacy, forcing it to call elections and return power to a civilian government in December 1983 <span class="citation" data-cites="franco_final_2020">(<a href="#ref-franco_final_2020" role="doc-biblioref">Franco 2020</a>)</span>. After the return to democracy, the new government created the National Commission on the Disappearance of Persons (CONADEP) to investigate the fate of the disappeared, and its work, along with that of later state registries, has made it possible to identify and locate hundreds of the detention centers used during the dictatorship <span class="citation" data-cites="comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986 noauthor_registro_2022">(<a href="#ref-comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986" role="doc-biblioref">Comisión Nacional sobre la Desaparición de Personas (CONADEP) 1986</a>; <a href="#ref-noauthor_registro_2022" role="doc-biblioref"><span>“Registro <span>Unificado</span> de <span>Víctimas</span> Del <span>Terrorismo</span> de <span>Estado</span>”</span> 2022</a>)</span>.</p>
+<!-- The violence that led to the coup is closely tied to Peronism, the political movement founded by Juan Domingo Perón, who served as Argentina’s president from 1946 to 1955. Peronism is generally described as a national-populist movement built on bringing the working class into national politics for the first time, and Perón’s governments expanded wages, labor rights, and the power of trade unions (Wiley-Blackwell Encyclopedia, n.d.). After a military coup removed Perón in 1955, the movement was banned from politics for nearly two decades (Rostica, 2011). -->
+<p>The clandestine detention centers (<em>centros clandestinos de detención</em>, CCDs) were the core of the dictatorship’s system of forced disappearance. <span class="citation" data-cites="calveiro_poder_1998">Calveiro (<a href="#ref-calveiro_poder_1998" role="doc-biblioref">1998</a>)</span>, a political scientist who was held in three of these centers, states that they functioned as concentration camps, where people were held in secret, tortured, and killed, while the state denied any knowledge of their whereabouts. The vast majority of CCDs were adapted from existing infrastructure like military bases, police stations, and prisons, some of which had already been used for repression before the coup <span class="citation" data-cites="noauthor_sitios_2017 aguila_ultima_2023">(<a href="#ref-noauthor_sitios_2017" role="doc-biblioref"><span>“Sitios de <span>Memoria</span>”</span> 2017</a>; <a href="#ref-aguila_ultima_2023" role="doc-biblioref">Águila 2023</a>)</span>. The first systematic effort to document this network came from CONADEP, which gathered 7,380 files of testimony from relatives, survivors, and members of the security forces. From these, it identified approximately 340 CCDs and estimated that 8,960 people remained missing <span class="citation" data-cites="comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986">(<a href="#ref-comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986" role="doc-biblioref">Comisión Nacional sobre la Desaparición de Personas (CONADEP) 1986</a>)</span>. Later research has substantially expanded these figures. <span class="citation" data-cites="feld_adentro_2019">Feld (<a href="#ref-feld_adentro_2019" role="doc-biblioref">2019</a>)</span> places the number of CCDs at more than 500, and the official registry maintained by the RUVTE contains 676 sites, 624 of which have been corroborated <span class="citation" data-cites="noauthor_registro_2022 poblaciones_centros_nodate">(<a href="#ref-noauthor_registro_2022" role="doc-biblioref"><span>“Registro <span>Unificado</span> de <span>Víctimas</span> Del <span>Terrorismo</span> de <span>Estado</span>”</span> 2022</a>; <a href="#ref-poblaciones_centros_nodate" role="doc-biblioref">Poblaciones, n.d.</a>)</span>. Even so, the true scale of the repression remains uncertain. The RUVTE has documented roughly 7,000 cases of forced disappearance, while human rights organizations estimate that as many as 30,000 people were disappeared <span class="citation" data-cites="el_cronista_segun_2016 kaiser_argentinas_2015">(<a href="#ref-el_cronista_segun_2016" role="doc-biblioref">El Cronista 2016</a>; <a href="#ref-kaiser_argentinas_2015" role="doc-biblioref">Kaiser 2015</a>)</span>. The RUVTE itself attributes this gap to underreporting caused by fear, the death or resignation of victims’ relatives, and the limited access to the justice system among rural and marginalized populations <span class="citation" data-cites="el_cronista_segun_2016">(<a href="#ref-el_cronista_segun_2016" role="doc-biblioref">El Cronista 2016</a>)</span>. Because these causes of underreporting are unlikely to be evenly distributed across the country, the existing records may reflect not only where repression occurred, but also where it was most likely to be documented.</p>
+<p>To understand where the CCDs were located, it is also important to understand who the regime was trying to repress. The junta presented its campaign as a war against “subversion,” but the targets of the repression extended far beyond the armed guerrilla organizations. <span class="citation" data-cites="pion-berlin_victims_1991">Pion-Berlin and Lopez (<a href="#ref-pion-berlin_victims_1991" role="doc-biblioref">1991</a>)</span> argue that two ideologies guided the military’s use of state terror. National security provided the justification for violence against a broad spectrum of the population, while the regime’s free-market economic program shaped whom it targeted, focusing repression on groups that stood in the way of its economic goals. Workers were the clearest example. Blue-collar workers made up 30.2% of the disappeared documented by CONADEP, the largest of any occupational group, followed by students (21%) and white-collar employees (17.9%) <span class="citation" data-cites="comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986">(<a href="#ref-comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986" role="doc-biblioref">Comisión Nacional sobre la Desaparición de Personas (CONADEP) 1986</a>)</span>. Using regression analysis on the occupational and union data of the disappeared, <span class="citation" data-cites="pion-berlin_victims_1991">Pion-Berlin and Lopez (<a href="#ref-pion-berlin_victims_1991" role="doc-biblioref">1991</a>)</span> find that the size of a person’s union was the strongest predictor of victimization, with members of large unions such as the metalworkers, teachers, construction workers, and automobile workers facing a significantly higher risk of disappearance. The repression of workers also began before the coup. Under Isabel Perón’s government, security forces, the Triple A, and right-wing Peronist union leaders jointly targeted left-wing and combative union activists, often justifying it as a fight against the “factory guerrilla” <span class="citation" data-cites="aguila_ultima_2023 alvarez_represion_2022">(<a href="#ref-aguila_ultima_2023" role="doc-biblioref">Águila 2023</a>; <a href="#ref-alvarez_represion_2022" role="doc-biblioref">Álvarez and Narváez 2022</a>)</span>. In some cases, companies actively participated by providing information and resources to the security forces and even allowing CCDs to operate on factory grounds <span class="citation" data-cites="ministerio_de_justicia_y_derechos_humanos_de_la_nacion_responsabilidad_2015">(<a href="#ref-ministerio_de_justicia_y_derechos_humanos_de_la_nacion_responsabilidad_2015" role="doc-biblioref">Ministerio de Justicia y Derechos Humanos de la Nación 2015</a>)</span>. In Tucumán, for example, the vast majority of people held at the Santa Lucía base were former workers of the local sugar mill <span class="citation" data-cites="cattaneo_arquitectura_2022">(<a href="#ref-cattaneo_arquitectura_2022" role="doc-biblioref">Cattaneo 2022</a>)</span>. This focus on workers has a clear political dimension. Peronism was built on incorporating the working class into national politics <span class="citation" data-cites="rossi_peronism_2022">(<a href="#ref-rossi_peronism_2022" role="doc-biblioref">Rossi 2022</a>)</span>, and <span class="citation" data-cites="lupu_social_2009">Lupu and Stokes (<a href="#ref-lupu_social_2009" role="doc-biblioref">2009</a>)</span> show that after 1946 the Argentine party system was largely organized along class lines, with the Peronists representing workers and the poor and the Radical Party representing the middle classes. If the regime concentrated its repression on workers and organized labor, then CCDs may have been located not simply where people lived, but in industrial and working-class areas where support for Peronism was strongest. Peronist vote share is only an imperfect proxy for these areas, however, since the regime targeted the movement’s left wing and union activists rather than Peronist voters as a whole.</p>
+<p>Beyond population and political ideology, the location of the CCDs may also reflect how the repression was organized in space. The 1975 decrees that authorized the military to “annihilate subversion” also divided the national territory into military zones, subzones, and areas <span class="citation" data-cites="aguila_ultima_2023">(<a href="#ref-aguila_ultima_2023" role="doc-biblioref">Águila 2023</a>)</span>. The country was split into five defense zones, each under the command of an army corps, which were further divided into subzones and areas that were each assigned to a specific military unit <span class="citation" data-cites="montero_ejercito_2026">(<a href="#ref-montero_ejercito_2026" role="doc-biblioref">Montero 2026</a>)</span>. The army’s Directive 404/75 also identified the places where it would concentrate the “main effort of the offensive,” including Tucumán, Córdoba, Rosario, the Federal Capital, Greater Buenos Aires, and La Plata <span class="citation" data-cites="montero_ejercito_2026">(<a href="#ref-montero_ejercito_2026" role="doc-biblioref">Montero 2026</a>)</span>. Because each area was the responsibility of a particular unit, and because most CCDs operated inside existing military and police facilities <span class="citation" data-cites="noauthor_sitios_2017">(<a href="#ref-noauthor_sitios_2017" role="doc-biblioref"><span>“Sitios de <span>Memoria</span>”</span> 2017</a>)</span>, the distribution of CCDs may reflect the locations of military units and police stations as much as the distribution of the population or of political opposition. The CCDs also did not operate in isolation. The military organized them into circuits through which detainees were moved from one center to another <span class="citation" data-cites="cattaneo_trayectorias_2018">(<a href="#ref-cattaneo_trayectorias_2018" role="doc-biblioref">Cattaneo 2018</a>)</span>, which means that individual sites may be better understood as parts of a connected network than as independent points. Quantitative research supports the idea that this military structure shaped the repression. In Chile, <span class="citation" data-cites="bautista_geography_2023">Bautista et al. (<a href="#ref-bautista_geography_2023" role="doc-biblioref">2023</a>)</span> find that counties located near military bases established before the 1973 coup experienced more killings and disappearances under Pinochet, suggesting that pre-existing military infrastructure can itself predict where repression occurs. At a finer scale, <span class="citation" data-cites="rosignoli_archaeology_2015">Rosignoli (<a href="#ref-rosignoli_archaeology_2015" role="doc-biblioref">2015</a>)</span> used Geographic Information Systems (GIS) to map the repression within Area 211, the military jurisdiction covering southern Santa Fe province around the city of Rosario. Linking the places where victims’ bodies were disposed of to the CCDs where they had been held, he finds that the repression in this area was carried out through two largely autonomous circuits, one run by an army intelligence unit out of rented country houses on the outskirts of Rosario, and the other by the provincial police out of its headquarters in the city <span class="citation" data-cites="rosignoli_administracion_2020">(<a href="#ref-rosignoli_administracion_2020" role="doc-biblioref"><strong>rosignoli_administracion_2020?</strong></a>)</span>. Even within a single jurisdiction, the locations of CCDs depended on which force was running them.</p>
+<p>These studies suggest that the locations of the CCDs were shaped by several overlapping factors. The repression was concentrated in the country’s largest cities, but it also targeted specific social groups, particularly workers and union members, and it was carried out through a military structure that divided the country into jurisdictions and relied heavily on existing facilities. Yet most research on the CCDs has been qualitative, focusing on how individual centers operated, the experiences of survivors, or the history of specific sites <span class="citation" data-cites="calveiro_poder_1998 feld_adentro_2019 cattaneo_arquitectura_2022">(<a href="#ref-calveiro_poder_1998" role="doc-biblioref">Calveiro 1998</a>; <a href="#ref-feld_adentro_2019" role="doc-biblioref">Feld 2019</a>; <a href="#ref-cattaneo_arquitectura_2022" role="doc-biblioref">Cattaneo 2022</a>)</span>. The quantitative studies that do exist have examined who the regime targeted <span class="citation" data-cites="pion-berlin_victims_1989">(<a href="#ref-pion-berlin_victims_1989" role="doc-biblioref"><strong>pion-berlin_victims_1989?</strong></a>)</span> or how the intensity of repression varied across military areas <span class="citation" data-cites="scharpf_ideology_2018">(<a href="#ref-scharpf_ideology_2018" role="doc-biblioref">Scharpf 2018</a>)</span>, rather than where the detention centers themselves were located, and the studies that have mapped CCDs directly have been limited to a single jurisdiction <span class="citation" data-cites="rosignoli_archaeology_2015">(<a href="#ref-rosignoli_archaeology_2015" role="doc-biblioref">Rosignoli 2015</a>)</span>. As a result, there has been no systematic test of whether the locations of the CCDs simply followed the distribution of the population or whether they also reflect the political geography of the regime’s targets. This project addresses that gap by using spatial point pattern analysis to test whether the locations of CCDs in Greater Buenos Aires can be explained by population density alone, or whether political covariates account for additional structure in their distribution.</p>
+<p>https://www.nuso.org/articulo/308-la-ultima-dictadura-militar-argentina/</p>
+</section>
+<section id="section" class="level2">
+<h2 class="anchored" data-anchor-id="section">Section</h2>
+<p>This is a simple placeholder for the manuscript’s main document <span class="citation" data-cites="knuth84">(<a href="#ref-knuth84" role="doc-biblioref"><strong>knuth84?</strong></a>)</span>.</p>
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-aguila_ultima_2023" class="csl-entry" role="listitem">
+Águila, Gabriela. 2023. <span>“La Última Dictadura Militar Argentina.”</span> In <em>Nueva Sociedad <span></span> Democracia y Política En América Latina</em>. <a href="https://www.nuso.org/articulo/308-la-ultima-dictadura-militar-argentina/">https://www.nuso.org/articulo/308-la-ultima-dictadura-militar-argentina/</a>.
+</div>
+<div id="ref-alvarez_represion_2022" class="csl-entry" role="listitem">
+Álvarez, Gonzalo Pérez, and Natalí Narváez. 2022. <span>“Represión Estatal y Sindical Contra La Lucha Obrera: La Huelga de <span>Hipasam</span> (1975) y <span>Guilford</span> (1976). <span>Sierra</span> <span>Grande</span> y <span>Comodoro</span> <span>Rivadavia</span>, <span>Patagonia</span> Argentina.”</span> <em>Sociohistórica</em>, no. 49 (March): e157–57. <a href="https://doi.org/10.24215/18521606e157">https://doi.org/10.24215/18521606e157</a>.
+</div>
+<div id="ref-bautista_geography_2023" class="csl-entry" role="listitem">
+Bautista, Maria Angélica, Felipe González, Luis R. Martínez, Pablo Muñoz, and Mounu Prem. 2023. <span>“The <span>Geography</span> of <span>Repression</span> and <span>Opposition</span> to <span>Autocracy</span>.”</span> <em>American Journal of Political Science</em> 67 (1): 101–18. <a href="https://doi.org/10.1111/ajps.12614">https://doi.org/10.1111/ajps.12614</a>.
+</div>
+<div id="ref-calveiro_poder_1998" class="csl-entry" role="listitem">
+Calveiro, Pilar. 1998. <em>Poder y Desaparición: Los Campos de Concentración En <span>Argentina</span></em>. Puñaladas. Colihue.
+</div>
+<div id="ref-cattaneo_trayectorias_2018" class="csl-entry" role="listitem">
+Cattaneo, Constanza. 2018. <span>“Trayectorias de Un Espacio de Reclusión. <span>La</span> Ex <span>Alcaidía</span> de <span>Roque</span> <span>Sáenz</span> <span>Peña</span> – <span>Chaco</span>.”</span> <em>Urbania. Revista Latinoamericana de Arqueología e Historia de Las Ciudades</em> 7: 21–46. <a href="https://www.aacademica.org/urbania/64">https://www.aacademica.org/urbania/64</a>.
+</div>
+<div id="ref-cattaneo_arquitectura_2022" class="csl-entry" role="listitem">
+Cattaneo, Constanza. 2022. <span>“Arquitectura Para Disciplinar. <span>Reconstruyendo</span> El Funcionamiento de La Base Militar de <span>Santa</span> <span>Lucia</span>, <span>Tucumán</span>-<span>Argentina</span>. (1975-1983).”</span> <em>Revista Del Museo de Antropología</em> 15 (3): 07–20. <a href="https://doi.org/10.31048/1852.4826.v15.n3.36085">https://doi.org/10.31048/1852.4826.v15.n3.36085</a>.
+</div>
+<div id="ref-comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986" class="csl-entry" role="listitem">
+Comisión Nacional sobre la Desaparición de Personas (CONADEP). 1986. <em>Nunca Más : The Report of the <span>Argentine</span> <span>National</span> <span>Commission</span> on the <span>Disappeared</span> ; with an Introduction by <span>Ronald</span> <span>Dworkin</span></em>. New York : Farrar, Straus, Giroux. <a href="http://archive.org/details/nuncamsreportofa0000arge">http://archive.org/details/nuncamsreportofa0000arge</a>.
+</div>
+<div id="ref-el_cronista_segun_2016" class="csl-entry" role="listitem">
+El Cronista. 2016. <span>“Según Un Organismo Oficial, Hay 6348 Casos Registrados de Desaparecidos En La Dictadura.”</span> In <em>El Cronista</em>. <a href="https://www.cronista.com/economia-politica/segun-un-organismo-oficial-hay-6348-casos-registrados-de-desaparecidos-en-la-dictadura/">https://www.cronista.com/economia-politica/segun-un-organismo-oficial-hay-6348-casos-registrados-de-desaparecidos-en-la-dictadura/</a>.
+</div>
+<div id="ref-feld_adentro_2019" class="csl-entry" role="listitem">
+Feld, Claudia. 2019. <span>“El <span>‘Adentro’</span> y El <span>‘Afuera’</span> Durante El Cautiverio En La <span>ESMA</span>. <span>Apuntes</span> Para Repensar La Desaparición Forzada de Personas.”</span> <em>Sociohistórica</em>, no. 44 (September): e087–87. <a href="https://doi.org/10.24215/18521606e087">https://doi.org/10.24215/18521606e087</a>.
+</div>
+<div id="ref-franco_final_2020" class="csl-entry" role="listitem">
+Franco, Marina. 2020. <span>“El Final Del Silencio. <span>Dictadura</span>, Sociedad y Derechos Humanos En La Transición (<span>Argentina</span>, 1979-1983).”</span> <em>Prismas - Revista de Historia Intelectual</em> 24 (June): 345–47. <a href="https://doi.org/10.48160/18520499prismas24.1157">https://doi.org/10.48160/18520499prismas24.1157</a>.
+</div>
+<div id="ref-gomes_actitudes_2026" class="csl-entry" role="listitem">
+Gomes, Gabriela, and Camillo Robertini. 2026. <span>“Actitudes Sociales En Dictadura: Entre La Oposición y La Resistencia. <span>Argentina</span> (1976-1983).”</span> <em>Sociohistórica</em>, no. 57 (March): e273–73. <a href="https://doi.org/10.24215/18521606e273">https://doi.org/10.24215/18521606e273</a>.
+</div>
+<div id="ref-kaiser_argentinas_2015" class="csl-entry" role="listitem">
+Kaiser, Susana. 2015. <span>“Argentina’s <span>Trials</span>: <span>New</span> <span>Ways</span> of <span>Writing</span> <span>Memory</span>.”</span> <em>Latin American Perspectives</em> 42 (3): 193–206. <a href="https://doi.org/10.1177/0094582X15570885">https://doi.org/10.1177/0094582X15570885</a>.
+</div>
+<div id="ref-lupu_social_2009" class="csl-entry" role="listitem">
+Lupu, Noam, and Susan C. Stokes. 2009. <span>“The <span>Social</span> <span>Bases</span> of <span>Political</span> <span>Parties</span> in <span>Argentina</span>, 1912-2003.”</span> <em>Latin American Research Review</em> 44 (1): 58–87. <a href="https://www.jstor.org/stable/20488169">https://www.jstor.org/stable/20488169</a>.
+</div>
+<div id="ref-marongiu_politicas_2006" class="csl-entry" role="listitem">
+Marongiu, Federico. 2006. <span>“Políticas de Shock En La Agonía Del Estado Peronista: El <span>Rodrigazo</span> y El <span>Mondelliazo</span><span>&lt;</span><span>BR</span><span>&gt;</span>[<span>Shock</span> Policies in the Agony of the <span>Peronist</span> State: The <span>Rodrigazo</span> and the <span>Mondelliazo</span>].”</span> <em>MPRA Paper</em>, July. <a href="https://ideas.repec.org//p/pra/mprapa/6338.html">https://ideas.repec.org//p/pra/mprapa/6338.html</a>.
+</div>
+<div id="ref-ministerio_de_justicia_y_derechos_humanos_de_la_nacion_responsabilidad_2015" class="csl-entry" role="listitem">
+Ministerio de Justicia y Derechos Humanos de la Nación. 2015. <em>Responsabilidad Empresarial En Delitos de Lesa Humanidad: Represión a Trabajadores Durante El Terrorismo de <span>Estado</span></em>. Infojus, Ministerio de Justicia y Derechos Humanos de la Nación. <a href="https://www.argentina.gob.ar/sites/default/files/empresas_tomo_1-digital_infojus.pdf">https://www.argentina.gob.ar/sites/default/files/empresas_tomo_1-digital_infojus.pdf</a>.
+</div>
+<div id="ref-montero_ejercito_2026" class="csl-entry" role="listitem">
+Montero, María Lorena. 2026. <span>“El <span>Ejército</span> y La <span>Armada</span> En La Estructura Represiva a Escala Local : <span>Bahía</span> <span>Blanca</span> Durante La Última Dictadura Militar Argentina.”</span> <em>Perspectivas Bonaerenses. Revista de Humanidades y Ciencias Sociales de La Provincia de Buenos Aires</em> 1 (2): 280–301. <a href="https://doi.org/10.5281/zenodo.20848585">https://doi.org/10.5281/zenodo.20848585</a>.
+</div>
+<div id="ref-pion-berlin_victims_1991" class="csl-entry" role="listitem">
+Pion-Berlin, David, and George A. Lopez. 1991. <span>“Of <span>Victims</span> and <span>Executioners</span>: <span>Argentine</span> <span>State</span> <span>Terror</span>, 1975-1979.”</span> <em>International Studies Quarterly</em> 35 (1): 63–86. <a href="https://doi.org/10.2307/2600389">https://doi.org/10.2307/2600389</a>.
+</div>
+<div id="ref-poblaciones_centros_nodate" class="csl-entry" role="listitem">
+Poblaciones. n.d. <em>Centros Clandestinos de Detención</em>. Accessed November 19, 2026. <a href="https://poblaciones.org/2019/06/28/centros-clandestinos-de-detencion/">https://poblaciones.org/2019/06/28/centros-clandestinos-de-detencion/</a>.
+</div>
+<div id="ref-noauthor_registro_2022" class="csl-entry" role="listitem">
+<span>“Registro <span>Unificado</span> de <span>Víctimas</span> Del <span>Terrorismo</span> de <span>Estado</span>.”</span> 2022. In <em>Argentina.gob.ar</em>. <a href="https://www.argentina.gob.ar/derechoshumanos/ANM/rutve">https://www.argentina.gob.ar/derechoshumanos/ANM/rutve</a>.
+</div>
+<div id="ref-rosignoli_archaeology_2015" class="csl-entry" role="listitem">
+Rosignoli, Bruno Alessandro. 2015. <span>“Archaeology of <span>State</span> <span>Terrorism</span>: <span>Exploring</span> the <span>Territorial</span> <span>Strategies</span> of <span>Clandestine</span> <span>Repression</span> in <span>Argentina</span> (1976–1983).”</span> <em>Archaeologies</em> 11 (September): 144–68. <a href="https://ri.conicet.gov.ar/items/60618aa4-91d5-4b85-9a89-e300ac7fa541">https://ri.conicet.gov.ar/items/60618aa4-91d5-4b85-9a89-e300ac7fa541</a>.
+</div>
+<div id="ref-rossi_peronism_2022" class="csl-entry" role="listitem">
+Rossi, Federico M. 2022. <span>“Peronism.”</span> In <em>The <span>Wiley</span>-<span>Blackwell</span> <span>Encyclopedia</span> of <span>Social</span> and <span>Political</span> <span>Movements</span></em>. John Wiley &amp; Sons, Ltd. <a href="https://doi.org/10.1002/9780470674871.wbespm366.pub2">https://doi.org/10.1002/9780470674871.wbespm366.pub2</a>.
+</div>
+<div id="ref-scharpf_ideology_2018" class="csl-entry" role="listitem">
+Scharpf, Adam. 2018. <span>“Ideology and State Terror: <span>How</span> Officer Beliefs Shaped Repression During <span>Argentina</span>’s <span>‘<span>Dirty</span> <span>War</span>’</span>.”</span> <em>Journal of Peace Research</em> 55 (2): 206–21. <a href="https://www.jstor.org/stable/48596166">https://www.jstor.org/stable/48596166</a>.
+</div>
+<div id="ref-noauthor_sitios_2017" class="csl-entry" role="listitem">
+<span>“Sitios de <span>Memoria</span>.”</span> 2017. In <em>Argentina.gob.ar</em>. <a href="https://www.argentina.gob.ar/derechoshumanos/sitiosdememoria/centrosclandestinos">https://www.argentina.gob.ar/derechoshumanos/sitiosdememoria/centrosclandestinos</a>.
+</div>
+</div></section></div></main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
