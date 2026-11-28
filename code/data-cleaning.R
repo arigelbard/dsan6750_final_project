@@ -30,6 +30,9 @@ ccd_raw <- read_xlsx(paste0(raw_data,"Centros clandestinos de detención - Argen
 
 elec_raw <- read_dta(paste0(raw_data,"argentina_ecological_data.dta"))
 
+vict_raw <- read_csv(paste0(raw_data, "victimas-accionar-represivo-ilegal.csv"),
+                     show_col_types = FALSE, locale = locale(encoding = "UTF-8"))
+
 #####################
 ##### Crosswalk #####
 #####################
@@ -88,6 +91,12 @@ ccd_gba <- ccd_raw |>
 ## Lupu & Stokes (2009) has no 1973 results for Moron, Esteban Echeverria, General
 ## Sarmiento or Florencio Varela. Their Peronist share is imputed from the same-day
 ## local election results (see impute_frejuli_1973.R and the methods doc).
+##
+## For 1973 Lupu & Stokes records only Peronist (pj) and Radical (ucr) votes, the total,
+## and the effective number of parties (enp). Everything else (Manrique, Alende, Nueva
+## Fuerza, small left parties, blank and null ballots) is only the remainder.
+## pj is the main covariate; ucr and enp are kept for robustness checks. They are
+## missing for the four imputed partidos, and enp is also missing for the city.
 
 # source(paste0(code,"impute_frejuli_1973.R"))
 imp_elec <- read_csv(paste0(proc_data,"frejuli_1973_imputed.csv"), show_col_types = FALSE)
@@ -125,6 +134,8 @@ ba73 <- elec73 |>
   inner_join(study_partidos, by = "department") |>
   transmute(partido_1973,
             pj_votes    = pj,
+            ucr_votes   = ucr,
+            enp         = enp,
             total_votes = total,
             pop_1973    = pop,
             pj_imputed  = 0L,
@@ -133,16 +144,18 @@ ba73 <- elec73 |>
 # Lupu & Stokes splits the city into 27 electoral districts with no matching
 # boundaries, so add up the votes (not the shares) to get one citywide figure.
 # Population is NOT summed here: 7 of the 27 rows have missing pop. It comes from
-# the census below instead.
+# the census below instead. enp can't be summed either (it needs every party's share,
+# not just pj and ucr), so it stays missing for the city.
 caba73 <- elec73 |>
   filter(province == "Capital Federal") |>
   summarise(partido_1973 = "Ciudad de Buenos Aires",
             pj_votes     = sum(pj),
+            ucr_votes    = sum(ucr),
             total_votes  = sum(total)) |>
   mutate(pj_imputed = 0L,
          source     = "Lupu & Stokes (27 circunscripciones summed)")
 
-# The imputed partidos
+# The imputed partidos (Peronist votes only; ucr_votes and enp become NA in bind_rows)
 imp73 <- imp_elec |>
   transmute(partido_1973,
             pj_votes    = pj_votes_est,
@@ -175,13 +188,71 @@ pop_manual <- tribble(
   mutate(pop_manual = pop_1970 + 0.3 * (pop_1980 - pop_1970))
 
 #######################
+##### Victim Data #####
+#######################
+
+# RUVTE victims. The abduction place is free text, "date   locality  partido  province",
+# with fields separated by 2+ spaces. Exact locations are unknown, so victims are
+# counted by 1973 unit. Only the 1976-83 dictatorship years are kept; undated records
+# are kept too.
+vict_years <- 1976:1983
+
+# Upper-case names in the victims file -> project unit names.
+# Partidos created in 1994-95 map back to their 1973 parent (same as the crosswalk).
+unit_names  <- c(unique(crosswalk$partido_1973))
+vict_lookup <- c(
+  setNames(unit_names, toupper(unit_names)),   # e.g. "LA PLATA" -> "La Plata"
+  "MALVINAS ARGENTINAS" = "General Sarmiento",
+  "SAN MIGUEL"          = "General Sarmiento",
+  "JOSE C. PAZ"         = "General Sarmiento",
+  "HURLINGHAM"          = "Moron",
+  "ITUZAINGO"           = "Moron",
+  "EZEIZA"              = "Esteban Echeverria"
+)
+
+vict_gba <- vict_raw |>
+  mutate(
+    lugar      = stringi::stri_trans_general(fecha_lugar_detencion_secuestro, "Latin-ASCII"),
+    parts      = str_split(str_trim(lugar), "\\s{2,}"),
+    prov_txt   = map_chr(parts, \(p) p[length(p)]),
+    part_txt   = map_chr(parts, \(p) if (length(p) >= 3) p[length(p) - 1] else NA_character_),
+    year       = as.integer(str_extract(map_chr(parts, 1), "19\\d{2}")),
+    part_clean = part_txt |>
+      str_remove("\\s*\\(ex .*\\)$") |>             # "HURLINGHAM (ex partido de MORON)" -> "HURLINGHAM"
+      str_replace("^GRAL\\. ", "GENERAL ") |>
+      str_replace("^ALMTE\\. ", "ALMIRANTE ") |>
+      str_squish(),
+    partido_1973 = case_when(
+      prov_txt == "CAPITAL FEDERAL" ~ "Ciudad de Buenos Aires",
+      prov_txt == "BUENOS AIRES"    ~ unname(vict_lookup[part_clean]),
+      TRUE                          ~ NA_character_
+    )
+  ) |>
+  filter(is.na(year) | year %in% vict_years)
+
+# Checks
+# sum(!is.na(vict_gba$partido_1973))      # victims matched to a study unit
+# vict_gba |> filter(prov_txt == "BUENOS AIRES", is.na(partido_1973)) |>
+#   count(part_clean, sort = TRUE)        # unmatched: mostly partidos outside the study area
+
+vict_counts <- vict_gba |>
+  filter(!is.na(partido_1973)) |>
+  count(partido_1973, name = "n_vict")
+
+vict_gba <- vict_gba |>
+  filter(!is.na(partido_1973)) |>
+  select(id_unico_ruvte, tipificacion_ruvte, year, lugar, partido_1973)
+
+#######################
 ##### Final merge #####
 #######################
 
 elec_gba73 <- bind_rows(caba73, ba73, imp73) |>
   left_join(select(pop_manual, partido_1973, pop_manual), by = "partido_1973") |>
-  mutate(pop_1973 = coalesce(pop_1973, pop_manual),
-         pj_share = pj_votes / total_votes) |>
+  mutate(pop_1973    = coalesce(pop_1973, pop_manual),
+         pj_share    = pj_votes / total_votes,
+         ucr_share   = ucr_votes / total_votes,
+         other_share = 1 - pj_share - ucr_share) |>   # all other parties + blank + null
   select(-pop_manual) |>
   arrange(partido_1973)
 
@@ -192,9 +263,13 @@ ccd_counts <- ccd_gba |>
             n_ccd_corr = sum(corroborado))
 
 units_gba73 <- elec_gba73 |>
-  left_join(ccd_counts, by = "partido_1973") |>
-  mutate(across(c(n_ccd_all, n_ccd_corr), ~ replace_na(.x, 0L)),
-         ccd_per_100k = n_ccd_corr / pop_1973 * 1e5)
+  left_join(ccd_counts,  by = "partido_1973") |>
+  left_join(vict_counts, by = "partido_1973") |>
+  mutate(across(c(n_ccd_all, n_ccd_corr, n_vict), ~ replace_na(.x, 0L)),
+         ccd_per_100k  = n_ccd_corr / pop_1973 * 1e5,
+         vict_per_100k = n_vict     / pop_1973 * 1e5,
+         pj10          = pj_share * 10,   # Peronist share in units of 10 percentage points
+         capital       = as.integer(partido_1973 %in% c("Ciudad de Buenos Aires", "La Plata")))  # national / provincial seats of government
 
 #######################
 ##### Spatial data ####
@@ -214,7 +289,6 @@ ccd_sf <- ccd_gba |>
 # Download once into raw-data:
 #   https://apis.datos.gob.ar/georef/api/v2.0/departamentos.geojson
 # Its id field is the same 5-digit INDEC code as cod_depto (e.g. "06028").
-# Run names(deptos_raw) once to confirm the field names.
 deptos_raw <- st_read(paste0(raw_data, "departamentos.geojson"), quiet = TRUE)
 
 # Today's comunas and partidos merged into the 21 units of 1973
@@ -227,18 +301,38 @@ units_sf <- deptos_raw |>
   st_make_valid() |>
   group_by(partido_1973) |>
   summarise(.groups = "drop") |>                       # dissolves comunas / 1994 splits into one polygon
-  left_join(units_gba73, by = "partido_1973")          # attach votes, population, CCD counts
+  left_join(units_gba73, by = "partido_1973")          # attach votes, population, CCD and victim counts
+
+# Area and population density
+units_sf$area_km2 <- as.numeric(st_area(units_sf)) / 1e6
+units_sf <- units_sf |> mutate(pop_dens = pop_1973 / area_km2)   # people per km2
 
 # nrow(units_sf)   # should be 21
+
+# Points on the coast can fall just outside the polygons. Move any such point to the
+# nearest spot 25 m inside its nearest unit, and flag it.
+snap_inside <- function(pts, polys, inset = 25) {
+  out <- lengths(st_intersects(pts, polys)) == 0
+  pts$snapped <- out
+  if (!any(out)) return(pts)
+  message(sum(out), " point(s) outside the units moved inside: ",
+          paste(pts$nombre[out], collapse = "; "))
+  idx    <- st_nearest_feature(pts[out, ], polys)
+  shrunk <- st_buffer(st_geometry(polys)[idx], -inset)
+  lines  <- st_nearest_points(st_geometry(pts)[out], shrunk, pairwise = TRUE)
+  new    <- st_cast(lines, "POINT")[c(FALSE, TRUE)]   # second end of each line = point on the shrunk polygon
+  g      <- st_geometry(pts)
+  g[out] <- new
+  st_geometry(pts) <- g
+  pts
+}
+ccd_sf <- snap_inside(ccd_sf, units_sf)   # lat/lon columns keep the original coordinates
 
 # Check: does each CCD fall inside the unit its code says?
 ccd_check <- ccd_sf |>
   st_join(select(units_sf, unit_from_map = partido_1973), join = st_within) |>
   filter(is.na(unit_from_map) | unit_from_map != partido_1973)
-# nrow(ccd_check)  # 0 is ideal; inspect any rows (points on the coast can fall just outside)
-
-# Study window for spatstat later: the outline of all 21 units
-study_area <- st_union(units_sf)
+# nrow(ccd_check)  # 0 is ideal; inspect any rows
 
 ##################
 ##### Saving #####
@@ -246,7 +340,8 @@ study_area <- st_union(units_sf)
 
 write_csv(ccd_gba,     paste0(proc_data, "ccd_gba.csv"))
 write_csv(elec_gba73,  paste0(proc_data, "elec_gba_1973.csv"))
-write_csv(units_gba73, paste0(proc_data, "units_gba_1973.csv"))
+write_csv(st_drop_geometry(units_sf), paste0(proc_data, "units_gba_1973.csv"))   # includes area and density
+write_csv(vict_gba,    paste0(proc_data, "vict_gba.csv"))
 
 # Spatial versions (GeoPackage keeps geometry and CRS; CSV can't)
 st_write(ccd_sf,   paste0(proc_data, "ccd_gba.gpkg"),         delete_dsn = TRUE, quiet = TRUE)
