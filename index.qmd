@@ -41,5 +41,30 @@ These studies suggest that the locations of the CCDs were shaped by several over
 https://www.nuso.org/articulo/308-la-ultima-dictadura-militar-argentina/
 
 
+## Analysis results 
+
+From section 3 of analysis.R:
+- For the Global I, CCDs per 100k was -.25, meaning there is more of a checkerboard pattern. For the peronist share, it is around 0.2 meaning peronist regions are more likely to be near each other. The victims per 100k had an I close to 0 so no pattern. 
+- For the local I, unit-level CCD rates vary considerably but show no significant local spatial pattern among neighbours.
+
+From section 4 of analysis.R
+- The M1 regression has a coefficient of 0.82 and a CI that excludes 1 meaning that the null hypothesis that population is the only thing that matters is rejected. The coefficient means that doubling population density multiplies CCD intensity by 2^0.82 ≈ 1.76 so denser units have fewer CCDs per person. Population is still a very strong predictor, but not the only thing that matters.
+- The M2 regression has pj with a coefficient of -0.18 giving exp = 0.84 (95% CI −0.34 to −0.02, LRT p = 0.025). Holding population density constant, each 10 extra points of Peronist vote goes with about 16% fewer CCDs. So CCDs were relatively more common in less Peronist units.
+- The M3 regression makes the pj variable insignificant and adds a capitals flag with a coefficient of 0.61, so the capitals have about 1.8 times as many CCDs per person as their population predicts.
+- The M4 regression includes victim share with a coefficient of 0.42. In other words, a 10% higher victim rate goes with about 4% more CCDs, holding density constant. However, it's important to note that this can't be interpreted as causal. It is possible, and maybe even more likely, that having more CCDs increased abductions.
+- The M5 regression includes everything, and nothing really stands out
+- My overall takeaway is that population is important, but doesn't explain everything. The peronist vote share
+
+From section 5 of analysis.R:
+- Population: CCDs closely followed where people lived, but less than proportionally. The densest areas, the city and the inner suburbs, had fewer per person than population alone predicts.
+- Political ideology: weak, non-robust evidence. A Peronist effect appears in one model, but it rests on La Plata, disappears with the capital flag, and leaves no correlation in the unit-by-unit departures from expected.
+- Something else: the strongest findings point here. La Plata has nearly three times its expected CCDs, and there's highly significant clustering within units that none of the covariates explain. That fits your limitation that many CCDs operated inside existing police and military facilities.
+- A natural next step is the Lutherhaus test from the midterm, applied to facilities: compute each CCD's distance to the nearest police station or military base, and compare the mean with the 999 simulations. If CCDs sit much closer to existing facilities than the simulations do, that's direct evidence for the infrastructure explanation. It would also be a strong item for your "next steps" section if you don't have time to collect facility locations.
+
+
+
+## Potential ways to expand
+- Find police and military base locations to do a Lutherhaus test. 
+
 ## Section
 This is a simple placeholder for the manuscript's main document [@knuth84].
