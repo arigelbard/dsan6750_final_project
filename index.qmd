@@ -61,10 +61,17 @@ From section 5 of analysis.R:
 - Something else: the strongest findings point here. La Plata has nearly three times its expected CCDs, and there's highly significant clustering within units that none of the covariates explain. That fits your limitation that many CCDs operated inside existing police and military facilities.
 - A natural next step is the Lutherhaus test from the midterm, applied to facilities: compute each CCD's distance to the nearest police station or military base, and compare the mean with the 999 simulations. If CCDs sit much closer to existing facilities than the simulations do, that's direct evidence for the infrastructure explanation. It would also be a strong item for your "next steps" section if you don't have time to collect facility locations.
 
+From section 6 of analysis.R
+- 
+
 
 
 ## Potential ways to expand
-- Find police and military base locations to do a Lutherhaus test. 
+- The facility-distance test (the Lutherhaus test from the midterm): the mean distance from CCDs to the nearest police station or military base, compared with the simulations.
+- Finer covariates: census-tract population, and the city's 27 electoral districts. That would let the null model explain within-unit structure and add units.
+- Imputing UCR and "other" shares for the four missing partidos.
+- Extending to Tucumán as a comparison of a rural, army-run system with an urban, police-run one.
+- Registry limitations: CCD discovery may be biased toward areas with more survivor testimony.
 
 ## Section
 This is a simple placeholder for the manuscript's main document [@knuth84].
