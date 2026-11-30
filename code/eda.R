@@ -2,8 +2,9 @@
 #
 # Maps and plots that give initial evidence on the research question:
 # do CCDs follow population, or do they also track 1973 Peronist vote share,
-# the seats of government, or where victims were taken?
-# (Moran's I and the formal tests are in analysis.R.)
+# the seats of government, where victims were taken, or existing police and
+# military buildings (ccd_type)?
+# (Moran's I and the formal tests are in 01_initial_evidence.R to 05_sensitivity.R.)
 #
 # Inputs : data/processed-data/ccd_gba.gpkg, data/processed-data/units_gba_1973.gpkg
 #          (both written by data-cleaning.R)
@@ -28,9 +29,24 @@ save_fig <- function(p, name, w = 8, h = 6) {
 ##### Load data #####
 #####################
 
+# Readable labels and colours for ccd_type (set in data-cleaning.R)
+type_labels <- c(police_station  = "Police station",
+                 police_other    = "Other police building",
+                 military        = "Military",
+                 prison          = "Prison",
+                 civilian_public = "Civilian public building",
+                 other_site      = "Other site (houses, etc.)")
+type_colours <- c("Police station"            = "#1f4e9c",
+                  "Other police building"     = "#6fa3dc",
+                  "Military"                  = "#4d7a3a",
+                  "Prison"                    = "#7b4fa0",
+                  "Civilian public building"  = "#e08a2c",
+                  "Other site (houses, etc.)" = "grey55")
+
 units_sf <- st_read(paste0(proc_data, "units_gba_1973.gpkg"), quiet = TRUE)
 ccd_sf   <- st_read(paste0(proc_data, "ccd_gba.gpkg"),        quiet = TRUE) |>
-  mutate(corroborado = as.logical(corroborado))
+  mutate(corroborado  = as.logical(corroborado),
+         ccd_type_lab = factor(type_labels[ccd_type], levels = type_labels))
 ccd_corr <- filter(ccd_sf, corroborado)
 
 units_df <- st_drop_geometry(units_sf) |> as_tibble()   # tibble so print(n = Inf) works
@@ -191,3 +207,64 @@ p_share <- share_tab |>
        subtitle = "Above 1 = more CCDs than the unit's population would suggest") +
   theme_minimal()
 save_fig(p_share, "eda_09_ccd_vs_pop_share", h = 7)
+
+##########################
+##### CCD site types #####
+##########################
+# What kind of building each CCD was (ccd_type, from the names; see data-cleaning.R).
+# A first look at "something else": were CCDs mostly existing police / military buildings?
+
+type_tab <- ccd_sf |>
+  st_drop_geometry() |>
+  group_by(ccd_type = ccd_type_lab) |>
+  summarise(n_corroborated = sum(corroborado), n_all = n(), .groups = "drop") |>
+  mutate(pct_corroborated = round(100 * n_corroborated / sum(n_corroborated), 1))
+print(type_tab)
+write_csv(type_tab, paste0(tab_dir, "eda_ccd_types.csv"))
+
+institutional <- c("police_station", "police_other", "military", "prison")
+cat(sprintf("Corroborated CCDs in police, military or prison buildings: %d of %d (%.0f%%)\n",
+            sum(ccd_corr$ccd_type %in% institutional), nrow(ccd_corr),
+            100 * mean(ccd_corr$ccd_type %in% institutional)))
+
+# Map: corroborated CCDs coloured by type
+p_types <- ggplot() +
+  geom_sf(data = units_sf, fill = "grey95", colour = "grey60", linewidth = 0.2) +
+  geom_sf(data = ccd_corr, aes(colour = ccd_type_lab), size = 1.4, alpha = 0.85) +
+  scale_colour_manual(NULL, values = type_colours, drop = FALSE) +
+  labs(title = "Corroborated CCDs by type of site") +
+  theme_void() +
+  theme(legend.position = "right")
+save_fig(p_types, "eda_10_ccd_types_map", w = 9, h = 6)
+
+# Same map split by type, so overlapping points in the city don't hide each other
+p_types_facet <- ggplot() +
+  geom_sf(data = units_sf, fill = "grey95", colour = "grey70", linewidth = 0.15) +
+  geom_sf(data = ccd_corr, aes(colour = ccd_type_lab), size = 1, show.legend = FALSE) +
+  scale_colour_manual(NULL, values = type_colours) +
+  facet_wrap(~ ccd_type_lab, ncol = 3) +
+  labs(title = "Corroborated CCDs by type of site") +
+  theme_void() +
+  theme(strip.text = element_text(face = "bold", margin = margin(b = 4)))
+save_fig(p_types_facet, "eda_11_ccd_types_facet", w = 11, h = 7)
+
+# Per unit: how many CCDs of each type (units with the most CCDs at the top)
+type_by_unit <- ccd_corr |>
+  st_drop_geometry() |>
+  count(partido_1973, ccd_type_lab)
+
+p_type_units <- type_by_unit |>
+  mutate(partido_1973 = fct_reorder(partido_1973, n, .fun = sum)) |>
+  ggplot(aes(n, partido_1973, fill = ccd_type_lab)) +
+  geom_col(width = 0.75) +
+  scale_fill_manual(NULL, values = type_colours) +
+  labs(x = "Corroborated CCDs", y = NULL,
+       title = "Corroborated CCDs per unit, by type of site") +
+  theme_minimal() +
+  theme(legend.position = "bottom", panel.grid.major.y = element_blank()) +
+  guides(fill = guide_legend(nrow = 2))
+save_fig(p_type_units, "eda_12_ccd_types_by_unit", w = 9, h = 7)
+
+type_by_unit |>
+  pivot_wider(names_from = ccd_type_lab, values_from = n, values_fill = 0) |>
+  write_csv(paste0(tab_dir, "eda_ccd_types_by_unit.csv"))

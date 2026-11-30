@@ -84,6 +84,53 @@ ccd_gba <- ccd_raw |>
 # Note: two pairs of sites share identical coordinates (Unidad Regional / Prefectura
 # de Quilmes; Hospital de Campo de Mayo / casa-quinta near Campo de Mayo). Kept as is.
 
+### CCD type, read from the name ------------------------------------------------------
+# The registry has no field for the kind of site, so ccd_type comes from keywords in the
+# name and the alternative name. Rules are applied in order; the first match wins:
+#   1. other_site     houses NEAR a facility (CERCANA A / FRENTE A / CERCA DE),
+#                     e.g. the casa-quintas next to Campo de Mayo
+#   2. prison         UNIDAD PENAL, CARCEL, PENITENCIARIO
+#   3. police_station COMISARIA, SUBCOMISARIA, DESTACAMENTO
+#   4. police_other   POLICIA, BRIGADA DE (investigaciones), UNIDAD REGIONAL, ...
+#                     (checked before military: "Cuerpo de Infanteria de la Policia"
+#                     lists a REGIMIENTO in its alternative name)
+#   5. military       REGIMIENTO, BATALLON, ARMADA, AERONAUTICA, BRIGADA AEREA, CAMPO DE MAYO,
+#                     PREFECTURA (the coast guard, then under the Navy), ...
+#   6. civilian_public civilian state buildings: HOSPITAL, UNIVERSIDAD (e.g. Hospital Posadas,
+#                     the University of La Plata shed). Military hospitals are caught by rule 5
+#                     and Hospital Borda (Unidad Penal 20) by rule 2.
+#   7. other_site     everything else: houses, quintas, abandoned buildings, the ship, AND
+#                     police/military buildings whose name doesn't say so (e.g. nicknames).
+#                     Not necessarily state-owned: some houses were rented, borrowed or seized.
+# The other_site names were checked by hand against their records; four police buildings
+# with uninformative names are reclassified manually below.
+ccd_gba <- ccd_gba |>
+  mutate(
+    name_ascii = paste(nombre, coalesce(otra_denom, "")) |>
+      stringi::stri_trans_general("Latin-ASCII") |>
+      toupper(),
+    ccd_type = case_when(
+      str_detect(name_ascii, "CERCANA A|FRENTE A|CERCA DE") ~ "other_site",
+      str_detect(name_ascii, "UNIDAD PENAL|CARCEL|PENITENCIAR") ~ "prison",
+      str_detect(name_ascii, "COMISARIA|DESTACAMENTO") ~ "police_station",
+      str_detect(name_ascii, paste0("POLICIA|BRIGADA DE|BRIGADA GUEMES|BRIGADA FEMENINA|CUATRER|",
+                                    "UNIDAD REGIONAL|COORDINACION FEDERAL|SEGURIDAD FEDERAL|",
+                                    "COMANDO RADIOELECTRICO|INTELIGENCIA DE BUENOS AIRES")) ~ "police_other",
+      str_detect(name_ascii, paste0("REGIMIENTO|BATALLON|COMPANIA DE|CAMPO DE MAYO|ESCUELA DE MECANICA|",
+                                    "ARMADA|NAVAL|AERONAUTICA|BRIGADA AEREA|VIGILANCIA AEREA|ARTILLERIA|",
+                                    "EJERCITO|ARSENAL|COMANDO DE|MILITAR|PREFECTURA")) ~ "military",
+      # civilian state buildings (after military, so military hospitals are already caught)
+      str_detect(name_ascii, "HOSPITAL|UNIVERSIDAD") ~ "civilian_public",
+      TRUE ~ "other_site"
+    ),
+    # Manual fixes: sites run inside police buildings whose names don't say so
+    # (Olimpo = 1, Pozo de Banfield = 42, Pozo de Quilmes = 44, Club Atletico = 50)
+    ccd_type = if_else(cod_ccd %in% c(1, 42, 44, 50), "police_other", ccd_type)
+  ) |>
+  select(-name_ascii)
+
+# count(ccd_gba |> filter(corroborado), ccd_type)   # check the totals
+
 #########################
 ##### Election Data #####
 #########################
@@ -342,6 +389,12 @@ write_csv(ccd_gba,     paste0(proc_data, "ccd_gba.csv"))
 write_csv(elec_gba73,  paste0(proc_data, "elec_gba_1973.csv"))
 write_csv(st_drop_geometry(units_sf), paste0(proc_data, "units_gba_1973.csv"))   # includes area and density
 write_csv(vict_gba,    paste0(proc_data, "vict_gba.csv"))
+
+# List for checking the CCD types by hand (other_site first)
+ccd_gba |>
+  select(cod_ccd, nombre, otra_denom, direccion, partido_1973, corroborado, ccd_type) |>
+  arrange(ccd_type != "other_site", ccd_type, nombre) |>
+  write_csv(paste0(proc_data, "ccd_type_review.csv"))
 
 # Spatial versions (GeoPackage keeps geometry and CRS; CSV can't)
 st_write(ccd_sf,   paste0(proc_data, "ccd_gba.gpkg"),         delete_dsn = TRUE, quiet = TRUE)
