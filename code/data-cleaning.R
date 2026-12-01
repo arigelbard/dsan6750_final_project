@@ -348,7 +348,27 @@ units_sf <- deptos_raw |>
   st_make_valid() |>
   group_by(partido_1973) |>
   summarise(.groups = "drop") |>                       # dissolves comunas / 1994 splits into one polygon
+  # The Georef boundaries are heavily simplified (5-49 vertices per unit), and each polygon
+  # was simplified separately, so the borders of neighbouring comunas / 1994 splits don't
+  # meet exactly. The dissolve above leaves those gaps as holes and slits inside a unit.
+  #   1. Grow each unit by 200 m and shrink it back: closes slits narrower than ~400 m.
+  #   2. Drop every hole (keep only outer rings): none of the 21 units has a real enclave.
+  # Gaps BETWEEN neighbouring units are not affected.
+  # (Proper fix for later: full-resolution 1970/1980 census boundaries.)
+  st_buffer(200) |>
+  st_buffer(-200) |>
+  st_make_valid() |>
+  st_collection_extract("POLYGON") |>
   left_join(units_gba73, by = "partido_1973")          # attach votes, population, CCD and victim counts
+
+# Keep only the outer ring of each polygon, i.e. remove all holes
+drop_holes <- function(geom) {
+  st_sfc(lapply(geom, \(g) {
+    if (inherits(g, "POLYGON")) st_polygon(g[1]) else st_multipolygon(lapply(g, \(p) p[1]))
+  }), crs = st_crs(geom))
+}
+st_geometry(units_sf) <- drop_holes(st_geometry(units_sf))
+# table(lengths(st_cast(st_geometry(units_sf), "POLYGON")))   # all 1s = no holes left
 
 # Area and population density
 units_sf$area_km2 <- as.numeric(st_area(units_sf)) / 1e6

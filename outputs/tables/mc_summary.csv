@@ -1,28 +1,28 @@
 model,test,observed,sim_mean,p_value
-H0: proportional to population density,"A: High-density region, more CCDs than expected",76,88.51951951951952,0.978
-H0: proportional to population density,"A: High-density region, fewer CCDs than expected",76,88.51951951951952,0.032
-H0: proportional to population density,B: All 21 units (deviance),28.07401645881685,21.206115817688367,0.15
-H0: proportional to population density,"C: Capitals, more CCDs than expected",69,60.307307307307305,0.09
-H0: proportional to population density,D: Correlation with pj_share,-0.02077922077922078,-0.024016087546805776,0.924
-H0: proportional to population density,D: Correlation with ucr_share,0.24754901960784317,0.03629246820999575,0.336
-H0: proportional to population density,D: Correlation with vict_rate,0.03506493506493507,0.02114385896129022,0.895
+H0: proportional to population density,"A: High-density region, more CCDs than expected",76,88.46746746746747,0.972
+H0: proportional to population density,"A: High-density region, fewer CCDs than expected",76,88.46746746746747,0.037
+H0: proportional to population density,B: All 21 units (deviance),28.074016458809403,21.544794736878664,0.166
+H0: proportional to population density,"C: Capitals, more CCDs than expected",69,59.966966966966964,0.085
+H0: proportional to population density,D: Correlation with pj_share,-0.02077922077922078,-0.0214582164149311,0.919
+H0: proportional to population density,D: Correlation with ucr_share,0.24754901960784317,0.02732349638917044,0.304
+H0: proportional to population density,D: Correlation with vict_rate,0.03506493506493507,0.015903703205389908,0.885
 H0: proportional to population density,PCF: DCLF test,NA,NA,0.002
-H0: proportional to population density,PCF: MAD test,NA,NA,0.003
-H1: population density + Peronist share,"A: High-density region, more CCDs than expected",76,77.7927927927928,0.639
-H1: population density + Peronist share,"A: High-density region, fewer CCDs than expected",76,77.7927927927928,0.422
-H1: population density + Peronist share,B: All 21 units (deviance),14.062077870801335,20.8702287389929,0.849
-H1: population density + Peronist share,"C: Capitals, more CCDs than expected",69,63.174174174174176,0.18
-H1: population density + Peronist share,D: Correlation with pj_share,0.016883116883116885,-0.016461301721981556,0.936
-H1: population density + Peronist share,D: Correlation with ucr_share,0.14215686274509806,0.022383941881528334,0.555
-H1: population density + Peronist share,D: Correlation with vict_rate,-0.06363636363636364,0.01411033995085001,0.773
-H1: population density + Peronist share,PCF: DCLF test,NA,NA,0.001
-H1: population density + Peronist share,PCF: MAD test,NA,NA,0.002
-Best AIC: M4_pop_victims,"A: High-density region, more CCDs than expected",76,78.04704704704704,0.66
-Best AIC: M4_pop_victims,"A: High-density region, fewer CCDs than expected",76,78.04704704704704,0.398
-Best AIC: M4_pop_victims,B: All 21 units (deviance),11.884821121043142,21.265002588346267,0.936
-Best AIC: M4_pop_victims,"C: Capitals, more CCDs than expected",69,66.12212212212212,0.348
-Best AIC: M4_pop_victims,D: Correlation with pj_share,0.03636363636363636,-0.014499405437493389,0.866
-Best AIC: M4_pop_victims,D: Correlation with ucr_share,0.0465686274509804,0.019463619283846812,0.836
-Best AIC: M4_pop_victims,D: Correlation with vict_rate,-0.2077922077922078,0.009889412444498074,0.36
-Best AIC: M4_pop_victims,PCF: DCLF test,NA,NA,0.004
-Best AIC: M4_pop_victims,PCF: MAD test,NA,NA,0.007
+H0: proportional to population density,PCF: MAD test,NA,NA,0.002
+H1: population density + Peronist share,"A: High-density region, more CCDs than expected",76,77.88088088088088,0.65
+H1: population density + Peronist share,"A: High-density region, fewer CCDs than expected",76,77.88088088088088,0.42
+H1: population density + Peronist share,B: All 21 units (deviance),14.058413484283017,21.405153391924507,0.875
+H1: population density + Peronist share,"C: Capitals, more CCDs than expected",69,63.08108108108108,0.174
+H1: population density + Peronist share,D: Correlation with pj_share,0.016883116883116885,-0.014548540163562239,0.94
+H1: population density + Peronist share,D: Correlation with ucr_share,0.14215686274509806,0.024901395208029767,0.54
+H1: population density + Peronist share,D: Correlation with vict_rate,-0.06363636363636364,0.007560587175443949,0.773
+H1: population density + Peronist share,PCF: DCLF test,NA,NA,0.004
+H1: population density + Peronist share,PCF: MAD test,NA,NA,0.004
+Best AIC: M4_pop_victims,"A: High-density region, more CCDs than expected",76,78.05505505505505,0.649
+Best AIC: M4_pop_victims,"A: High-density region, fewer CCDs than expected",76,78.05505505505505,0.416
+Best AIC: M4_pop_victims,B: All 21 units (deviance),11.883356913720267,20.56366832577254,0.929
+Best AIC: M4_pop_victims,"C: Capitals, more CCDs than expected",69,65.991991991992,0.347
+Best AIC: M4_pop_victims,D: Correlation with pj_share,0.03636363636363636,-0.01649909938061977,0.868
+Best AIC: M4_pop_victims,D: Correlation with ucr_share,0.0465686274509804,0.02051949505904642,0.877
+Best AIC: M4_pop_victims,D: Correlation with vict_rate,-0.2077922077922078,0.009667683449004542,0.377
+Best AIC: M4_pop_victims,PCF: DCLF test,NA,NA,0.003
+Best AIC: M4_pop_victims,PCF: MAD test,NA,NA,0.003

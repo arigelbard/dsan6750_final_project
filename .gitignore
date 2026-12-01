@@ -2,3 +2,5 @@ data/
 .quarto/
 /.quarto/
 **/*.quarto_ipynb
+_freeze/
+_manuscript/
