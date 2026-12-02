@@ -19,7 +19,7 @@
 #   02_models.R             point process models, LRTs, AIC   -> models.rds (seconds)
 #   03_monte_carlo.R        999-simulation tests (needs models.rds) -> mc_results.rds (slow)
 #   04_cluster_model.R      Thomas cluster process            -> thomas.rds (a few minutes)
-#   05_sensitivity.R        robustness checks (needs models.rds)            (seconds)
+#   05_sensitivity.R        robustness checks, incl. spatial regression (needs models.rds)
 # If you change a setting here (e.g. use_corroborated_only), rerun 02-05 so the saved
 # .rds files don't go out of date.
 #
@@ -73,6 +73,25 @@ units_sf <- units_sf |>
 
 ccd_use <- if (use_corroborated_only) filter(ccd_sf, corroborado) else ccd_sf
 cat("CCDs in the analysis:", nrow(ccd_use), "\n")
+
+##############################################
+##### Neighbours (used in 01 and 05) #####
+##############################################
+# Neighbours = units whose polygons touch (queen contiguity), computed with sf.
+# poly2nb() was not used: it matches polygon vertices within a snap distance, and missed
+# La Plata, whose border vertices don't line up with Berazategui's / Florencio Varela's
+# even though the polygons touch (st_distance = 0).
+touch <- st_intersects(units_sf)
+nb <- lapply(seq_along(touch), \(i) {
+  j <- setdiff(touch[[i]], i)
+  if (length(j) == 0) 0L else as.integer(j)            # 0L is spdep's code for "no neighbours"
+})
+class(nb) <- "nb"
+attr(nb, "region.id") <- units_sf$partido_1973
+attr(nb, "type") <- "queen"
+attr(nb, "sym") <- TRUE
+if (any(card(nb) == 0)) warning("Some units have no neighbours: ", paste(units_sf$partido_1973[card(nb) == 0], collapse = ", "))
+lw <- nb2listw(nb, style = "W", zero.policy = TRUE)    # row-standardised spatial weights
 
 
 ##############################

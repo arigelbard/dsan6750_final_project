@@ -1,13 +1,15 @@
 ---
-title: "Where were Argentina's clandestine detention centres?"
-subtitle: "Greater Buenos Aires, 1976–83 · DSAN 6750 final project (work in progress)"
+title: "Where Were Argentina's Clandestine Detention Centres?"
+subtitle: "Greater Buenos Aires, 1976–83"
+author: "Ari Gelbard"
+affiliation: "Georgetown University"
 format:
   html:
+    theme: flatly
+    toc: true
+    toc-location: left
     embed-resources: true
     df-print: kable
-    toc: true
-    toc-depth: 2
-    page-layout: full
 execute:
   echo: false
   warning: false
@@ -16,15 +18,14 @@ execute:
 
 ```{r}
 #| label: setup
-# Showcase page: reads the saved outputs only (nothing is re-estimated).
-# Run main.R (or data-cleaning.R, eda.R, 01-05) first; rendering then takes seconds.
-library(tidyverse)
-library(sf)
-library(mapview)
-# Background maps: CARTO tiles (CartoDB.*) now need an API key, so use keyless ones.
+library(tidyverse) |> suppressPackageStartupMessages()
+library(sf) |> suppressPackageStartupMessages()
+library(mapview) |> suppressPackageStartupMessages()
+library(leaflet) |> suppressPackageStartupMessages()
+
+# Background maps
 basemaps <- c("Esri.WorldGrayCanvas", "Esri.WorldImagery")
-mapviewOptions(fgb = FALSE, georaster = FALSE,              # needed for a self-contained HTML file
-               basemaps = basemaps)
+mapviewOptions(fgb = FALSE, georaster = FALSE, basemaps = basemaps) 
 
 dir       <- "/home/jupyter-ag2635/final_project/"
 proc_data <- paste0(dir, "data/processed-data/")
@@ -51,50 +52,63 @@ models_saved <- readRDS(paste0(outputs, "models.rds"))
 mc           <- readRDS(paste0(outputs, "mc_results.rds"))
 thomas       <- readRDS(paste0(outputs, "thomas.rds"))
 
-fmt_p   <- function(p) ifelse(p < 0.001, "< 0.001", sprintf("%.3f", p))
-fmt_val <- function(x) case_when(is.na(x) ~ "",
-                                 x == round(x) ~ sprintf("%.0f", x),
-                                 abs(x) < 1 ~ sprintf("%.2f", x),
-                                 TRUE ~ sprintf("%.1f", x))
+fmt_p    <- function(p) ifelse(p < 0.001, "< 0.001", sprintf("%.3f", p))
 popup_of <- function(d) leafpop::popupTable(d, feature.id = FALSE, row.numbers = FALSE)
 
+# Numbers quoted in the text
 institutional <- c("police_station", "police_other", "military", "prison")
 n_corr   <- nrow(ccd_corr)
 n_inst   <- sum(ccd_corr$ccd_type %in% institutional)
 null_tab <- mc$mc_null$unit_tab
 lp       <- filter(null_tab, partido_1973 == "La Plata")
+null_res <- filter(mc$mc_summary, str_starts(model, "H0"))
+p_dense  <- null_res$p_value[str_detect(null_res$test, "fewer")]
+p_pcf    <- max(mc$mc_summary$p_value[str_starts(mc$mc_summary$test, "PCF")])
+sigma    <- unname(thomas$fit_thomas$modelpar["sigma"])
+n_clust  <- unname(thomas$fit_thomas$modelpar["kappa"]) * sum(units$area_km2)
+
+ccd_pts <- ccd_corr |>
+  transmute(Name = nombre, `Other name` = otra_denom, Address = direccion,
+            Unit = partido_1973, Type)
 ```
 
-## The question
+# Background
 
-On 24 March 1976 the armed forces overthrew Argentina's constitutional government. Over the next seven years the dictatorship ran a campaign of forced disappearance through hundreds of **clandestine detention centres (CCDs)**.
+On 24 March 1976 the armed forces overthrew Argentina's constitutional government and ran a campaign of forced disappearance through hundreds of **clandestine detention centres (CCDs)**. This project asks what shaped where those centres were in **Greater Buenos Aires**.
 
-**Did CCDs simply follow where people lived, did they respond to political ideology, or did something else shape where they were?**
+## Question
 
-- **CCDs:** `r n_corr` corroborated sites (`r nrow(ccd)` in total) in Greater Buenos Aires, from the 2014 RUVTE registry (Ministry of Justice and Human Rights).
-- **Units:** the 21 *partidos* of 1973: the city, 19 Conurbano partidos and La Plata.
-- **Covariates per unit:** 1973 population density; March 1973 Peronist (FREJULI) and UCR vote shares (Lupu & Stokes 2009; 4 partidos imputed from local results); victims per 100k by place of abduction (RUVTE, 1976–83).
+Did CCDs simply follow where people lived, did they respond to **political ideology**, or did **something else** shape their locations?
 
-## Key findings so far
+---
 
-- **Population:** CCDs followed where people lived. Population is significant in every model, and once clustering is allowed for, simple proportionality can't be rejected.
-- **Political ideology:** no robust evidence. A Peronist effect appears only in models that assume CCDs were placed independently, and it disappears without La Plata, with a capital flag, or once clustering is modelled.
-- **Something else:**
-    - `r n_inst` of `r n_corr` corroborated CCDs (`r round(100 * n_inst / n_corr)`%) were inside existing police, military or prison buildings.
-    - La Plata has `r lp$observed` CCDs against `r round(lp$expected, 1)` expected from its population.
-    - CCDs form tight clusters about 4 km across that no unit-level variable explains.
+# Data & Methods
 
-## Map 1: what kind of building were the CCDs?
+1. **Data sources**
+   - **RUVTE CCD registry (2014):** `r n_corr` corroborated sites with coordinates
+   - **Lupu & Stokes (2009):** March 1973 Peronist and UCR vote shares by *partido* (4 partidos imputed)
+   - **Census 1970/1980:** population, interpolated to 1973; **RUVTE victims** by place of abduction
+   - Units: the **21 partidos of 1973** (the city, 19 Conurbano partidos, La Plata)
 
-Click a point for its name and address; switch layers at the top left.
+2. **Spatial analysis workflow**
+   - Classified each CCD by **type of building** from its name.
+   - Fitted **inhomogeneous Poisson point process models** with population, vote share, a capital flag and victims as covariates.
+   - Ran **999 Monte Carlo simulations** under the null (CCDs proportional to population) and compared counts, intensity and the **inhomogeneous pair correlation function**.
+   - Fitted a **Thomas cluster process** and re-tested the covariates allowing for clustering; checked results without single units.
+
+3. **Projection**
+   - All data in **EPSG:5347** (POSGAR 2007 / Argentina 5), in metres.
+
+---
+
+# Key Results
+
+## Key Result 1: CCDs Were Existing Police and Military Buildings
 
 ```{r}
 #| label: map-types
 #| out-width: "100%"
-#| fig-height: 7
-ccd_pts <- ccd_corr |>
-  transmute(Name = nombre, `Other name` = otra_denom, Address = direccion,
-            Unit = partido_1973, Type)
+#| fig-height: 6
 unit_outline <- units |> transmute(Unit = partido_1973)
 
 mapview(unit_outline, col.regions = "grey", alpha.regions = 0.05, color = "grey40", lwd = 1,
@@ -105,82 +119,85 @@ mapview(unit_outline, col.regions = "grey", alpha.regions = 0.05, color = "grey4
           popup = popup_of(ccd_pts), label = ccd_pts$Name)
 ```
 
+**Finding:** `r n_inst` of `r n_corr` corroborated CCDs (**`r round(100 * n_inst / n_corr)`%**) operated inside existing police stations, other police buildings, military sites or prisons.
+
+---
+
+## Key Result 2: CCDs Followed Population, With One Big Exception
+
 ```{r}
-#| label: tab-types
-read_csv(paste0(tab_dir, "eda_ccd_types.csv"), show_col_types = FALSE) |>
-  transmute(`Type of site` = ccd_type,
-            `Corroborated CCDs` = n_corroborated,
-            `% of corroborated` = pct_corroborated,
-            `All CCDs` = n_all)
+#| label: map-oe
+#| out-width: "100%"
+#| fig-height: 6
+oe <- units |>
+  select(partido_1973) |>
+  left_join(null_tab, by = "partido_1973") |>
+  transmute(Unit = partido_1973,
+            `Observed CCDs` = observed,
+            `Expected (population only)` = round(expected, 1),
+            `Observed / expected` = round(ratio_OE, 2),
+            `95% of simulations` = paste0(round(sim_lo), " to ", round(sim_hi)))
+
+mapview(oe, zcol = "Observed / expected", layer.name = "Observed ÷ expected CCDs",
+        at = c(0, 0.5, 0.75, 0.9, 1.1, 1.5, 2, 3),
+        col.regions = rev(RColorBrewer::brewer.pal(7, "RdBu")),
+        popup = popup_of(oe), label = oe$Unit) +
+  mapview(ccd_pts, col.regions = "black", color = "white", lwd = 0.5, cex = 3.5,
+          legend = FALSE, layer.name = "Corroborated CCDs",
+          popup = popup_of(ccd_pts), label = ccd_pts$Name)
 ```
 
-Types are read from each site's name and alternative name (keywords such as *comisaría*, *brigada*, *regimiento*), with four police buildings whose nicknames say nothing (Olimpo, Club Atlético, Pozo de Banfield, Pozo de Quilmes) classified by hand.
+**Finding:** Most units sit close to what their population predicts (white). **La Plata** has `r lp$observed` CCDs against `r round(lp$expected, 1)` expected, more than any of 999 simulations; the densest units have slightly fewer than proportional (p = `r fmt_p(p_dense)`).
 
-## Map 2: the unit-level data
+---
 
-Pick a layer at the top right (one shows at a time, with its own legend); hover over a unit to highlight it and click for all its values. The CCD points can be switched off.
+## Key Result 3: No Robust Link to Political Ideology
 
 ```{r}
 #| label: map-units
 #| out-width: "100%"
-#| fig-height: 7
-library(leaflet)
-
+#| fig-height: 6
 units_map <- units |>
   transmute(Unit = partido_1973,
-            `Population 1973` = round(pop_1973),
-            `People per km2` = round(pop_dens),
             `Peronist share (%)` = round(100 * pj_share, 1),
-            `Peronist share imputed` = if_else(pj_imputed == 1, "yes", "no"),
             `UCR share (%)` = round(100 * ucr_share, 1),
-            `Corroborated CCDs` = n_ccd_corr,
             `CCDs per 100k` = round(ccd_per_100k, 2),
+            `People per km2` = round(pop_dens),
             `Victims per 100k` = round(vict_per_100k, 1))
 pop_units <- popup_of(units_map)
 
-# One entry per layer: the column, the colour palette (binned) and the legend title.
-# The first entry is the layer shown when the page opens.
+# Radio-button layers: one shows at a time, with its own legend (first = shown on open)
 layers <- list(
+  list(var = "Peronist share (%)", group = "Peronist share 1973",
+       pal = colorBin("Blues", bins = c(35, 45, 50, 55, 60, 65, 71)), title = "Peronist share (%)"),
   list(var = "CCDs per 100k", group = "CCDs per 100k",
-       pal = colorBin("YlOrRd", bins = c(0, 1, 1.5, 2, 3, 5)),
-       title = "CCDs per 100k"),
+       pal = colorBin("YlOrRd", bins = c(0, 1, 1.5, 2, 3, 5)), title = "CCDs per 100k"),
   list(var = "People per km2", group = "Population density",
        pal = colorBin("YlGnBu", bins = c(0, 250, 500, 1000, 2500, 5000, 10000, 15000)),
        title = "People per km², 1973"),
-  list(var = "Peronist share (%)", group = "Peronist share 1973",
-       pal = colorBin("Blues", bins = c(35, 45, 50, 55, 60, 65, 71)),
-       title = "Peronist share (%)"),
   list(var = "Victims per 100k", group = "Victims per 100k",
-       pal = colorBin("Purples", bins = c(0, 20, 30, 40, 60, 120)),
-       title = "Victims per 100k")
+       pal = colorBin("Purples", bins = c(0, 20, 30, 40, 60, 120)), title = "Victims per 100k")
 )
 
-m <- leaflet(units_map) |>
-  addProviderTiles(basemaps[1])
-
+m <- leaflet(units_map) |> addProviderTiles(basemaps[1])
 for (i in seq_along(layers)) {
   L <- layers[[i]]
   vals <- units_map[[L$var]]
   m <- m |>
-    addPolygons(fillColor = L$pal(vals), fillOpacity = 0.75,
-                color = "white", weight = 1, group = L$group,
-                label = units_map$Unit, popup = pop_units,
-                highlightOptions = highlightOptions(weight = 3, color = "black",
-                                                    bringToFront = FALSE)) |>
+    addPolygons(fillColor = L$pal(vals), fillOpacity = 0.75, color = "white", weight = 1,
+                group = L$group, label = units_map$Unit, popup = pop_units,
+                highlightOptions = highlightOptions(weight = 3, color = "black", bringToFront = FALSE)) |>
     addLegend(pal = L$pal, values = vals, title = L$title, position = "bottomright",
               opacity = 0.9, className = paste0("info legend legend-", i))
 }
-
 m <- m |>
   addCircleMarkers(data = ccd_pts, radius = 3.5, color = "white", weight = 0.5,
                    fillColor = "black", fillOpacity = 0.9, group = "Corroborated CCDs",
                    label = ccd_pts$Name, popup = popup_of(ccd_pts)) |>
-  addLayersControl(baseGroups = map_chr(layers, "group"),
-                   overlayGroups = "Corroborated CCDs",
+  addLayersControl(baseGroups = map_chr(layers, "group"), overlayGroups = "Corroborated CCDs",
                    options = layersControlOptions(collapsed = FALSE))
 
-# Leaflet doesn't switch legends with radio-button layers on its own, so this small
-# piece of JavaScript shows only the legend of the selected layer.
+# Show only the legend of the selected layer
 legend_of <- setNames(as.list(paste0("legend-", seq_along(layers))), map_chr(layers, "group"))
 htmlwidgets::onRender(m, "
   function(el, x, data) {
@@ -194,166 +211,57 @@ htmlwidgets::onRender(m, "
   }", data = legend_of)
 ```
 
-**Initial evidence (Moran's I).** Neighbouring units don't have similar CCD rates; Peronist share groups weakly by region; neither is significant with 21 units.
-
 ```{r}
-#| label: tab-moran
-read_csv(paste0(tab_dir, "moran_global.csv"), show_col_types = FALSE) |>
-  transmute(Variable = variable, `Moran's I` = round(moran_I, 2),
-            `p (999 permutations, two-sided)` = fmt_p(p_mc))
+#| label: tab-political
+coef_tab <- models_saved$coef_tab
+pj_row <- function(mod) filter(coef_tab, model == mod, term == "pj")
+m2 <- pj_row("M2_pop_pj"); m3 <- pj_row("M3_pop_pj_capital")
+th <- filter(thomas$thomas_coef, term == "pj")
+nolp <- read_csv(paste0(tab_dir, "sensitivity_glm.csv"), show_col_types = FALSE) |>
+  filter(sample == "Without La Plata", term == "pj10")
+
+tibble(
+  Model = c("Population + Peronist share",
+            "+ capital flag (city, La Plata)",
+            "Allowing for clustering (Thomas process)",
+            "Without La Plata"),
+  `Peronist effect (per 10 pts)` = round(c(m2$estimate, m3$estimate, th$Estimate, nolp$estimate), 2),
+  p = fmt_p(c(2 * pnorm(-abs(m2$estimate / m2$se)),
+              2 * pnorm(-abs(m3$estimate / m3$se)),
+              2 * pnorm(-abs(th$Estimate / th$S.E.)),
+              nolp$p))
+)
 ```
 
-## Map 3: where are there more CCDs than population predicts?
+**Finding:** Peronist vote share varied from 36% to 70% across the metro area, but CCDs don't follow it. A Peronist effect appears in one model (16% fewer CCDs per 10 points), and it **disappears** with a capital flag, once clustering is allowed for, or without La Plata.
 
-Under the null hypothesis (CCDs proportional to population), each unit's expected count is its share of the population times 164. Red = more CCDs than expected, blue = fewer. Click a unit for its counts, the range covering 95% of 999 simulations, and the p-values.
+---
 
-```{r}
-#| label: map-oe
-#| out-width: "100%"
-#| fig-height: 7
-oe <- units |>
-  select(partido_1973) |>
-  left_join(null_tab, by = "partido_1973") |>
-  transmute(Unit = partido_1973,
-            `Observed CCDs` = observed,
-            `Expected (population only)` = round(expected, 1),
-            `Observed / expected` = round(ratio_OE, 2),
-            `95% of simulations` = paste0(round(sim_lo), " to ", round(sim_hi)),
-            `p (more than expected)` = fmt_p(prop_more),
-            `p (fewer than expected)` = fmt_p(prop_less))
-
-mapview(oe, zcol = "Observed / expected", layer.name = "Observed ÷ expected CCDs",
-        at = c(0, 0.5, 0.75, 0.9, 1.1, 1.5, 2, 3),
-        col.regions = rev(RColorBrewer::brewer.pal(7, "RdBu")),
-        popup = popup_of(oe), label = oe$Unit) +
-  mapview(ccd_pts, col.regions = "black", color = "white", lwd = 0.5, cex = 3.5,
-          legend = FALSE, layer.name = "Corroborated CCDs",
-          popup = popup_of(ccd_pts), label = ccd_pts$Name)
-```
-
-## The models
-
-**Inhomogeneous Poisson point process models** (`ppm()`): CCD intensity λ(u) = exp(β₀ + β₁z₁(u) + …), with covariates constant within each unit. For the logged covariates, the estimate is the % change in CCDs per 1% change in the covariate; for Peronist share it is the change in log intensity per 10 points.
-
-| Model | Covariates | Question |
-|---|---|---|
-| M0 | population (coefficient fixed at 1) | Null: CCDs strictly proportional to population |
-| M1 | population | Is the relationship proportional (1) or not? |
-| M2 | population + Peronist share | Did ideology matter beyond population? |
-| M3 | + capital flag (city, La Plata) | Is it ideology or being a seat of government? |
-| M4 | population + victims | Were CCDs where victims were taken from? |
-| M5 | all of the above | Does anything survive together? |
-
-```{r}
-#| label: tab-models
-models_saved$coef_tab |>
-  filter(term != "(Intercept)") |>
-  transmute(Model = str_extract(model, "^M\\d"),
-            Term = recode(term, `log(pop)` = "Population density (log)",
-                          pj = "Peronist share (per 10 pts)",
-                          cap = "Capital (city, La Plata)",
-                          `log(vict)` = "Victims per 100k (log)"),
-            Estimate = round(estimate, 2),
-            `95% CI` = sprintf("%.2f to %.2f", ci_lo, ci_hi),
-            AIC = round(AIC, 1))
-```
-
-```{r}
-#| label: tab-lrt
-models_saved$lrt_tab |>
-  transmute(`Likelihood-ratio test` = comparison, LR = round(LR, 2), df, p = fmt_p(p))
-```
-
-The Peronist effect in M2 (16% fewer CCDs per 10 points) disappears once the capital flag is added (M3).
-
-## Monte Carlo tests (999 simulations)
-
-Each simulation places 164 CCDs according to a model's intensity (unit by unit, uniformly within each unit), as in the practice midterm. A p-value is the share of simulations at least as extreme as the data.
-
-- **A:** CCDs in the densest third of units
-- **B:** fit across all 21 units (deviance)
-- **C:** CCDs in the two capitals
-- **D:** do the departures from the model line up with a covariate?
-- **PCF:** the inhomogeneous pair correlation function. Do CCDs sit closer together than the model's intensity explains?
-
-```{r}
-#| label: tab-mc
-mc$mc_summary |>
-  mutate(model = case_when(str_starts(model, "H0") ~ "Null: population only",
-                           str_starts(model, "H1") ~ "+ Peronist share (M2)",
-                           TRUE ~ "Best AIC (M4: + victims)"),
-         cell = if_else(is.na(observed),
-                        paste0("p = ", fmt_p(p_value)),
-                        paste0(fmt_val(observed), " vs ", fmt_val(sim_mean),
-                               " (p = ", fmt_p(p_value), ")"))) |>
-  select(Test = test, model, cell) |>
-  pivot_wider(names_from = model, values_from = cell)
-```
-
-Cells read "observed vs simulated mean (p)". Under the null, the densest units have too few CCDs and La Plata far too many. Clustering beyond the model is significant under every model.
+## Key Result 4: CCDs Cluster Beyond What Population Explains
 
 ```{r}
 #| label: fig-pcf
-#| fig-cap: "Inhomogeneous pair correlation function under the null model: the observed curve (red) sits above the 95% simulation band at short distances."
 #| out-width: "75%"
 knitr::include_graphics(paste0(fig_dir, "10_null_h_pcf_envelope.png"))
 ```
 
-## Allowing for clustering
+**Finding:** At short distances the observed pair correlation (red) lies above the band of 999 simulations, and the global tests reject the null under every model (p ≤ `r fmt_p(p_pcf)`). A cluster model describes about **`r round(n_clust)` clusters** of CCDs, each roughly **`r round(4 * sigma)` km across**, which no unit-level variable explains.
 
-An **inhomogeneous Thomas cluster process** (`kppm()`) describes the clustering: invisible cluster centres, each with CCDs scattered around it, on top of the population + Peronist intensity.
+---
 
-```{r}
-#| label: tab-thomas-params
-fit <- thomas$fit_thomas
-kappa <- unname(fit$modelpar["kappa"])
-n_clusters <- kappa * sum(units$area_km2)
-tibble(Parameter = c("Cluster scale σ", "Mean CCDs per cluster", "Approximate number of clusters",
-                     "Goodness of fit (999 simulations)"),
-       Value = c(sprintf("%.2f km (clusters about %.0f km across)", fit$modelpar["sigma"], 4 * fit$modelpar["sigma"]),
-                 sprintf("%.1f", n_corr / n_clusters),
-                 sprintf("%.0f", n_clusters),
-                 paste0("p = ", fmt_p(thomas$p_gof), " (large p = the model fits)")))
-```
+## Summary of Findings
 
-```{r}
-#| label: tab-thomas-coef
-m2 <- models_saved$coef_tab |>
-  filter(model == "M2_pop_pj", term != "(Intercept)") |>
-  transmute(term, `M2: assumes independent CCDs` = sprintf("%.2f (%.2f to %.2f)", estimate, ci_lo, ci_hi))
-th <- thomas$thomas_coef |>
-  filter(term != "(Intercept)") |>
-  transmute(term, `Cluster model: allows clustering` = sprintf("%.2f (%.2f to %.2f)", Estimate, CI95.lo, CI95.hi))
-left_join(m2, th, by = "term") |>
-  mutate(term = recode(term, `log(pop)` = "Population density (log)", pj = "Peronist share (per 10 pts)")) |>
-  rename(Term = term)
-```
+* **Population:** CCDs were spread across the metro area roughly in line with where people lived.
+* **Political ideology:** no robust effect. The apparent Peronist effect rests on La Plata and vanishes once clustering is modelled.
+* **Infrastructure:** **`r round(100 * n_inst / n_corr)`%** of CCDs were inside existing police, military or prison buildings.
+* **Clustering:** CCDs form tight groups at a scale smaller than a partido, consistent with hubs around existing facilities.
 
-Once clustering is allowed for, the standard errors grow 3–4 times: the Peronist effect is no longer significant, and the population interval includes 1 (proportional).
+> **Overall**, CCD locations likely reflect the regime's existing security infrastructure more than either population or political geography.
 
-## Is the political effect just La Plata?
+---
 
-Unit-level quasi-Poisson models of CCD counts, dropping one unit at a time.
+# Conclusion
 
-```{r}
-#| label: tab-sens
-pj_rows <- read_csv(paste0(tab_dir, "sensitivity_glm.csv"), show_col_types = FALSE) |>
-  filter(term == "pj10") |>
-  transmute(Sample = sample, `Vote measure` = "Peronist share", `Estimate (per 10 pts)` = round(estimate, 2),
-            p = fmt_p(p))
-ucr_rows <- read_csv(paste0(tab_dir, "sensitivity_glm_ucr.csv"), show_col_types = FALSE) |>
-  filter(term == "ucr10", model %in% c("UCR only", "UCR only, without La Plata")) |>
-  transmute(Sample = if_else(model == "UCR only", "17 units with UCR data", "Without La Plata (16 units)"),
-            `Vote measure` = "UCR share", `Estimate (per 10 pts)` = round(estimate, 2), p = fmt_p(p))
-bind_rows(pj_rows, ucr_rows)
-```
+Where the dictatorship's detention centres were does not track how areas voted in 1973. The regime used the police stations, barracks and prisons it already had, which were spread roughly with the population and clustered around key hubs, above all **La Plata**.
 
-Without La Plata, neither party's vote share predicts CCD locations.
-
-## Next steps
-
-1. Facility data from the period (police stations, military units in 1976) to test how CCD clusters relate to the existing security infrastructure.
-2. Finer covariates: census-tract population, and the city's 27 electoral districts.
-3. Extend to Tucumán as a comparison of a rural, army-run system with an urban, police-run one.
-
-**Limitations:** 21 units (low power; single units drive results); the registry likely undercounts sites; the 1973 vote predates the dictatorship and is an imperfect proxy for ideology.
+**Next steps:** Compare results with other high-CCD areas like Tucumán, Córdoba, and/or Rosario.

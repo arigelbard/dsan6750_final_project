@@ -15,22 +15,8 @@ set.seed(6750)
 # so the per-capita rate is proportional to observed / expected: Moran's I on the rate
 # is Moran's I on the departures from the population-only model.
 
-# Neighbours = units whose polygons touch (queen contiguity), computed with sf.
-# poly2nb() was not used: it matches polygon vertices within a snap distance, and missed
-# La Plata, whose border vertices don't line up with Berazategui's / Florencio Varela's
-# even though the polygons touch (st_distance = 0).
-touch <- st_intersects(units_sf)
-nb <- lapply(seq_along(touch), \(i) {
-  j <- setdiff(touch[[i]], i)
-  if (length(j) == 0) 0L else as.integer(j)            # 0L is spdep's code for "no neighbours"
-})
-class(nb) <- "nb"
-attr(nb, "region.id") <- units_sf$partido_1973
-attr(nb, "type") <- "queen"
-attr(nb, "sym") <- TRUE
+# Neighbours (nb) and spatial weights (lw) are built in 00_setup.R
 summary(nb)   # check: every unit should have at least one neighbour, 1 sub-graph
-if (any(card(nb) == 0)) warning("Some units have no neighbours: ", paste(units_sf$partido_1973[card(nb) == 0], collapse = ", "))
-lw <- nb2listw(nb, style = "W", zero.policy = TRUE)
 
 moran_vars <- c(ccd_rate = "CCDs per 100k", pj_share = "Peronist share", vict_rate = "Victims per 100k")
 moran_tab <- imap_dfr(moran_vars, \(lab, v) {
