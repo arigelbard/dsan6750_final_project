@@ -5,20 +5,24 @@
 # rerunning the slow simulations.
 #
 # Order:
-#   impute_frejuli_1973.R   imputed 1973 Peronist share for 4 partidos   
+#   impute_frejuli_1973.R   imputed 1973 Peronist share for 4 partidos   (optional)
 #   data-cleaning.R         raw data -> data/processed-data/
+#   build_comisarias_1976.R 1976 PFA comisarías of Capital Federal + CCD flag
+#                           -> data/processed-data/comisarias_pfa_1976.csv
 #   eda.R                   exploratory maps and plots
 #   01_initial_evidence.R   Moran's I, LISA, observed intensity
 #   02_models.R             point process models          -> outputs/models.rds
 #   03_monte_carlo.R        999-simulation tests (slow)   -> outputs/mc_results.rds
 #   04_cluster_model.R      Thomas cluster process        -> outputs/thomas.rds
 #   05_sensitivity.R        robustness checks
+# (00_setup.R is sourced by each of the 01-05 scripts, so it isn't listed here.)
 
 code_dir <- "/home/jupyter-ag2635/final_project/code/"
 
 ### Which steps to run ---------------------------------------------------------------
 run_imputation  <- FALSE   # only needed if junta_electoral_1973_transcribed.csv changes
 run_cleaning    <- TRUE
+run_comisarias  <- TRUE    # reads raw-data/decreto_6580_art5bis_transcribed.csv (no internet needed)
 run_eda         <- TRUE
 run_initial     <- TRUE
 run_models      <- TRUE    # 03 and 05 read the saved models.rds, so rerun this if the data change
@@ -27,14 +31,15 @@ run_cluster     <- TRUE    # a few minutes
 run_sensitivity <- TRUE
 
 steps <- c(
-  "impute_frejuli_1973.R" = run_imputation,
-  "data-cleaning.R"       = run_cleaning,
-  "eda.R"                 = run_eda,
-  "01_initial_evidence.R" = run_initial,
-  "02_models.R"           = run_models,
-  "03_monte_carlo.R"      = run_monte_carlo,
-  "04_cluster_model.R"    = run_cluster,
-  "05_sensitivity.R"      = run_sensitivity
+  "impute_frejuli_1973.R"   = run_imputation,
+  "data-cleaning.R"         = run_cleaning,
+  "build_comisarias_1976.R" = run_comisarias,
+  "eda.R"                   = run_eda,
+  "01_initial_evidence.R"   = run_initial,
+  "02_models.R"             = run_models,
+  "03_monte_carlo.R"        = run_monte_carlo,
+  "04_cluster_model.R"      = run_cluster,
+  "05_sensitivity.R"        = run_sensitivity
 )
 
 ### Run ------------------------------------------------------------------------------

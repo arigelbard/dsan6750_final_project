@@ -1,0 +1,15 @@
+sample,n_stations,n_ccd,test,statistic,p_value
+Main: 50 stations,50,27,"Random labelling, K_CCD - K_other (DCLF, 0-3 km)",NA,0.958
+Main: 50 stations,50,27,Conversion probability varies across the city (sigma = 1.5 km),NA,0.922
+Main: 50 stations,50,27,Moran's I of CCD indicator (5 nearest neighbours),-0.14557165861513688,0.952
+Main: 50 stations,50,27,Logistic: distance to Plaza de Mayo (LRT),NA,0.9543218186017004
+Main: 50 stations,50,27,Logistic: log station area (LRT),NA,0.7947734609134017
+Main: 50 stations,50,27,"Logistic: east-west + north-south trend (LRT, 2 df)",NA,0.779328823142239
+Without geocoded stations,46,27,"Random labelling, K_CCD - K_other (DCLF, 0-3 km)",NA,0.982
+Without geocoded stations,46,27,Conversion probability varies across the city (sigma = 1.5 km),NA,0.761
+Without geocoded stations,46,27,Moran's I of CCD indicator (5 nearest neighbours),-0.042495126705653016,0.5725
+Without geocoded stations,46,27,Logistic: distance to Plaza de Mayo (LRT),NA,0.4814172413340823
+Without geocoded stations,46,27,Logistic: log station area (LRT),NA,0.6833101935950481
+Without geocoded stations,46,27,"Logistic: east-west + north-south trend (LRT, 2 df)",NA,0.6397391139366644
+Main: 50 stations,50,27,"Conversion probability, sigma = 1 km",NA,0.936
+Main: 50 stations,50,27,"Conversion probability, sigma = 2.5 km",NA,0.906
