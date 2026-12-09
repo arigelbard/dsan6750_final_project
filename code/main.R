@@ -26,7 +26,7 @@
 code_dir <- "/home/jupyter-ag2635/final_project/code/"
 
 ### Which region ---------------------------------------------------------------------
-region <- "tucuman"          # "gba" or "tucuman"
+region <- "gba"          # "gba" or "tucuman"
 options(ccd_region = region)
 
 ### Which steps to run ---------------------------------------------------------------
