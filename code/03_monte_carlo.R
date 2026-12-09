@@ -1,11 +1,13 @@
 ##### 03_monte_carlo.R: Monte Carlo simulations (999 sims) #####
 #
 # Tests A-D, intensity comparison and inhomogeneous PCF envelopes under the null
-# model (M0), the political model (M2) and the best-AIC model.
+# model (M0), the political model (M2) and the best-AIC model; for Tucumán also the
+# Operativo Independencia model (M7: population + Peronist share + distance to Famaillá).
 # This is the slow script. Its results are saved, so it only needs rerunning if the
 # data, the settings in 00_setup.R or the models change.
 # Needs:   outputs/models.rds (run 02_models.R first)
-# Outputs: outputs/mc_results.rds, tables/mc_*.csv, figures/10_*, 11_*, 12_*
+# Outputs: outputs/mc_results.rds, tables/mc_*.csv, figures/10_*, 11_*, 12_*, 14_* (Tucumán)
+# (outputs/ = outputs/tucuman/ when options(ccd_region = "tucuman"))
 
 source("/home/jupyter-ag2635/final_project/code/00_setup.R")
 
@@ -18,7 +20,7 @@ set.seed(6750)
 ##################################################
 ##### Monte Carlo simulations (999 sims) #####
 ##################################################
-# Steps:
+# Same recipe as the practice midterm:
 #   1. Intensity under the null hypothesis: CCDs appear in proportion to population density
 #   2. Simulate mc_sims point patterns with the same number of CCDs as observed
 #   3. Compute a test statistic for the observed CCDs and for every simulation
@@ -29,26 +31,27 @@ set.seed(6750)
 # "population only" is replaced by that model's fitted intensity.
 
 cb_palette <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7")
-ccd_n <- npoints(X)   # number of observed CCDs; every simulation has this many points
+ccd_n   <- npoints(X)      # number of observed CCDs; every simulation has this many points
+n_units <- length(tiles)   # 21 (GBA) or 11 (Tucumán)
 
 ### 1. Regions for the quadrat counts ----------------------------------------------
-# Split the study area into Low / Medium / High
-# population-density regions. Population is only known per unit, so each region is
-# 7 of the 21 units, grouped by population density.
+# Like pop_areas in the practice midterm: split the study area into Low / Medium / High
+# population-density regions. Population is only known per unit, so each region is a
+# third of the units (7 each in GBA; 4, 4 and 3 in Tucumán), grouped by population density.
 region_labels <- c("Low", "Medium", "High")
 pop_group <- factor(dplyr::ntile(units_sf$pop_dens, 3), labels = region_labels)
 pop_area_tiles <- lapply(region_labels, \(g) do.call(union.owin, unname(tiles[pop_group == g])))
 names(pop_area_tiles) <- region_labels
 pop_areas <- tess(tiles = pop_area_tiles, window = W, check = FALSE)
-# plot(pop_areas, main = "Population-density regions (7 units each)")   # uncomment to view
+# plot(pop_areas, main = "Population-density regions")   # uncomment to view
 split(units_sf$partido_1973, pop_group)   # which units are in each region
 
-# The 21 units themselves are a second set of regions (te, from 00_setup.R)
+# The units themselves are a second set of regions (te, from 00_setup.R)
 unit_labels <- names(tiles)
 
 ### 2. Helper functions --------------------------------------------------------------
 
-# Count points in each region, return a named vector
+# Same as in the practice midterm: count points in each region, return a named vector
 compute_quadrat_counts <- function(sim_ppp, regions = pop_areas, labels = region_labels) {
   sim_counts <- quadratcount(sim_ppp, tess = regions) |> as.vector()
   names(sim_counts) <- labels
@@ -64,8 +67,8 @@ unit_probs <- function(model) {
 }
 
 # Generate num_sims point patterns with ccd_n points each.
-# This does the same thing as rpoint(n = ccd_n, f = pop_int, nsim = num_sims),
-# for an intensity that is constant within each unit: first draw how
+# This does the same thing as rpoint(n = ccd_n, f = pop_int, nsim = num_sims) in the
+# practice midterm, for an intensity that is constant within each unit: first draw how
 # many of the ccd_n points land in each unit, then scatter them uniformly inside it.
 # (Doing it this way keeps every simulated point inside its own unit, even at a border.)
 gen_sims_ppp <- function(num_sims, probs) {
@@ -76,7 +79,44 @@ gen_sims_ppp <- function(num_sims, probs) {
   })
 }
 
-# Test statistic for all 21 units at once: how far the counts are from the expected counts
+# Models with distance to Famaillá (Tucumán) are not constant within units. Inside unit i
+# the fitted intensity is
+#   lambda(x, y) = lam_u[i] * exp(b * (dfam(x, y) - d_u[i]))
+# where lam_u[i] is the fitted intensity at the unit's reference point U_pts[i], d_u[i]
+# its distance to Famaillá and b the dfam coefficient (dfam is the only covariate that
+# varies inside a unit; is_unit_constant() in 00_setup.R checks for it).
+# The simulation keeps the same two steps: draw the number of CCDs per unit from the
+# model's expected counts, then place them inside each unit in proportion to
+# exp(b * dfam) (rejection sampling with rpoint) instead of uniformly.
+surface_setup <- function(model) {
+  b     <- coef(model)[["dfam"]]
+  lam_u <- as.vector(predict(model, locations = U_pts))
+  d_u   <- covs$dfam(U_pts$x, U_pts$y)
+  shape <- function(x, y) exp(b * covs$dfam(x, y))                       # relative intensity inside a unit
+  shape_im <- lapply(tiles, \(t) as.im(shape, W = t, dimyx = pix))
+  shape_int <- sapply(shape_im, integral)                                # integral of the shape over each unit
+  exp_units <- lam_u * exp(-b * d_u) * shape_int                         # expected CCDs per unit under the fit
+  fmax <- sapply(shape_im, \(z) 1.1 * max(z, na.rm = TRUE))              # bound for rejection sampling
+  scale <- ccd_n / sum(exp_units)                                        # so the expected total is ccd_n
+  list(probs = exp_units / sum(exp_units), shape = shape, fmax = fmax,
+       lambda = function(x, y) {                                         # intensity, for pcfinhom
+         i <- as.integer(tileindex(x, y, te))
+         scale * lam_u[i] * exp(b * (covs$dfam(x, y) - d_u[i]))
+       })
+}
+
+gen_sims_ppp_surface <- function(num_sims, setup) {
+  lapply(seq_len(num_sims), \(i) {
+    k   <- as.vector(rmultinom(1, ccd_n, setup$probs))
+    pts <- pmap(list(tiles, k, setup$fmax), \(t, ki, fm) {
+      if (ki == 0) return(list(x = numeric(0), y = numeric(0)))
+      rpoint(ki, setup$shape, fmax = fm, win = t)
+    })
+    ppp(unlist(map(pts, "x")), unlist(map(pts, "y")), window = W, check = FALSE)
+  })
+}
+
+# Test statistic for all units at once: how far the counts are from the expected counts
 # (0 = a perfect match; bigger = worse)
 compute_deviance <- function(obs_counts, exp_counts) {
   2 * sum(ifelse(obs_counts > 0, obs_counts * log(obs_counts / exp_counts), 0) - (obs_counts - exp_counts))
@@ -86,7 +126,7 @@ compute_deviance <- function(obs_counts, exp_counts) {
 prop_more_extreme <- function(sim_vals, obs_val) (sum(sim_vals >= obs_val) + 1) / (length(sim_vals) + 1)
 prop_less_extreme <- function(sim_vals, obs_val) (sum(sim_vals <= obs_val) + 1) / (length(sim_vals) + 1)
 
-# Simulated values + observed value as a dashed line
+# Same plot as the practice midterm: simulated values + observed value as a dashed line
 plot_mc_stat <- function(sim_vals, obs_val, x_label, title, file) {
   p <- tibble(value = sim_vals) |>
     ggplot(aes(x = value)) +
@@ -100,14 +140,22 @@ plot_mc_stat <- function(sim_vals, obs_val, x_label, title, file) {
 }
 
 ### 3. The full Monte Carlo test for one model ----------------------------------------
-mc_test_model <- function(model, label, tag) {
+mc_test_model <- function(model, label, tag, unit_constant = is_unit_constant(model)) {
   cat("\n=====", label, "=====\n")
 
   ## Steps 1-2: intensity under the model, then mc_sims simulated patterns
-  probs <- unit_probs(model)
-  full_sims_list <- gen_sims_ppp(num_sims = mc_sims, probs = probs)
+  if (unit_constant) {
+    probs <- unit_probs(model)
+    full_sims_list <- gen_sims_ppp(num_sims = mc_sims, probs = probs)
+    pcf_lambda <- unit_fun(ccd_n * probs / tile_area)      # CCDs per km2 in each unit
+  } else {
+    setup <- surface_setup(model)
+    probs <- setup$probs
+    full_sims_list <- gen_sims_ppp_surface(num_sims = mc_sims, setup = setup)
+    pcf_lambda <- setup$lambda
+  }
 
-  ## Test A: CCDs in the High-population-density region
+  ## Test A (as in the midterm): CCDs in the High-population-density region
   obs_ccd_counts <- compute_quadrat_counts(X)
   full_count_df  <- lapply(full_sims_list, compute_quadrat_counts) |>
     do.call(what = rbind) |> as_tibble()
@@ -116,29 +164,31 @@ mc_test_model <- function(model, label, tag) {
   plot_mc_stat(full_count_df$High, obs_ccd_counts["High"], "CCDs in the High-density units",
                paste0("Test A: High-density region | ", label), paste0(tag, "_a_high_density"))
 
-  ## Test B: all 21 units at once (deviance of observed vs expected counts)
+  ## Test B: all units at once (deviance of observed vs expected counts)
   obs_unit_counts <- compute_quadrat_counts(X, regions = te, labels = unit_labels)
   sim_unit_counts <- sapply(full_sims_list, compute_quadrat_counts,
-                            regions = te, labels = unit_labels)          # 21 rows x mc_sims columns
+                            regions = te, labels = unit_labels)          # n_units rows x mc_sims columns
   exp_unit_counts <- ccd_n * probs
   obs_dev  <- compute_deviance(obs_unit_counts, exp_unit_counts)
   sim_devs <- apply(sim_unit_counts, 2, compute_deviance, exp_counts = exp_unit_counts)
   dev_more <- prop_more_extreme(sim_devs, obs_dev)
   plot_mc_stat(sim_devs, obs_dev, "Deviance (distance between observed and expected counts)",
-               paste0("Test B: all 21 units | ", label), paste0(tag, "_b_deviance"))
+               paste0("Test B: all ", n_units, " units | ", label), paste0(tag, "_b_deviance"))
 
-  ## Test C: CCDs in the two capitals (city + La Plata)
+  ## Test C: CCDs in the capital unit(s): city + La Plata (GBA) or Capital (Tucumán)
   is_cap  <- units_sf$capital == 1
   obs_cap <- sum(obs_unit_counts[is_cap])
-  sim_cap <- colSums(sim_unit_counts[is_cap, ])
+  sim_cap <- colSums(sim_unit_counts[is_cap, , drop = FALSE])   # drop = FALSE: Tucumán has one capital unit
   cap_more <- prop_more_extreme(sim_cap, obs_cap)
-  plot_mc_stat(sim_cap, obs_cap, "CCDs in the city + La Plata",
-               paste0("Test C: the two capitals | ", label), paste0(tag, "_c_capitals"))
+  cap_less <- prop_less_extreme(sim_cap, obs_cap)
+  cap_word <- if (sum(is_cap) > 1) "Capitals" else "Capital"
+  plot_mc_stat(sim_cap, obs_cap, paste("CCDs in", cap_label),
+               paste0("Test C: capital | ", label), paste0(tag, "_c_capitals"))
 
   ## Test D: do the units with more CCDs than expected have lower Peronist share
   ## (or higher UCR share, or more victims)? Statistic = Spearman correlation between
   ## observed/expected and the covariate; two-sided, so compare absolute values.
-  ## (ucr_share is missing for the 4 imputed units, so it uses 17 units)
+  ## (GBA: ucr_share is missing for the 4 imputed units, so it uses 17 units)
   covariate_list <- list(pj_share = units_sf$pj_share, ucr_share = units_sf$ucr_share,
                          vict_rate = units_sf$vict_rate)
   cor_tab <- imap_dfr(covariate_list, \(z, nm) {
@@ -173,9 +223,8 @@ mc_test_model <- function(model, label, tag) {
 
   ## Pair correlation function: observed vs the same simulations
   ## (lambda = the model's intensity, so the PCF measures clustering beyond it)
-  unit_lambda <- ccd_n * probs / tile_area      # CCDs per km2 in each unit
   pcf_env <- envelope(X, pcfinhom, nsim = mc_sims, simulate = full_sims_list, nrank = 25,
-                      lambda = unit_fun(unit_lambda), renormalise = FALSE,
+                      lambda = pcf_lambda, renormalise = FALSE,
                       correction = "translate", divisor = "d",
                       r = seq(0, r_max, by = 0.05), savefuns = TRUE, verbose = FALSE)
   pcf_dclf <- dclf.test(pcf_env, rinterval = c(0.25, r_max))
@@ -186,15 +235,16 @@ mc_test_model <- function(model, label, tag) {
     model = label,
     test  = c("A: High-density region, more CCDs than expected",
               "A: High-density region, fewer CCDs than expected",
-              "B: All 21 units (deviance)",
-              "C: Capitals, more CCDs than expected",
+              paste0("B: All ", n_units, " units (deviance)"),
+              paste0("C: ", cap_word, ", more CCDs than expected"),
+              paste0("C: ", cap_word, ", below expectation (lower tail)"),   # not "fewer": showcase.qmd matches that word
               paste0("D: Correlation with ", cor_tab$covariate),
               "PCF: DCLF test", "PCF: MAD test"),
-    observed = c(obs_ccd_counts["High"], obs_ccd_counts["High"], obs_dev, obs_cap,
+    observed = c(obs_ccd_counts["High"], obs_ccd_counts["High"], obs_dev, obs_cap, obs_cap,
                  cor_tab$obs_cor, NA, NA),
-    sim_mean = c(mean(full_count_df$High), mean(full_count_df$High), mean(sim_devs), mean(sim_cap),
+    sim_mean = c(mean(full_count_df$High), mean(full_count_df$High), mean(sim_devs), mean(sim_cap), mean(sim_cap),
                  cor_tab$sim_mean, NA, NA),
-    p_value  = c(high_more, high_less, dev_more, cap_more, cor_tab$prop_more_extreme,
+    p_value  = c(high_more, high_less, dev_more, cap_more, cap_less, cor_tab$prop_more_extreme,
                  pcf_dclf$p.value, pcf_mad$p.value)
   )
   print(test_tab)
@@ -286,18 +336,29 @@ if (!best_name %in% c("M0_pop_proportional", "M2_pop_pj")) {
   plot_mc_maps(mc_best, "12_best_aic")
 }
 
-# Note: g_inhom(r) above 1 at short distances means CCDs sit closer together than the
-# model's intensity explains. Every model is constant within units, so changing the
-# covariates barely changes this curve: clustering inside units needs a finer covariate
-# (e.g. census-tract population, police stations) or a cluster process (04_cluster_model.R).
+# Tucumán: the Operativo Independencia model (population + Peronist share + distance to
+# Famaillá), unless it was already run as the best-AIC model
+mc_oi <- NULL
+if (region == "tucuman" && best_name != "M7_pop_pj_famailla") {
+  mc_oi <- mc_test_model(models$M7_pop_pj_famailla,
+                         "H2: population + Peronist share + distance to Famailla", "14_famailla")
+  plot_mc_maps(mc_oi, "14_famailla")
+}
 
-mc_summary <- bind_rows(compact(list(mc_null$test_tab, mc_pol$test_tab, mc_best$test_tab)))
+# Note: g_inhom(r) above 1 at short distances means CCDs sit closer together than the
+# model's intensity explains. The unit-level models are constant within units, so changing
+# those covariates barely changes this curve: clustering inside units needs a finer
+# covariate (e.g. census-tract population, police stations, distance to Famaillá in
+# Tucumán) or a cluster process (04_cluster_model.R).
+
+mc_summary <- bind_rows(compact(list(mc_null$test_tab, mc_pol$test_tab, mc_best$test_tab, mc_oi$test_tab)))
 print(mc_summary, n = Inf)
 
 ##### Save #####
 write_csv(mc_null$unit_tab, paste0(tab_dir, "mc_null_unit_counts.csv"))
 write_csv(mc_null$cor_tab,  paste0(tab_dir, "mc_null_covariate_correlations.csv"))
 write_csv(mc_pol$unit_tab,  paste0(tab_dir, "mc_political_unit_counts.csv"))
+if (!is.null(mc_oi)) write_csv(mc_oi$unit_tab, paste0(tab_dir, "mc_famailla_unit_counts.csv"))
 write_csv(mc_summary,       paste0(tab_dir, "mc_summary.csv"))
-saveRDS(list(mc_null = mc_null, mc_pol = mc_pol, mc_best = mc_best, mc_summary = mc_summary),
+saveRDS(list(mc_null = mc_null, mc_pol = mc_pol, mc_best = mc_best, mc_oi = mc_oi, mc_summary = mc_summary),
         paste0(outputs, "mc_results.rds"))

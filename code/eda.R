@@ -6,16 +6,22 @@
 # military buildings (ccd_type)?
 # (Moran's I and the formal tests are in 01_initial_evidence.R to 05_sensitivity.R.)
 #
-# Inputs : data/processed-data/ccd_gba.gpkg, data/processed-data/units_gba_1973.gpkg
-#          (both written by data-cleaning.R)
+# Region: options(ccd_region = "gba") (default) or "tucuman", as in 00_setup.R.
+# Inputs : data/processed-data/ccd_gba.gpkg + units_gba_1973.gpkg (data-cleaning.R), or
+#          data/processed-data/ccd_tuc.gpkg + units_tuc_1973.gpkg (data-cleaning-tucuman.R)
 # Outputs: outputs/figures/eda_*.png, outputs/tables/eda_*.csv
+#          (outputs/tucuman/... for Tucumán)
 
 library(tidyverse)
 library(sf)
 
+region <- getOption("ccd_region", "gba")
+stopifnot(region %in% c("gba", "tucuman"))
+region_name <- c(gba = "Greater Buenos Aires", tucuman = "Tucumán")[[region]]
+
 dir       <- "/home/jupyter-ag2635/final_project/"
 proc_data <- paste0(dir, "data/processed-data/")
-outputs   <- paste0(dir, "outputs/")
+outputs   <- if (region == "gba") paste0(dir, "outputs/") else paste0(dir, "outputs/", region, "/")
 fig_dir   <- paste0(outputs, "figures/")
 tab_dir   <- paste0(outputs, "tables/")
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
@@ -29,22 +35,31 @@ save_fig <- function(p, name, w = 8, h = 6) {
 ##### Load data #####
 #####################
 
-# Readable labels and colours for ccd_type (set in data-cleaning.R)
+# Readable labels and colours for ccd_type (set in the data-cleaning scripts).
+# sugar_mill exists only in Tucumán.
 type_labels <- c(police_station  = "Police station",
                  police_other    = "Other police building",
                  military        = "Military",
                  prison          = "Prison",
                  civilian_public = "Civilian public building",
+                 sugar_mill      = "Sugar mill (ingenio)",
                  other_site      = "Other site (houses, etc.)")
 type_colours <- c("Police station"            = "#1f4e9c",
                   "Other police building"     = "#6fa3dc",
                   "Military"                  = "#4d7a3a",
                   "Prison"                    = "#7b4fa0",
                   "Civilian public building"  = "#e08a2c",
+                  "Sugar mill (ingenio)"      = "#a0522d",
                   "Other site (houses, etc.)" = "grey55")
+if (region == "gba") {
+  type_labels  <- type_labels[names(type_labels) != "sugar_mill"]
+  type_colours <- type_colours[names(type_colours) != "Sugar mill (ingenio)"]
+}
 
-units_sf <- st_read(paste0(proc_data, "units_gba_1973.gpkg"), quiet = TRUE)
-ccd_sf   <- st_read(paste0(proc_data, "ccd_gba.gpkg"),        quiet = TRUE) |>
+data_files <- list(gba     = c(units = "units_gba_1973.gpkg", ccd = "ccd_gba.gpkg"),
+                   tucuman = c(units = "units_tuc_1973.gpkg", ccd = "ccd_tuc.gpkg"))[[region]]
+units_sf <- st_read(paste0(proc_data, data_files[["units"]]), quiet = TRUE)
+ccd_sf   <- st_read(paste0(proc_data, data_files[["ccd"]]),   quiet = TRUE) |>
   mutate(corroborado  = as.logical(corroborado),
          ccd_type_lab = factor(type_labels[ccd_type], levels = type_labels))
 ccd_corr <- filter(ccd_sf, corroborado)
@@ -82,7 +97,7 @@ cor_tab <- units_df |>
     spearman_ccd_rate_vict = cor(ccd_per_100k, vict_per_100k, method = "spearman"),
     spearman_ccd_rate_dens = cor(ccd_per_100k, pop_dens,      method = "spearman"),
     spearman_pj_vict       = cor(pj_share,     vict_per_100k, method = "spearman"),
-    # UCR share is missing for the four imputed partidos, so these use 17 units
+    # GBA: UCR share is missing for the four imputed partidos, so these use 17 units
     spearman_ccd_rate_ucr  = cor(ccd_per_100k, ucr_share, method = "spearman", use = "complete.obs"),
     spearman_ucr_vict      = cor(ucr_share,    vict_per_100k, method = "spearman", use = "complete.obs")
   )
@@ -109,7 +124,7 @@ p_pts <- ggplot() +
   geom_sf(data = ccd_sf, aes(colour = corroborado), size = 1, alpha = 0.8) +
   scale_colour_manual(NULL, values = c(`TRUE` = "black", `FALSE` = "darkorange"),
                       labels = c(`TRUE` = "Corroborated", `FALSE` = "Not corroborated")) +
-  labs(title = "Clandestine detention centres in Greater Buenos Aires (RUVTE 2014)") +
+  labs(title = paste0("Clandestine detention centres in ", region_name, " (RUVTE 2014)")) +
   theme_void()
 save_fig(p_pts, "eda_01_ccd_points")
 
@@ -141,7 +156,7 @@ p_scatter <- ggplot(units_df, aes(pj_share, ccd_per_100k)) +
   geom_point(aes(size = pop_1973, colour = factor(pj_imputed)), alpha = 0.7) +
   geom_text(aes(label = partido_1973), size = 2.5, vjust = -1.1) +
   scale_colour_manual("PJ share", values = c("0" = "grey30", "1" = "darkorange"),
-                      labels = c("Observed", "Imputed")) +
+                      labels = c("0" = "Observed", "1" = "Imputed")) +
   scale_size_continuous("Population", labels = scales::comma) +
   labs(x = "Peronist vote share, 1973", y = "CCDs per 100,000 people") +
   theme_minimal()
@@ -149,7 +164,7 @@ save_fig(p_scatter, "eda_07_rate_vs_pj")
 
 # 1973 vote composition per unit, ordered by CCD rate.
 # Lupu & Stokes has only PJ and UCR for 1973; "Other" is the remainder (other parties,
-# blank and null). For the four imputed partidos only the PJ share is known, so the
+# blank and null). For the four imputed GBA partidos only the PJ share is known, so the
 # rest of their bar is shown as "Not available".
 vote_long <- units_df |>
   transmute(partido_1973, ccd_per_100k,
@@ -211,7 +226,7 @@ save_fig(p_share, "eda_09_ccd_vs_pop_share", h = 7)
 ##########################
 ##### CCD site types #####
 ##########################
-# What kind of building each CCD was (ccd_type, from the names; see data-cleaning.R).
+# What kind of building each CCD was (ccd_type, from the names; see the data-cleaning scripts).
 # A first look at "something else": were CCDs mostly existing police / military buildings?
 
 type_tab <- ccd_sf |>
@@ -268,3 +283,20 @@ save_fig(p_type_units, "eda_12_ccd_types_by_unit", w = 9, h = 7)
 type_by_unit |>
   pivot_wider(names_from = ccd_type_lab, values_from = n, values_fill = 0) |>
   write_csv(paste0(tab_dir, "eda_ccd_types_by_unit.csv"))
+
+###########################################
+##### Tucumán: distance to Famaillá #####
+###########################################
+# Operativo Independencia (from February 1975) was run from Famaillá. How far are the
+# CCDs from it, compared with where people lived?
+if (region == "tucuman") {
+  p_fam <- ggplot(st_drop_geometry(ccd_corr), aes(dist_famailla_km, fill = ccd_type_lab)) +
+    geom_histogram(binwidth = 5, boundary = 0, colour = "white") +
+    scale_fill_manual(NULL, values = type_colours) +
+    labs(x = "Distance to Famaillá (km)", y = "Corroborated CCDs",
+         title = "How far each CCD was from the Operativo Independencia base",
+         subtitle = "The peak at about 30 km is San Miguel de Tucumán") +
+    theme_minimal() +
+    theme(legend.position = "bottom")
+  save_fig(p_fam, "eda_13_distance_famailla", w = 9, h = 6)
+}

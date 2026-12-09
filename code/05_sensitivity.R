@@ -5,6 +5,7 @@
 # Needs:   outputs/models.rds (run 02_models.R first)
 # Outputs: tables/sensitivity_ppm.csv, sensitivity_glm.csv, sensitivity_glm_ucr.csv,
 #          sensitivity_spatial_regression.csv
+# (outputs/ = outputs/tucuman/ when options(ccd_region = "tucuman"))
 
 source("/home/jupyter-ag2635/final_project/code/00_setup.R")
 
@@ -19,58 +20,70 @@ set.seed(6750)
 # (a) All CCDs, including non-corroborated sites
 X_all     <- make_ppp(ccd_sf)
 coef_all  <- model_table(fit_models(X_all)) |> mutate(sample = "All CCDs")
-# (b) Drop the duplicated coordinates (two pairs share a location)
+# (b) Drop the duplicated coordinates (two pairs share a location, in both regions)
 X_unique  <- unique(X)
 coef_uniq <- model_table(fit_models(X_unique)) |> mutate(sample = "Corroborated, unique locations")
 
 sens_tab <- bind_rows(coef_tab |> mutate(sample = "Corroborated (main)"), coef_all, coef_uniq) |>
-  filter(term %in% c("log(pop)", "pj", "cap", "log(vict)")) |>
+  filter(term %in% c("log(pop)", "pj", "cap", "log(vict)", "dfam")) |>
   dplyr::select(sample, model, term, estimate, ci_lo, ci_hi, AIC)
 print(sens_tab, n = Inf)
 
-# (c) Unit-level quasi-Poisson: without the city (47 CCDs, one vote share) and
-#     without the four units with imputed Peronist share
+# (c) Unit-level quasi-Poisson without single influential units
+#     GBA: without the city (47 CCDs, one vote share), without La Plata, and without
+#          the four units with imputed Peronist share
+#     Tucumán: without Capital (the city), and without Famailla (the Operativo
+#          Independencia base, with Lules: 16 CCDs for 7% of the population)
 glm_sens <- function(d, lab) {
   g <- glm(n_spatial ~ log(pop_dens) + pj10 + offset(log(area_km2)), family = quasipoisson, data = d)
   s <- summary(g)$coefficients
   tibble(sample = lab, term = rownames(s), estimate = s[, 1], se = s[, 2], p = s[, 4],
          dispersion = summary(g)$dispersion, n_units = nrow(d))
 }
-glm_sens_tab <- bind_rows(
-  glm_sens(units_df, "All 21 units"),
-  glm_sens(filter(units_df, partido_1973 != "Ciudad de Buenos Aires"), "Without the city"),
-  glm_sens(filter(units_df, partido_1973 != "La Plata"), "Without La Plata"),
-  glm_sens(filter(units_df, pj_imputed == 0), "Without imputed PJ share")
-)
+glm_sens_tab <- if (region == "gba") {
+  bind_rows(
+    glm_sens(units_df, "All 21 units"),
+    glm_sens(filter(units_df, partido_1973 != "Ciudad de Buenos Aires"), "Without the city"),
+    glm_sens(filter(units_df, partido_1973 != "La Plata"), "Without La Plata"),
+    glm_sens(filter(units_df, pj_imputed == 0), "Without imputed PJ share")
+  )
+} else {
+  bind_rows(
+    glm_sens(units_df, paste("All", nrow(units_df), "units")),
+    glm_sens(filter(units_df, partido_1973 != "Capital"),  "Without Capital"),
+    glm_sens(filter(units_df, partido_1973 != "Famailla"), "Without Famailla")
+  )
+}
 print(glm_sens_tab, n = Inf)
 
-# (d) UCR share as an alternative ideology measure. UCR is missing for the four
-#     imputed partidos, so this uses the 17 units with full Lupu & Stokes data.
-#     It is a unit-level GLM, not a ppm: a covariate that is NA inside four units
-#     would make ppm silently drop the CCDs located there.
+# (d) UCR share as an alternative ideology measure. In GBA, UCR is missing for the four
+#     imputed partidos, so this uses the 17 units with full Lupu & Stokes data (Tucumán:
+#     all 11). It is a unit-level GLM, not a ppm: a covariate that is NA inside some
+#     units would make ppm silently drop the CCDs located there.
 units_ucr <- filter(units_df, !is.na(ucr_share)) |> mutate(ucr10 = ucr_share * 10)
-glm_ucr_tab <- bind_rows(
-  `PJ only`      = glm(n_spatial ~ log(pop_dens) + pj10          + offset(log(area_km2)), family = quasipoisson, data = units_ucr) |>
-                     summary() |> coef() |> as.data.frame() |> rownames_to_column("term"),
-  `UCR only`     = glm(n_spatial ~ log(pop_dens) + ucr10         + offset(log(area_km2)), family = quasipoisson, data = units_ucr) |>
-                     summary() |> coef() |> as.data.frame() |> rownames_to_column("term"),
-  `PJ and UCR`   = glm(n_spatial ~ log(pop_dens) + pj10 + ucr10  + offset(log(area_km2)), family = quasipoisson, data = units_ucr) |>
-                     summary() |> coef() |> as.data.frame() |> rownames_to_column("term"),
-  # The UCR effect, like the Peronist one, depends on La Plata (16 units)
-  `UCR only, without La Plata` = glm(n_spatial ~ log(pop_dens) + ucr10 + offset(log(area_km2)), family = quasipoisson,
-                                     data = filter(units_ucr, partido_1973 != "La Plata")) |>
-                     summary() |> coef() |> as.data.frame() |> rownames_to_column("term"),
-  .id = "model") |>
+drop_unit <- if (region == "gba") "La Plata" else "Famailla"   # the most influential unit
+quasi_coef <- function(f, d) {
+  glm(f, family = quasipoisson, data = d) |> summary() |> coef() |> as.data.frame() |> rownames_to_column("term")
+}
+ucr_models <- list(
+  `PJ only`    = quasi_coef(n_spatial ~ log(pop_dens) + pj10         + offset(log(area_km2)), units_ucr),
+  `UCR only`   = quasi_coef(n_spatial ~ log(pop_dens) + ucr10        + offset(log(area_km2)), units_ucr),
+  `PJ and UCR` = quasi_coef(n_spatial ~ log(pop_dens) + pj10 + ucr10 + offset(log(area_km2)), units_ucr)
+)
+# The UCR effect, like the Peronist one, may depend on one unit
+ucr_models[[paste0("UCR only, without ", drop_unit)]] <-
+  quasi_coef(n_spatial ~ log(pop_dens) + ucr10 + offset(log(area_km2)), filter(units_ucr, partido_1973 != drop_unit))
+glm_ucr_tab <- bind_rows(ucr_models, .id = "model") |>
   as_tibble() |>
   rename(estimate = Estimate, se = `Std. Error`, t = `t value`, p = `Pr(>|t|)`)
 print(glm_ucr_tab, n = Inf)
-# pj10 and ucr10 are per 10 percentage points. With only 17 units and PJ and UCR
+# pj10 and ucr10 are per 10 percentage points. With few units and PJ and UCR
 # strongly (negatively) related, the "PJ and UCR" model will have wide intervals.
 
 # (e) Spatial regression at the unit level (Ward & Gleditsch; Week 12 / HW4)
 #     Question: once population and Peronist share are accounted for, do neighbouring
 #     units still share unexplained patterns? If so, the models above (which treat the
-#     21 units as independent) need a spatial term.
+#     units as independent) need a spatial term.
 #
 #     Step 1: Moran's I on the residuals of the quasi-Poisson count model.
 #     Step 2: the same specification as a linear model of log(CCDs per 100k):
@@ -83,7 +96,8 @@ print(glm_ucr_tab, n = Inf)
 #     population coefficient minus 1 (rate instead of count). pj10 is comparable to the
 #     ppm Peronist coefficient, but OLS weights every unit equally (the Poisson models
 #     weight units by their CCD counts), so expect a weaker Peronist effect here.
-#     With 21 units, rho and lambda are estimated imprecisely: this is a robustness check.
+#     With 21 units (11 in Tucumán), rho and lambda are estimated imprecisely: this is a
+#     robustness check. Every Tucumán unit has at least one CCD, so log(rate) is finite.
 library(spatialreg)
 
 glm_main <- glm(n_spatial ~ log(pop_dens) + pj10 + offset(log(area_km2)),
