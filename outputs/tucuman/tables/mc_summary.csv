@@ -1,31 +1,31 @@
 model,test,observed,sim_mean,p_value
-H0: proportional to population density,"A: High-density region, more CCDs than expected",44,46.16116116116116,0.719
-H0: proportional to population density,"A: High-density region, fewer CCDs than expected",44,46.16116116116116,0.351
-H0: proportional to population density,B: All 11 units (deviance),30.191931731912497,10.795712189451798,0.003
-H0: proportional to population density,"C: Capital, more CCDs than expected",24,33.494494494494496,0.988
-H0: proportional to population density,"C: Capital, below expectation (lower tail)",24,33.494494494494496,0.023
-H0: proportional to population density,D: Correlation with pj_share,0.3909090909090909,-0.01570885255755519,0.213
-H0: proportional to population density,D: Correlation with ucr_share,-0.41818181818181815,0.0030255496738563715,0.212
-H0: proportional to population density,D: Correlation with vict_rate,0.3909090909090909,0.00921013791034956,0.261
-H0: proportional to population density,PCF: DCLF test,NA,NA,0.004
-H0: proportional to population density,PCF: MAD test,NA,NA,0.005
-H1: population density + Peronist share,"A: High-density region, more CCDs than expected",44,41.41541541541542,0.306
-H1: population density + Peronist share,"A: High-density region, fewer CCDs than expected",44,41.41541541541542,0.764
-H1: population density + Peronist share,B: All 11 units (deviance),20.976170718214576,10.766237926697691,0.036
-H1: population density + Peronist share,"C: Capital, more CCDs than expected",24,21.60860860860861,0.315
-H1: population density + Peronist share,"C: Capital, below expectation (lower tail)",24,21.60860860860861,0.774
-H1: population density + Peronist share,D: Correlation with pj_share,-0.1,0.044247429939541776,0.785
-H1: population density + Peronist share,D: Correlation with ucr_share,-0.22727272727272727,-0.05008230960338191,0.499
-H1: population density + Peronist share,D: Correlation with vict_rate,0.38181818181818183,0.06150137799794233,0.297
-H1: population density + Peronist share,PCF: DCLF test,NA,NA,0.005
-H1: population density + Peronist share,PCF: MAD test,NA,NA,0.003
-Best AIC: M7_pop_pj_famailla,"A: High-density region, more CCDs than expected",44,45.66466466466466,0.689
-Best AIC: M7_pop_pj_famailla,"A: High-density region, fewer CCDs than expected",44,45.66466466466466,0.396
-Best AIC: M7_pop_pj_famailla,B: All 11 units (deviance),8.278761298090359,10.371930073131953,0.639
-Best AIC: M7_pop_pj_famailla,"C: Capital, more CCDs than expected",24,21.227227227227228,0.285
-Best AIC: M7_pop_pj_famailla,"C: Capital, below expectation (lower tail)",24,21.227227227227228,0.806
-Best AIC: M7_pop_pj_famailla,D: Correlation with pj_share,-0.1,0.019843569317880203,0.753
-Best AIC: M7_pop_pj_famailla,D: Correlation with ucr_share,0.5727272727272728,-0.12215855424327975,0.149
-Best AIC: M7_pop_pj_famailla,D: Correlation with vict_rate,-0.7363636363636363,0.12789967820480674,0.046
-Best AIC: M7_pop_pj_famailla,PCF: DCLF test,NA,NA,0.148
-Best AIC: M7_pop_pj_famailla,PCF: MAD test,NA,NA,0.103
+"M0 (H1, null): CCDs proportional to population density","A: High-density region, more CCDs than expected",44,46.16116116116116,0.719
+"M0 (H1, null): CCDs proportional to population density","A: High-density region, fewer CCDs than expected",44,46.16116116116116,0.351
+"M0 (H1, null): CCDs proportional to population density",B: All 11 units (deviance),30.191931731912497,10.795712189451798,0.003
+"M0 (H1, null): CCDs proportional to population density","C: Capital, more CCDs than expected",24,33.494494494494496,0.988
+"M0 (H1, null): CCDs proportional to population density","C: Capital, below expectation (lower tail)",24,33.494494494494496,0.023
+"M0 (H1, null): CCDs proportional to population density",D: Correlation with pj_share,0.3909090909090909,-0.01570885255755519,0.213
+"M0 (H1, null): CCDs proportional to population density",D: Correlation with ucr_share,-0.41818181818181815,0.0030255496738563715,0.212
+"M0 (H1, null): CCDs proportional to population density",D: Correlation with vict_rate,0.3909090909090909,0.00921013791034956,0.261
+"M0 (H1, null): CCDs proportional to population density",PCF: DCLF test,NA,NA,0.004
+"M0 (H1, null): CCDs proportional to population density",PCF: MAD test,NA,NA,0.005
+M2 (H2): population density + Peronist share,"A: High-density region, more CCDs than expected",44,41.41541541541542,0.306
+M2 (H2): population density + Peronist share,"A: High-density region, fewer CCDs than expected",44,41.41541541541542,0.764
+M2 (H2): population density + Peronist share,B: All 11 units (deviance),20.976170718214576,10.766237926697691,0.036
+M2 (H2): population density + Peronist share,"C: Capital, more CCDs than expected",24,21.60860860860861,0.315
+M2 (H2): population density + Peronist share,"C: Capital, below expectation (lower tail)",24,21.60860860860861,0.774
+M2 (H2): population density + Peronist share,D: Correlation with pj_share,-0.1,0.044247429939541776,0.785
+M2 (H2): population density + Peronist share,D: Correlation with ucr_share,-0.22727272727272727,-0.05008230960338191,0.499
+M2 (H2): population density + Peronist share,D: Correlation with vict_rate,0.38181818181818183,0.06150137799794233,0.297
+M2 (H2): population density + Peronist share,PCF: DCLF test,NA,NA,0.005
+M2 (H2): population density + Peronist share,PCF: MAD test,NA,NA,0.003
+M7 (best AIC): population density + Peronist share + distance to Famaillá,"A: High-density region, more CCDs than expected",44,45.66466466466466,0.689
+M7 (best AIC): population density + Peronist share + distance to Famaillá,"A: High-density region, fewer CCDs than expected",44,45.66466466466466,0.396
+M7 (best AIC): population density + Peronist share + distance to Famaillá,B: All 11 units (deviance),8.278761298090359,10.371930073131953,0.639
+M7 (best AIC): population density + Peronist share + distance to Famaillá,"C: Capital, more CCDs than expected",24,21.227227227227228,0.285
+M7 (best AIC): population density + Peronist share + distance to Famaillá,"C: Capital, below expectation (lower tail)",24,21.227227227227228,0.806
+M7 (best AIC): population density + Peronist share + distance to Famaillá,D: Correlation with pj_share,-0.1,0.019843569317880203,0.753
+M7 (best AIC): population density + Peronist share + distance to Famaillá,D: Correlation with ucr_share,0.5727272727272728,-0.12215855424327975,0.149
+M7 (best AIC): population density + Peronist share + distance to Famaillá,D: Correlation with vict_rate,-0.7363636363636363,0.12789967820480674,0.046
+M7 (best AIC): population density + Peronist share + distance to Famaillá,PCF: DCLF test,NA,NA,0.148
+M7 (best AIC): population density + Peronist share + distance to Famaillá,PCF: MAD test,NA,NA,0.103

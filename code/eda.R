@@ -118,13 +118,13 @@ map_units <- function(var, title, fill_lab, pts = NULL, trans = "identity") {
   p
 }
 
-# All CCDs, by whether they are corroborated
+# All CCDs, by whether they are corroborated.
+# No title: this is the study-region figure in the report, where the caption describes it.
 p_pts <- ggplot() +
   geom_sf(data = units_sf, fill = "grey95", colour = "grey60", linewidth = 0.2) +
   geom_sf(data = ccd_sf, aes(colour = corroborado), size = 1, alpha = 0.8) +
   scale_colour_manual(NULL, values = c(`TRUE` = "black", `FALSE` = "darkorange"),
                       labels = c(`TRUE` = "Corroborated", `FALSE` = "Not corroborated")) +
-  labs(title = paste0("Clandestine detention centres in ", region_name, " (RUVTE 2014)")) +
   theme_void()
 save_fig(p_pts, "eda_01_ccd_points")
 

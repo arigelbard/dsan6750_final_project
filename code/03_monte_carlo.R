@@ -8,6 +8,10 @@
 # Needs:   outputs/models.rds (run 02_models.R first)
 # Outputs: outputs/mc_results.rds, tables/mc_*.csv, figures/10_*, 11_*, 12_*, 14_* (Tucumán)
 # (outputs/ = outputs/tucuman/ when options(ccd_region = "tucuman"))
+#
+# Hypothesis names follow the report: H1 = CCDs proportional to population density
+# (the null, model M0), H2 = Peronist share matters (model M2), H3 = capitals /
+# distance to Famaillá, H4 = clustering beyond the fitted intensity (the PCF tests).
 
 source("/home/jupyter-ag2635/final_project/code/00_setup.R")
 
@@ -319,20 +323,37 @@ plot_mc_maps <- function(mc, tag) {
 
 ### 5. Run it: null model, political model, best-AIC model ----------------------------
 
-# Null hypothesis: CCDs proportional to population density
-mc_null <- mc_test_model(models$M0_pop_proportional, "H0: proportional to population density", "10_null")
+# Labels for figure titles and the model column of mc_summary.csv, named as in the
+# report: "M0 (H1, null): ...", "M2 (H2): ...", "M4 (best AIC): ...".
+model_desc <- c(
+  M0_pop_proportional = "CCDs proportional to population density",
+  M1_pop              = "population density",
+  M2_pop_pj           = "population density + Peronist share",
+  M3_pop_pj_capital   = "population density + Peronist share + capital",
+  M4_pop_victims      = "population density + victim rate",
+  M5_full             = "all covariates",
+  M6_pop_famailla     = "population density + distance to Famaillá",
+  M7_pop_pj_famailla  = "population density + Peronist share + distance to Famaillá"
+)
+model_label <- function(name, note = NULL) {
+  id <- sub("_.*", "", name)                                  # "M2_pop_pj" -> "M2"
+  paste0(id, if (!is.null(note)) paste0(" (", note, ")"), ": ", model_desc[[name]])
+}
+
+# Null hypothesis (H1): CCDs proportional to population density
+mc_null <- mc_test_model(models$M0_pop_proportional, model_label("M0_pop_proportional", "H1, null"), "10_null")
 plot_mc_maps(mc_null, "10_null")
 print(mc_null$unit_tab |> arrange(desc(ratio_OE)), n = Inf)
 
-# Political model: population density + Peronist share
-mc_pol <- mc_test_model(models$M2_pop_pj, "H1: population density + Peronist share", "11_political")
+# Political model (H2): population density + Peronist share
+mc_pol <- mc_test_model(models$M2_pop_pj, model_label("M2_pop_pj", "H2"), "11_political")
 plot_mc_maps(mc_pol, "11_political")
 
 # Best model by AIC, if it isn't one of the two above (the "something else" check)
 best_name <- aic_tab$model[1]
 mc_best <- NULL
 if (!best_name %in% c("M0_pop_proportional", "M2_pop_pj")) {
-  mc_best <- mc_test_model(models[[best_name]], paste0("Best AIC: ", best_name), "12_best_aic")
+  mc_best <- mc_test_model(models[[best_name]], model_label(best_name, "best AIC"), "12_best_aic")
   plot_mc_maps(mc_best, "12_best_aic")
 }
 
@@ -340,8 +361,7 @@ if (!best_name %in% c("M0_pop_proportional", "M2_pop_pj")) {
 # Famaillá), unless it was already run as the best-AIC model
 mc_oi <- NULL
 if (region == "tucuman" && best_name != "M7_pop_pj_famailla") {
-  mc_oi <- mc_test_model(models$M7_pop_pj_famailla,
-                         "H2: population + Peronist share + distance to Famailla", "14_famailla")
+  mc_oi <- mc_test_model(models$M7_pop_pj_famailla, model_label("M7_pop_pj_famailla"), "14_famailla")
   plot_mc_maps(mc_oi, "14_famailla")
 }
 
