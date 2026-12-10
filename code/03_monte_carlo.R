@@ -15,6 +15,11 @@
 
 source("/home/jupyter-ag2635/final_project/code/00_setup.R")
 
+# Redraw only: set options(ccd_replot_only = TRUE) before sourcing this script to redraw
+# the figures from the saved outputs/mc_results.rds without rerunning the simulations
+# (seconds instead of ~30 minutes). Leave it FALSE (the default) for a full run.
+replot_only <- getOption("ccd_replot_only", FALSE)
+
 models_saved <- readRDS(paste0(outputs, "models.rds"))
 models  <- models_saved$models
 aic_tab <- models_saved$aic_tab
@@ -136,7 +141,7 @@ plot_mc_stat <- function(sim_vals, obs_val, x_label, title, file) {
     ggplot(aes(x = value)) +
     geom_density(fill = cb_palette[2], alpha = 0.5) +
     geom_vline(xintercept = obs_val, linetype = "dashed", color = cb_palette[1], linewidth = 1) +
-    labs(x = x_label, y = "Density", title = title,
+    labs(x = x_label, y = "Density", title = str_wrap(title, 70),   # wrap long model labels
          subtitle = paste0("Blue = ", mc_sims, " simulations, dashed line = observed")) +
     theme_classic()
   save_fig(p, file, w = 7, h = 4.5)   # saved to outputs/figures/, not drawn on screen
@@ -259,6 +264,8 @@ mc_test_model <- function(model, label, tag, unit_constant = is_unit_constant(mo
 }
 
 ### 4. Maps and PCF plot for one model ------------------------------------------------
+# No titles: these figures go in the report, where the captions name the model.
+# (The model label is long and was cut off at the plot width.)
 plot_mc_maps <- function(mc, tag) {
   # Observed vs simulated counts per unit
   p1 <- mc$unit_tab |>
@@ -269,8 +276,7 @@ plot_mc_maps <- function(mc, tag) {
     geom_point(aes(x = observed, colour = prop_more < 0.025 | prop_less < 0.025), size = 2) +
     scale_colour_manual("Outside 95%\nof simulations", values = c(`FALSE` = "black", `TRUE` = "red")) +
     labs(x = "Number of CCDs", y = NULL,
-         title = paste0("Observed CCDs per unit vs ", mc_sims, " simulations: ", mc$label),
-         subtitle = "Grey bar = middle 95% of simulations, + = expected count") +
+         subtitle = paste0("Grey bar = middle 95% of ", mc_sims, " simulations, + = expected count")) +
     theme_minimal()
   save_fig(p1, paste0(tag, "_e_unit_counts"), h = 7)
 
@@ -283,7 +289,7 @@ plot_mc_maps <- function(mc, tag) {
     geom_sf(data = units_km, fill = NA, colour = "white", linewidth = 0.15) +
     facet_wrap(~ panel) +
     scale_fill_viridis_c("CCDs per km2", option = "magma") +
-    labs(title = paste0("Kernel intensity, sigma = ", sigma_km, " km: ", mc$label)) +
+    labs(subtitle = paste0("Kernel intensity, sigma = ", sigma_km, " km")) +
     theme_void()
   save_fig(p2, paste0(tag, "_f_intensity_obs_vs_sim"), w = 11, h = 6)
 
@@ -300,8 +306,7 @@ plot_mc_maps <- function(mc, tag) {
     scale_fill_manual(NULL, values = c("More CCDs than expected" = "#b2182b",
                                        "Fewer CCDs than expected" = "#2166ac",
                                        "Within simulations" = "grey92")) +
-    labs(title = paste0("Observed intensity vs simulations: ", mc$label),
-         subtitle = "Pixels where the observed intensity is outside the middle 95% of simulations") +
+    labs(subtitle = "Pixels where the observed intensity is outside the middle 95% of simulations") +
     theme_void()
   save_fig(p3, paste0(tag, "_g_intensity_mc_map"))
 
@@ -314,8 +319,7 @@ plot_mc_maps <- function(mc, tag) {
     geom_line(aes(y = mmean), linetype = 3, colour = "grey30") +    # mean of the simulations
     geom_line(aes(y = obs), colour = "red") +
     labs(x = "Distance r (km)", y = expression(g[inhom](r)),
-         title = paste0("Inhomogeneous pair correlation function: ", mc$label),
-         subtitle = sprintf("Red = observed, grey = middle 95%% of %d simulations, dashed = 1. DCLF p = %.3f, MAD p = %.3f",
+         subtitle = sprintf("Red = observed, grey = middle 95%% of %d simulations, dashed = 1\nDCLF p = %.3f, MAD p = %.3f",
                             mc_sims, mc$p_dclf, mc$p_mad)) +
     theme_minimal()
   save_fig(p4, paste0(tag, "_h_pcf_envelope"))
@@ -339,6 +343,17 @@ model_label <- function(name, note = NULL) {
   id <- sub("_.*", "", name)                                  # "M2_pop_pj" -> "M2"
   paste0(id, if (!is.null(note)) paste0(" (", note, ")"), ": ", model_desc[[name]])
 }
+
+if (replot_only) {
+
+# Redraw the maps and PCF plots from the saved results (the Test A-C density plots
+# need the simulations themselves, so they are only drawn in a full run)
+saved <- readRDS(paste0(outputs, "mc_results.rds"))
+tags  <- c(mc_null = "10_null", mc_pol = "11_political", mc_best = "12_best_aic", mc_oi = "14_famailla")
+for (nm in names(tags)) if (!is.null(saved[[nm]])) plot_mc_maps(saved[[nm]], tags[[nm]])
+cat("Redrew the figures from", paste0(outputs, "mc_results.rds"), "\n")
+
+} else {
 
 # Null hypothesis (H1): CCDs proportional to population density
 mc_null <- mc_test_model(models$M0_pop_proportional, model_label("M0_pop_proportional", "H1, null"), "10_null")
@@ -382,3 +397,5 @@ if (!is.null(mc_oi)) write_csv(mc_oi$unit_tab, paste0(tab_dir, "mc_famailla_unit
 write_csv(mc_summary,       paste0(tab_dir, "mc_summary.csv"))
 saveRDS(list(mc_null = mc_null, mc_pol = mc_pol, mc_best = mc_best, mc_oi = mc_oi, mc_summary = mc_summary),
         paste0(outputs, "mc_results.rds"))
+
+}   # end of full run

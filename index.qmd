@@ -1,5 +1,5 @@
 ---
-title: Point Pattern Analysis of Clandestine Detention Centers in Greater Buenos Aires and Tucumán
+title: Point Pattern Analysis of Clandestine Detention Centers in Buenos Aires and Tucumán
 authors:
   - name: Ari Gelbard
     affiliation: Georgetown University
@@ -9,37 +9,146 @@ csl: apa6.csl
 bibliography: sources.bib
 nocite: |
   @*
+execute:
+  echo: false
+  warning: false
+  message: false
+abstract: |
+  On March 24, 1976, the Armed Forces in Argentina overthrew the constitutional government led by María Estela Martínez de Perón and established a military dictatorship over the country. Over the next few years, the government ran a systematic campaign of forced disappearance in which thousands of people were taken to clandestine detention centers (CCDs) spread across the country. This project uses spatial point pattern analysis to investigate whether the locations of these centers simply tracked where people lived, whether they reflect where the government saw political threats based on the political ideology of an area, or whether something else shaped them.
+
+  The main dataset is the 2014 registry of CCDs compiled by the Registro Unificado de Víctimas del Terrorismo de Estado (RUVTE) of Argentina's Ministry of Justice and Human Rights, which contains 676 sites with latitude and longitude, 624 of them corroborated. I focus on two regions: Greater Buenos Aires, with 164 corroborated CCDs, and the province of Tucumán, with 77. Political ideology is measured by the Peronist share of the vote in the March 1973 presidential election, using the departamento-level data of Lupu & Stokes (2009), and the RUVTE's records of victims are aggregated to the same units. In the City of Buenos Aires, I also reconstruct the 52 Federal Police stations that existed in 1976 to compare the CCDs with the existing police infrastructure.
+
+  I first compute global and local Moran's I on CCD rates per capita. I then fit inhomogeneous Poisson point process models in which CCD intensity depends on population density, Peronist vote share, the location of the capitals, the victim rate and, in Tucumán, the distance to Famaillá, the command post of Operativo Independencia. For each main model, I run 999 Monte Carlo simulations and compare the observed counts, intensity and inhomogeneous pair correlation function against the simulations, and I describe the remaining clustering with a Thomas cluster process.
+
+  In both regions, CCD intensity rose with population density but less than proportionally, and the largest departure from the population-only model was a single unit. In Greater Buenos Aires it was La Plata, with 21 centers against 7.7 expected, and, in Tucumán, it was Famaillá, with 16 against 5.2. Peronist vote share was associated with CCD intensity in opposite directions in the two regions, and in neither case did the association survive the robustness checks. In Greater Buenos Aires, CCDs clustered at a scale of about a kilometer beyond what any of the unit-level covariates explain, while in Tucumán the clustering was largely accounted for by the concentration of centers around Famaillá. In the City of Buenos Aires, the 27 police stations that became CCDs were indistinguishable from a random selection of the stations that already existed. These results suggest that the locations of the CCDs reflect the geography of the repressive apparatus, its existing facilities and command posts, more than either population or political ideology. The analysis is limited by the small number of units, the incompleteness of the registry, the use of 1973 election results as a proxy for the groups the regime targeted, and population data that is only available for whole units.
 ---
 
-# Abstract
-On March 24, 1976, the Armed Forces in Argentina overthrew the constitutional government led by María Estela Martínez de Perón and established a military dictatorship over the country. Over the next few years, the government ran a systematic campaign of forced disappearance in which thousands of people were taken to clandestine detention centers (CCDs) spread across the country. This project will use spatial point pattern analysis to investigate whether the locations of these centers simply tracked where people lived, or whether they reflect where the government saw political threats based on the political ideology of an area, or something else. 
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(sf)
+library(mapview)
+library(leaflet)
 
-The main dataset is the 2014 Registro Unificado de Victimas del Terrorismo del Estado (RUVTE) registry of CCDs, compiled by Argentina's Ministry of Justice and Human Rights. It contains 676 sites with latitude and longitude, of which 624 are marked as corroborated. For political ideology, the data comes from Lupu & Stokes' 2009 paper "The Social Bases of Political Parties in Argentina, 1912-2003" which has data on election results by departamento (similar to a US county) over time. I also have data from the RUVTE on the victims themselves, however, precise locations of disappearances are not known so this data would be aggregated at the departamento level. 
+dir       <- "/home/jupyter-ag2635/final_project/"
+proc_data <- paste0(dir, "data/processed-data/")
 
-To start, I will focus on the greater Buenos Aires area which has 52 CCDs, and then, if time allows, expand to other provinces like Tucuman, which has an unusually high concentration of centers. I will map CCD locations and compute global and local Moran’s I on departamento-level CCD rates per capita. For the formal test, I will estimate the intensity function under a null model in which CCD intensity depends only on population density. I will run 999 Monte Carlo simulations of that model and compare the observed intensity and the inhomogeneous pair correlation function against the simulation. Then, I will add the political covariates to see whether they account for the remaining structure. Victim data can potentially be used to check whether centers and victims are distributed alike.
+basemaps <- c("Esri.WorldGrayCanvas", "Esri.WorldImagery")
+mapviewOptions(fgb = FALSE, georaster = FALSE, basemaps = basemaps)
 
-This analysis will have several limitations. The registry likely undercounts sites, and discovery may be biased toward areas with more survivor testimony. Many CCDs operated inside pre-existing police and military facilities, so their locations may reflect existing infrastructure rather than deliberate placement. Also, the most recent electoral data predates the dictatorship (1973), and Peronist vote share is an imperfect proxy for ideology given the movement’s internal divisions. 
+type_labels <- c(police_station  = "Police station",
+                 police_other    = "Other police building",
+                 military        = "Military",
+                 prison          = "Prison",
+                 civilian_public = "Civilian public building",
+                 sugar_mill      = "Sugar mill (ingenio)",
+                 other_site      = "Other site (houses, etc.)")
+type_colours <- c("Police station"            = "#1f4e9c",
+                  "Other police building"     = "#6fa3dc",
+                  "Military"                  = "#4d7a3a",
+                  "Prison"                    = "#7b4fa0",
+                  "Civilian public building"  = "#e08a2c",
+                  "Sugar mill (ingenio)"      = "#a0522d",
+                  "Other site (houses, etc.)" = "grey55")
 
-# Literature Review 
+popup_of <- function(d) leafpop::popupTable(d, feature.id = FALSE, row.numbers = FALSE)
 
-Outline:
-- Paragraph 1: History and motivation
-- Paragraphs 2-3: Existing research (maybe one paragraph on regular analysis and another on spatial)
-- Paragraph 4: What I'm doing differently
+# Units and corroborated CCDs for one region, in WGS84 for the web maps
+load_region <- function(units_file, ccd_file) {
+  units <- st_read(paste0(proc_data, units_file), quiet = TRUE) |> st_transform(4326)
+  ccd   <- st_read(paste0(proc_data, ccd_file), quiet = TRUE) |>
+    st_transform(4326) |>
+    filter(as.logical(corroborado))
+  present <- type_labels[names(type_labels) %in% ccd$ccd_type]   # no sugar mills in GBA
+  ccd <- ccd |>
+    transmute(Name = nombre, `Other name` = otra_denom, Address = direccion,
+              Unit = partido_1973, Type = factor(type_labels[ccd_type], levels = present))
+  list(units = units, ccd = ccd)
+}
+gba <- load_region("units_gba_1973.gpkg", "ccd_gba.gpkg")
+tuc <- load_region("units_tuc_1973.gpkg", "ccd_tuc.gpkg")
 
-On March 24, 1976, the Armed Forces in Argentina overthrew the constitutional government led by María Estela Martínez de Perón and established a military dictatorship over the country [@aguila_ultima_2023]. In the years leading up to the coup, political violence increased due to a combination of armed conflict, state-sanctioned repression, and an economic crisis. Leftist guerrilla groups were carrying out armed attacks, the government had authorized the military to "annihilate subversion" throughout the country, and a failed economic adjustment in 1975 had triggered rising inflation and a recession [@aguila_ultima_2023; @marongiu_politicas_2006]. By the time the armed forces took power, the government had almost no public support or political legitimacy, and there was little to no resistance to the coup [@aguila_ultima_2023]. Many Argentines initially received the coup with a sense of relief. After years of political violence and economic instability, broad sectors of society, particularly the middle classes, viewed military rule as a response to their demand for order and stability. Popular magazines reinforced this view by framing the coup as a "necessary" solution to the political crisis and portraying guerrilla violence as a threat to society as a whole [@gomes_actitudes_2026]. Behind this image of order, however, the junta carried out a campaign of clandestine repression against anyone it considered "subversive," kidnapping people, holding and torturing them in secret detention centers, and refusing to acknowledge that they had ever been detained [@calveiro_poder_1998]. Over time, this support eroded. Mothers of the disappeared began publicly demanding information about their children, the economy fell into another severe crisis, and Argentina's defeat by the United Kingdom in the 1982 Malvinas (Falklands) War destroyed what remained of the regime's legitimacy, forcing it to call elections and return power to a civilian government in December 1983 [@franco_final_2020]. After the return to democracy, the new government created the National Commission on the Disappearance of Persons (CONADEP) to investigate the fate of the disappeared, and its work, along with that of later state registries, has made it possible to identify and locate hundreds of the detention centers used during the dictatorship [@comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986; @noauthor_registro_2022].
+# Map 1: corroborated CCDs coloured by type of site
+map_types <- function(reg) {
+  outline <- reg$units |> transmute(Unit = partido_1973)
+  m <- mapview(outline, col.regions = "grey", alpha.regions = 0.05, color = "grey40", lwd = 1,
+               legend = FALSE, layer.name = "1973 units",
+               popup = popup_of(outline), label = outline$Unit) +
+    mapview(reg$ccd, zcol = "Type", col.regions = unname(type_colours[levels(reg$ccd$Type)]),
+            color = "white", lwd = 0.5, cex = 6, alpha.regions = 0.9, layer.name = "CCD type",
+            popup = popup_of(reg$ccd), label = reg$ccd$Name)
+  m@map
+}
 
-The clandestine detention centers (*centros clandestinos de detención*, CCDs) were the core of the dictatorship's system of forced disappearance. @calveiro_poder_1998, a political scientist who was held in three of these centers, states that they functioned as concentration camps, where people were held in secret, tortured, and killed, while the state denied any knowledge of their whereabouts. The vast majority of CCDs were adapted from existing infrastructure like military bases, police stations, and prisons, some of which had already been used for repression before the coup [@noauthor_sitios_2017; @aguila_ultima_2023]. The first systematic effort to document this network came from CONADEP, which gathered 7,380 files of testimony from relatives, survivors, and members of the security forces. From these, it identified approximately 340 CCDs and estimated that 8,960 people remained missing [@comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986]. Later research has substantially expanded these figures. @feld_adentro_2019 places the number of CCDs at more than 500, and the official registry maintained by the RUVTE contains 676 sites, 624 of which have been corroborated [@noauthor_registro_2022; @poblaciones_centros_nodate]. Even so, the true scale of the repression remains uncertain. The RUVTE has documented roughly 7,000 cases of forced disappearance, while human rights organizations estimate that as many as 30,000 people were disappeared [@el_cronista_segun_2016; @kaiser_argentinas_2015]. The RUVTE itself attributes this gap to underreporting caused by fear, the death or resignation of victims' relatives, and the limited access to the justice system among rural and marginalized populations [@el_cronista_segun_2016]. Because these causes of underreporting are unlikely to be evenly distributed across the country, the existing records may reflect not only where repression occurred, but also where it was most likely to be documented.
+# Map 2: unit-level covariates as switchable layers, with the CCDs on top
+layer_map <- function(reg, bins) {
+  units_map <- reg$units |>
+    transmute(Unit = partido_1973,
+              `Peronist share (%)` = round(100 * pj_share, 1),
+              `UCR share (%)`      = round(100 * ucr_share, 1),
+              `CCDs per 100k`      = round(ccd_per_100k, 2),
+              `People per km2`     = round(pop_dens),
+              `Victims per 100k`   = round(vict_per_100k, 1))
+  popups <- popup_of(units_map)
+  layers <- list(
+    list(var = "Peronist share (%)", group = "Peronist share, 1973", pal = "Blues",   title = "Peronist share (%)"),
+    list(var = "CCDs per 100k",      group = "CCDs per 100k",        pal = "YlOrRd",  title = "CCDs per 100k"),
+    list(var = "People per km2",     group = "Population density",   pal = "YlGnBu",  title = "People per km², 1973"),
+    list(var = "Victims per 100k",   group = "Victims per 100k",     pal = "Purples", title = "Victims per 100k")
+  )
+  m <- leaflet(units_map) |> addProviderTiles(basemaps[1])
+  for (i in seq_along(layers)) {
+    L    <- layers[[i]]
+    vals <- units_map[[L$var]]
+    pal  <- colorBin(L$pal, bins = bins[[L$var]])
+    m <- m |>
+      addPolygons(fillColor = pal(vals), fillOpacity = 0.75, color = "white", weight = 1,
+                  group = L$group, label = units_map$Unit, popup = popups,
+                  highlightOptions = highlightOptions(weight = 3, color = "black", bringToFront = FALSE)) |>
+      addLegend(pal = pal, values = vals, title = L$title, position = "bottomright",
+                opacity = 0.9, className = paste0("info legend legend-", i))
+  }
+  m <- m |>
+    addCircleMarkers(data = reg$ccd, radius = 3.5, color = "white", weight = 0.5,
+                     fillColor = "black", fillOpacity = 0.9, group = "Corroborated CCDs",
+                     label = reg$ccd$Name, popup = popup_of(reg$ccd)) |>
+    addLayersControl(baseGroups = map_chr(layers, "group"), overlayGroups = "Corroborated CCDs",
+                     options = layersControlOptions(collapsed = FALSE))
+  # Show only the legend of the selected layer
+  legend_of <- setNames(as.list(paste0("legend-", seq_along(layers))), map_chr(layers, "group"))
+  htmlwidgets::onRender(m, "
+    function(el, x, data) {
+      function show(cls) {
+        el.querySelectorAll('.legend').forEach(function(l) {
+          l.style.display = l.classList.contains(cls) ? 'block' : 'none';
+        });
+      }
+      show('legend-1');
+      this.on('baselayerchange', function(e) { show(data[e.name]); });
+    }", data = legend_of)
+}
 
-To understand where the CCDs were located, it is also important to understand who the regime was trying to repress. The junta presented its campaign as a war against "subversion," but the targets of the repression extended far beyond the armed guerrilla organizations. @pion-berlin_victims_1991 argue that two ideologies guided the military's use of state terror. National security provided the justification for violence against a broad spectrum of the population, while the regime's free-market economic program shaped whom it targeted, focusing repression on groups that stood in the way of its economic goals. Workers were the clearest example. Blue-collar workers made up 30.2% of the disappeared documented by CONADEP, the largest of any occupational group, followed by students (21%) and white-collar employees (17.9%) [@comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986]. Using regression analysis on the occupational and union data of the disappeared, @pion-berlin_victims_1991 find that the size of a person's union was the strongest predictor of victimization, with members of large unions such as the metalworkers, teachers, construction workers, and automobile workers facing a significantly higher risk of disappearance. The repression of workers also began before the coup. Under Isabel Perón's government, security forces, the Triple A, and right-wing Peronist union leaders jointly targeted left-wing and combative union activists, often justifying it as a fight against the "factory guerrilla" [@aguila_ultima_2023; @alvarez_represion_2022]. In some cases, companies actively participated by providing information and resources to the security forces and even allowing CCDs to operate on factory grounds [@ministerio_de_justicia_y_derechos_humanos_de_la_nacion_responsabilidad_2015]. In Tucumán, for example, the vast majority of people held at the Santa Lucía base were former workers of the local sugar mill [@cattaneo_arquitectura_2022]. This focus on workers has a clear political dimension. Peronism was built on incorporating the working class into national politics [@rossi_peronism_2022], and @lupu_social_2009 show that after 1946 the Argentine party system was largely organized along class lines, with the Peronists representing workers and the poor and the Radical Party representing the middle classes. If the regime concentrated its repression on workers and organized labor, then CCDs may have been located not simply where people lived, but in industrial and working-class areas where support for Peronism was strongest. Peronist vote share is only an imperfect proxy for these areas, however, since the regime targeted the movement's left wing and union activists rather than Peronist voters as a whole.
+# Colour breaks for each region (chosen to cover each variable's range)
+bins_gba <- list(`Peronist share (%)` = c(35, 45, 50, 55, 60, 65, 71),
+                 `CCDs per 100k`      = c(0, 1, 1.5, 2, 3, 5),
+                 `People per km2`     = c(0, 250, 500, 1000, 2500, 5000, 10000, 15000),
+                 `Victims per 100k`   = c(0, 20, 30, 40, 60, 120))
+bins_tuc <- list(`Peronist share (%)` = c(45, 55, 60, 65, 70, 75),
+                 `CCDs per 100k`      = c(0, 5, 10, 15, 20, 30),
+                 `People per km2`     = c(0, 10, 25, 50, 100, 1000, 4000),
+                 `Victims per 100k`   = c(0, 25, 50, 100, 160))
+```
 
-Beyond population and political ideology, the location of the CCDs may also reflect how the repression was organized in space. The 1975 decrees that authorized the military to "annihilate subversion" also divided the national territory into military zones, subzones, and areas [@aguila_ultima_2023]. The country was split into five defense zones, each under the command of an army corps, which were further divided into subzones and areas that were each assigned to a specific military unit [@montero_ejercito_2026]. The army's Directive 404/75 also identified the places where it would concentrate the "main effort of the offensive," including Tucumán, Córdoba, Rosario, the Federal Capital, Greater Buenos Aires, and La Plata [@montero_ejercito_2026]. Because each area was the responsibility of a particular unit, and because most CCDs operated inside existing military and police facilities [@noauthor_sitios_2017], the distribution of CCDs may reflect the locations of military units and police stations as much as the distribution of the population or of political opposition. The CCDs also did not operate in isolation. The military organized them into circuits through which detainees were moved from one center to another [@cattaneo_trayectorias_2018], which means that individual sites may be better understood as parts of a connected network than as independent points. Quantitative research supports the idea that this military structure shaped the repression. In Chile, @bautista_geography_2023 find that counties located near military bases established before the 1973 coup experienced more killings and disappearances under Pinochet, suggesting that pre-existing military infrastructure can itself predict where repression occurs. At a finer scale, @rosignoli_archaeology_2015 used Geographic Information Systems (GIS) to map the repression within Area 211, the military jurisdiction covering southern Santa Fe province around the city of Rosario. Linking the places where victims' bodies were disposed of to the CCDs where they had been held, he finds that the repression in this area was carried out through two largely autonomous circuits, one run by an army intelligence unit out of rented country houses on the outskirts of Rosario, and the other by the provincial police out of its headquarters in the city [@rosignoli_administracion_2020]. Even within a single jurisdiction, the locations of CCDs depended on which force was running them.
+# Introduction
 
-These studies suggest that the locations of the CCDs were shaped by several overlapping factors. The repression was concentrated in the country's largest cities, but it also targeted specific social groups, particularly workers and union members, and it was carried out through a military structure that divided the country into jurisdictions and relied heavily on existing facilities. Yet most research on the CCDs has been qualitative, focusing on how individual centers operated, the experiences of survivors, or the history of specific sites [@calveiro_poder_1998; @feld_adentro_2019; @cattaneo_arquitectura_2022]. The quantitative studies that do exist have examined who the regime targeted [@pion-berlin_victims_1991] or how the intensity of repression varied across military areas [@scharpf_ideology_2018], rather than where the detention centers themselves were located, and the studies that have mapped CCDs directly have been limited to a single jurisdiction [@rosignoli_archaeology_2015]. As a result, there has been no systematic test of whether the locations of the CCDs simply followed the distribution of the population or whether they also reflect the political geography of the regime's targets. This project addresses that gap by using spatial point pattern analysis to test whether the locations of CCDs in Greater Buenos Aires and in the city of Tucumán can be explained by population density alone, or whether political covariates account for additional structure in their distribution.
+On March 24, 1976, the Armed Forces in Argentina overthrew the constitutional government led by María Estela Martínez de Perón and established a military dictatorship over the country [@aguila_ultima_2023]. The coup followed years of rising political violence. Leftist guerrilla groups were carrying out armed attacks, the government had authorized the military to "annihilate subversion" throughout the country, and a failed economic adjustment in 1975 had triggered rising inflation and a recession [@aguila_ultima_2023; @marongiu_politicas_2006]. By the time the armed forces took power, the government had almost no public support, and many Argentines, particularly in the middle classes, initially received the coup with relief, seeing military rule as a response to their demand for order and stability [@aguila_ultima_2023; @gomes_actitudes_2026]. Behind this image of order, however, the junta carried out a campaign of clandestine repression against anyone it considered "subversive," kidnapping people, holding and torturing them in secret detention centers, and refusing to acknowledge that they had ever been detained [@calveiro_poder_1998]. The regime's support eroded as the mothers of the disappeared publicly demanded information about their children, the economy fell into another severe crisis, and Argentina was defeated by the United Kingdom in the 1982 Malvinas (Falklands) War, which forced the junta to call elections and return power to a civilian government in December 1983 [@franco_final_2020]. The new government created the National Commission on the Disappearance of Persons (CONADEP) to investigate the fate of the disappeared, and its work, along with that of later state registries, has made it possible to identify and locate hundreds of the clandestine detention centers (*centros clandestinos de detención*, CCDs) used during the dictatorship [@comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986; @noauthor_registro_2022].
 
-## Hypotheses
+Much less is known about why the centers were located where they were. The question matters beyond the history of the individual sites, because where a regime places its instruments of repression reflects whom it considered a threat and how it organized its violence across space. This project uses spatial point pattern analysis to study the locations of the CCDs in two regions, Greater Buenos Aires and the province of Tucumán. I ask whether the centers simply followed the distribution of the population, whether they also reflect the political ideology of an area, or whether something else, such as the organization of the repressive apparatus itself, shaped where they were. The rest of this report reviews the existing research on the CCDs, describes the data and methods, presents the results for each region, and discusses what they suggest about the geography of the repression.
 
-My research question asks whether the locations of the CCDs simply followed the distribution of the population, or whether they also reflect political ideology or some other factor. I translate this into four hypotheses about the CCD point pattern in each study region. Let $\lambda(u)$ denote the intensity of CCDs at location $u$, that is, the expected number of centers per square kilometer. Hypotheses H1 to H3 concern the first-order properties of the pattern: how $\lambda(u)$ varies across space with covariates. Hypothesis H4 concerns its second-order properties: whether centers are located near one another more often than their intensity alone would predict.
+## Research question and hypotheses
+
+I translate the research question into four hypotheses about the CCD point pattern in each study region. Let $\lambda(u)$ denote the intensity of CCDs at location $u$, that is, the expected number of centers per square kilometer. Hypotheses H1 to H3 concern the first-order properties of the pattern: how $\lambda(u)$ varies across space with covariates. Hypothesis H4 concerns its second-order properties: whether centers are located near one another more often than their intensity alone would predict.
 
 **H1 (null hypothesis): CCD intensity is proportional to population density.** If the regime placed detention centers wherever there were people to detain, the expected number of CCDs in an area should scale one-to-one with the number of people living there:
 
@@ -59,9 +168,19 @@ As a robustness check, I also replace Peronist share with the Radical (UCR) shar
 
 **H3: The organization of the repressive apparatus explains CCD intensity beyond population and politics.** Most CCDs operated inside existing police stations, military bases, and prisons [@noauthor_sitios_2017], and the national territory was divided into military zones, each under the command of a specific unit [@aguila_ultima_2023; @montero_ejercito_2026]. If the location of the centers followed this structure, then CCDs should be concentrated around the headquarters of the forces running the repression, even after accounting for population and vote share. Directive 404/75 named both the Federal Capital and La Plata as areas where the offensive would concentrate its "main effort" [@montero_ejercito_2026], so I test H3 in Greater Buenos Aires with an indicator for these two administrative capitals. In Tucumán, I use the provincial capital as the equivalent indicator. In addition, Tucumán was the site of a military operation that began in February 1975, more than a year before the coup [@cattaneo_arquitectura_2022], so I also estimate a model in which intensity declines with distance from the city of Famaillá, the operation's command post. Because Famaillá served as the operation's command post and was the site of its first detention center, it offers a historically grounded reference point for the repressive apparatus in the province. However, because Famaillá also lies at the center of the main cluster of CCDs, a model built around distance from it will fit the pattern well almost by construction, so I interpret it as describing how concentrated the centers were around the operation rather than as a formal test of H3.
 
-**H4: CCDs cluster more than their intensity alone would predict (second order).** The centers were not independent sites. The military organized them into circuits through which detainees moved from one center to another [@cattaneo_trayectorias_2018], and within a single jurisdiction different forces ran separate networks of centers [@rosignoli_archaeology_2015]. If this is the case, CCDs should be located near other CCDs more often than an inhomogeneous Poisson process with the fitted intensity would produce. Formally, the inhomogeneous pair correlation function should satisfy $g_{\text{inhom}}(r) > 1$ at short distances $r$. I test H4 against each of the first-order models above. If a covariate fully accounts for the apparent clustering, the observed pair correlation function should fall within the envelope of simulations from the model that includes it. If it remains above the envelope, there is clustering that the covariates do not explain, which I then describe with a Thomas cluster process.
+**H4: CCDs cluster more than their intensity alone would predict (second order).** The centers were not independent sites. The military organized them into circuits through which detainees moved from one center to another [@cattaneo_trayectorias_2018], and within a single jurisdiction different forces ran separate networks of centers [@rosignoli_archaeology_2015]. If this is the case, CCDs should be located near other CCDs more often than an inhomogeneous Poisson process with the fitted intensity would produce. Formally, the inhomogeneous pair correlation function should satisfy $g_{\text{inhom}}(r) > 1$ at short distances $r$. I test H4 against the population-only model, the political model, and the best-fitting model in each region. If a covariate fully accounts for the apparent clustering, the observed pair correlation function should fall within the envelope of simulations from the model that includes it. If it remains above the envelope, there is clustering that the covariates do not explain, which I then describe with a Thomas cluster process.
 
-# Data 
+# Literature Review
+
+The CCDs were the core of the dictatorship's system of forced disappearance. @calveiro_poder_1998, a political scientist who was held in three of these centers, states that they functioned as concentration camps, where people were held in secret, tortured, and killed, while the state denied any knowledge of their whereabouts. The vast majority of CCDs were adapted from existing infrastructure like military bases, police stations, and prisons, some of which had already been used for repression before the coup [@noauthor_sitios_2017; @aguila_ultima_2023]. The first systematic effort to document this network came from CONADEP, which gathered 7,380 files of testimony from relatives, survivors, and members of the security forces. From these, it identified approximately 340 CCDs and estimated that 8,960 people remained missing [@comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986]. Later research has substantially expanded these figures. @feld_adentro_2019 places the number of CCDs at more than 500, and the official registry maintained by the RUVTE contains 676 sites, 624 of which have been corroborated [@noauthor_registro_2022; @poblaciones_centros_nodate]. Even so, the true scale of the repression remains uncertain. The RUVTE has documented roughly 7,000 cases of forced disappearance, while human rights organizations estimate that as many as 30,000 people were disappeared [@el_cronista_segun_2016; @kaiser_argentinas_2015]. The RUVTE itself attributes this gap to underreporting caused by fear, the death or resignation of victims' relatives, and the limited access to the justice system among rural and marginalized populations [@el_cronista_segun_2016]. Because these causes of underreporting are unlikely to be evenly distributed across the country, the existing records may reflect not only where repression occurred, but also where it was most likely to be documented.
+
+To understand where the CCDs were located, it is also important to understand who the regime was trying to repress. The junta presented its campaign as a war against "subversion," but the targets of the repression extended far beyond the armed guerrilla organizations. @pion-berlin_victims_1991 argue that two ideologies guided the military's use of state terror. National security provided the justification for violence against a broad spectrum of the population, while the regime's free-market economic program shaped whom it targeted, focusing repression on groups that stood in the way of its economic goals. Workers were the clearest example. Blue-collar workers made up 30.2% of the disappeared documented by CONADEP, the largest of any occupational group, followed by students (21%) and white-collar employees (17.9%) [@comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986]. Using regression analysis on the occupational and union data of the disappeared, @pion-berlin_victims_1991 find that the size of a person's union was the strongest predictor of victimization, with members of large unions such as the metalworkers, teachers, construction workers, and automobile workers facing a significantly higher risk of disappearance. The repression of workers also began before the coup. Under Isabel Perón's government, security forces, the Triple A, and right-wing Peronist union leaders jointly targeted left-wing and combative union activists, often justifying it as a fight against the "factory guerrilla" [@aguila_ultima_2023; @alvarez_represion_2022]. In some cases, companies actively participated by providing information and resources to the security forces and even allowing CCDs to operate on factory grounds [@ministerio_de_justicia_y_derechos_humanos_de_la_nacion_responsabilidad_2015]. In Tucumán, for example, the vast majority of people held at the Santa Lucía base were former workers of the local sugar mill [@cattaneo_arquitectura_2022]. This focus on workers has a clear political dimension. Peronism was built on incorporating the working class into national politics [@rossi_peronism_2022], and @lupu_social_2009 show that after 1946 the Argentine party system was largely organized along class lines, with the Peronists representing workers and the poor and the Radical Party representing the middle classes. If the regime concentrated its repression on workers and organized labor, then CCDs may have been located not simply where people lived, but in industrial and working-class areas where support for Peronism was strongest. Peronist vote share is only an imperfect proxy for these areas, however, since the regime targeted the movement's left wing and union activists rather than Peronist voters as a whole.
+
+Beyond population and political ideology, the location of the CCDs may also reflect how the repression was organized in space. The 1975 decrees that authorized the military to "annihilate subversion" also divided the national territory into military zones, subzones, and areas [@aguila_ultima_2023]. The country was split into five defense zones, each under the command of an army corps, which were further divided into subzones and areas that were each assigned to a specific military unit [@montero_ejercito_2026]. The army's Directive 404/75 also identified the places where it would concentrate the "main effort of the offensive," including Tucumán, Córdoba, Rosario, the Federal Capital, Greater Buenos Aires, and La Plata [@montero_ejercito_2026]. Because each area was the responsibility of a particular unit, and because most CCDs operated inside existing military and police facilities [@noauthor_sitios_2017], the distribution of CCDs may reflect the locations of military units and police stations as much as the distribution of the population or of political opposition. The CCDs also did not operate in isolation. The military organized them into circuits through which detainees were moved from one center to another [@cattaneo_trayectorias_2018], which means that individual sites may be better understood as parts of a connected network than as independent points. Quantitative research supports the idea that this military structure shaped the repression. In Chile, @bautista_geography_2023 find that counties located near military bases established before the 1973 coup experienced more killings and disappearances under Pinochet, suggesting that pre-existing military infrastructure can itself predict where repression occurs. At a finer scale, @rosignoli_archaeology_2015 used Geographic Information Systems (GIS) to map the repression within Area 211, the military jurisdiction covering southern Santa Fe province around the city of Rosario. Linking the places where victims' bodies were disposed of to the CCDs where they had been held, he finds that the repression in this area was carried out through two largely autonomous circuits, one run by an army intelligence unit out of rented country houses on the outskirts of Rosario, and the other by the provincial police out of its headquarters in the city [@rosignoli_administracion_2020]. Even within a single jurisdiction, the locations of CCDs depended on which force was running them.
+
+These studies suggest that the locations of the CCDs were shaped by several overlapping factors. The repression was concentrated in the country's largest cities, but it also targeted specific social groups, particularly workers and union members, and it was carried out through a military structure that divided the country into jurisdictions and relied heavily on existing facilities. Yet most research on the CCDs has been qualitative, focusing on how individual centers operated, the experiences of survivors, or the history of specific sites [@calveiro_poder_1998; @feld_adentro_2019; @cattaneo_arquitectura_2022]. The quantitative studies that do exist have examined who the regime targeted [@pion-berlin_victims_1991] or how the intensity of repression varied across military areas [@scharpf_ideology_2018], rather than where the detention centers themselves were located, and the studies that have mapped CCDs directly have been limited to a single jurisdiction [@rosignoli_archaeology_2015]. As a result, there has been no systematic test of whether the locations of the CCDs simply followed the distribution of the population or whether they also reflect the political geography of the regime's targets. This project addresses that gap by using spatial point pattern analysis to test whether the locations of CCDs in Greater Buenos Aires and in Tucumán can be explained by population density alone, or whether political covariates or the organization of the repression account for additional structure in their distribution.
+
+# Data
 
 ## Regions and units of analysis
 
@@ -69,15 +188,15 @@ This analysis covers two regions. The first is Greater Buenos Aires, defined as 
 
 All covariates are measured for the administrative units that existed in 1973, the year of the last election before the coup. The boundary files and the CCD registry use today's administrative divisions, but several current partidos and departamentos did not exist in 1973 and were later carved out of older units. To match the 1973 data, I merge each of these newer units back into the unit it was created from. In Greater Buenos Aires, six partidos were split off from older ones in 1994–95 (for example, Hurlingham and Ituzaingó from Morón, and San Miguel, José C. Paz and Malvinas Argentinas from General Sarmiento). The 27 modern units (the city's comunas, 24 partidos, and La Plata) collapse into 21 units for 1973, with the city treated as a single unit. In Tucumán, Ley 4518 of 1976 created six new departamentos from the existing eleven, so the province's 17 modern departamentos map back to the 11 of 1973. One of the new departamentos, Simoca, was formed from parts of three older ones. I assign it to Monteros because the combined population of Monteros and Simoca grew at the same rate as the province between 1973 and 1983. Simoca contains no CCDs, so this choice only affects its area and eight victims.
 
-Unit boundaries come from the Argentine government's Georef service, which is based on data from Argentina's National Georaphic Institute (IGN) and the National Institute of Statistics and Censuses (INDEC) [@direccion_nacional_de_datos_e_informacion_publica_single-field_mode_jefatura_de_gabinete_de_ministros_argentina_departamentos_2026]. 
+Unit boundaries come from the Argentine government's Georef service, which is based on data from Argentina's National Geographic Institute (IGN) and the National Institute of Statistics and Censuses (INDEC) [@direccion_nacional_de_datos_e_informacion_publica_single-field_mode_jefatura_de_gabinete_de_ministros_argentina_departamentos_2026].
 
 I merge the modern polygons into the 1973 units, removing the internal borders between them. Because Georef simplifies each polygon separately, the borders of neighboring polygons don't line up exactly, and merging them leaves small slits and holes along the old internal borders. I close these by expanding each unit outward by 200 m and shrinking it back by the same amount, which also removes any remaining interior holes, since none of the units contains a true enclave. All data are projected to the Argentine national coordinate system, POSGAR 2007 (EPSG:5347 for Greater Buenos Aires, EPSG:5345 for Tucumán), so distances and areas are in meters and kilometers. The Greater Buenos Aires study region covers about 5,000 km² and had about 9.2 million residents in 1973. The Tucumán study region covers about 22,600 km² and had about 790,000 residents.
 
 ::: {#fig-study-regions layout-ncol=2}
 
-![Greater Buenos Aires (21 departamentos)](outputs/figures/eda_01_ccd_points.png){#fig-gba-points}
+![Greater Buenos Aires (21 units)](outputs/figures/eda_01_ccd_points.png){#fig-gba-points}
 
-![Tucumán (11 departamentos)](outputs/tucuman/figures/eda_01_ccd_points.png){#fig-tuc-points}
+![Tucumán (11 units)](outputs/tucuman/figures/eda_01_ccd_points.png){#fig-tuc-points}
 
 Study regions, 1973 units, and CCD locations from the RUVTE registry. Black points are corroborated sites; orange points are sites whose use as a CCD has not been corroborated.
 :::
@@ -86,7 +205,7 @@ Study regions, 1973 units, and CCD locations from the RUVTE registry. Black poin
 
 The CCD locations come from the 2014 registry of the Registro Unificado de Víctimas del Terrorismo de Estado (RUVTE), published by the Ministry of Justice and Human Rights and distributed with coordinates by Poblaciones [@noauthor_registro_2022; @poblaciones_centros_nodate]. Each record includes a name, an address, a latitude and longitude, and a status field indicating whether the site's use as a CCD has been corroborated. Greater Buenos Aires contains 186 sites, 164 of them corroborated, and Tucumán contains 81 sites, 77 of them corroborated. The main analysis uses only the corroborated sites, and the full set is used as a robustness check. One point on the coast of the Riachuelo fell just outside the simplified unit boundaries and was moved 25 m inside the nearest unit. A few sites share identical coordinates: one pair in the Greater Buenos Aires analysis and two pairs in Tucumán. I keep them in the main analysis and drop the duplicates in a robustness check.
 
-The registry does not record what kind of building each site was, so I classify the sites from keywords in their names and I checked ambiguous cases by hand (@tbl-ccd-types). In Greater Buenos Aires, 136 of the 164 corroborated CCDs (83%) operated inside police stations, other police buildings, military facilities, or prisons. In Tucumán, the share is lower, 46 of 77 (60%). Many sites were either sugar mills or civilian public buildings such as schools that the army used as bases during Operativo Independencia.
+The registry does not record what kind of building each site was, so I classify the sites from keywords in their names and I checked ambiguous cases by hand (@tbl-ccd-types). In Greater Buenos Aires, 136 of the 164 corroborated CCDs (83%) operated inside police stations, other police buildings, military facilities, or prisons. In Tucumán, the share is lower, 46 of 77 (60%). Many sites were either sugar mills or civilian public buildings such as schools that the army used as bases during Operativo Independencia. @fig-types-gba and @fig-types-tuc map the corroborated CCDs by type of site. Clicking on a site shows its name and address.
 
 | Type of site | Greater Buenos Aires | Tucumán |
 |---|---|---|
@@ -101,13 +220,33 @@ The registry does not record what kind of building each site was, so I classify 
 
 : Corroborated CCDs by type of site {#tbl-ccd-types}
 
+::: {.panel-tabset}
+
+### Greater Buenos Aires
+
+```{r}
+#| label: fig-types-gba
+#| fig-cap: "Corroborated CCDs in Greater Buenos Aires by type of site. Click a site for its name and address."
+map_types(gba)
+```
+
+### Tucumán
+
+```{r}
+#| label: fig-types-tuc
+#| fig-cap: "Corroborated CCDs in Tucumán by type of site. Click a site for its name and address."
+map_types(tuc)
+```
+
+:::
+
 ## Population
 
 Population figures for 1973 come from @lupu_social_2009, who interpolate between the 1970 and 1980 censuses as $\text{pop}_{1973} = \text{pop}_{1970} + 0.3\,(\text{pop}_{1980} - \text{pop}_{1970})$. Their dataset does not cover five of the Greater Buenos Aires units (Morón, Esteban Echeverría, Florencio Varela, General Sarmiento and the city), so for these I apply the same formula to census figures from the Observatorio del Conurbano and INDEC^[The only available 1970 figure for General Sarmiento counts the residents of its urbanized localities, so its 1973 estimate is about 1% too low.] [@observatorio_del_conurbano_bonaerense_universidad_nacional_de_general_sarmiento_poblacion_nodate; @instituto_nacional_de_estadistica_y_censos_indec_localidades_nodate; @noauthor_partido_2026]. To confirm that this matches their method, I applied the formula to three units that Lupu and Stokes do cover (Avellaneda, La Matanza and Merlo), and it reproduces their figures exactly. Population density is the 1973 population divided by the area of the unit's polygon.
 
 ## Electoral data
 
-Political ideology is measured by the Peronist share of the vote in the presidential election of March 11, 1973, in which the Peronist FREJULI coalition won with Héctor Cámpora as its candidate. The vote shares come from the ecological dataset of @lupu_social_2009, which reports the Peronist and Radical (UCR) votes as well as the total votes for each departamento. For the city, which Lupu and Stokes split into 27 electoral districts, I sum the votes across districts before computing the shares to get the data for the whole city. I Greater Buenos Aires, the Peronist share ranges from 36% in the city to 70% in General Sarmiento, while in Tucumán it ranges from 48% in the capital to 74% in Leales.
+Political ideology is measured by the Peronist share of the vote in the presidential election of March 11, 1973, in which the Peronist FREJULI coalition won with Héctor Cámpora as its candidate. The vote shares come from the ecological dataset of @lupu_social_2009, which reports the Peronist and Radical (UCR) votes as well as the total votes for each departamento. For the city, which Lupu and Stokes split into 27 electoral districts, I sum the votes across districts before computing the shares to get the data for the whole city. In Greater Buenos Aires, the Peronist share ranges from 36% in the city to 70% in General Sarmiento, while in Tucumán it ranges from 48% in the capital to 74% in Leales.
 
 Lupu and Stokes have no 1973 results for the four Greater Buenos Aires partidos of Morón, Esteban Echeverría, General Sarmiento and Florencio Varela. For these, I estimate the Peronist share from the municipal elections held the same day, using results that I transcribed from the provincial electoral board's official report [@junta_electoral_de_la_provincia_de_buenos_aires_elecciones_1973]. In Morón and Esteban Echeverría, FREJULI ran local candidates, so I take its local vote share and add the average gap between the presidential and the local Peronist share in the nine partidos where both are available (about 1.9 percentage points). In General Sarmiento and Florencio Varela, FREJULI did not run in the local race and Peronist voters cast blank municipal ballots, so I use the share of blank ballots as the estimate. In Merlo and Moreno, where the same thing happened and the presidential results are known, the blank share is within three percentage points of the actual Peronist share, giving me confidence in this method. Because these four values are estimates, the robustness checks repeat the main models without them. The Radical share is not imputed, so analyses that use it in Greater Buenos Aires are limited to 17 units.
 
@@ -138,7 +277,7 @@ Kernel estimate of the observed intensity of corroborated CCDs (centers per km²
 
 ## CCDs and population
 
-If CCDs were distributed in proportion to population, as H1 states, each unit's share of the region's CCDs would equal its share of the region's population. @fig-pop-share plots the ratio of these two shares for each unit, where a value above 1 means the unit has more CCDs than its population would predict. Two units stand out. In Greater Buenos Aires, La Plata has 4.7% of the population but 12.8% of the corroborated CCDs, a ratio of 2.7. In Tucumán, Famaillá has 6.8% of the population but 20.8% of the CCDs, a ratio of 3.1, followed by its neighbors Leales (2.3) and Monteros (1.8). At the other end, the most populous units have fewer CCDs than their population would predict. The city of Buenos Aires has 32.2% of the region's population but 28.7% of its CCDs, and the capital of Tucumán has 43.4% of the province's population but only 29.9% of its CCDs. In Greater Buenos Aires, the Spearman correlation between a unit's CCD rate per capita and its population density is -0.40 meaning that denser units tend to have fewer centers per resident, which is what an elasticity below 1 in H1's relaxed model would produce.
+If CCDs were distributed in proportion to population, as H1 states, each unit's share of the region's CCDs would equal its share of the region's population. @fig-pop-share plots the ratio of these two shares for each unit, where a value above 1 means the unit has more CCDs than its population would predict. Two units stand out. In Greater Buenos Aires, La Plata has 4.7% of the population but 12.8% of the corroborated CCDs, a ratio of 2.7. In Tucumán, Famaillá has 6.8% of the population but 20.8% of the CCDs, a ratio of 3.1, followed by its neighbors Leales (2.3) and Monteros (1.8). At the other end, the most populous units have fewer CCDs than their population would predict. The city of Buenos Aires has 32.2% of the region's population but 28.7% of its CCDs, and the capital of Tucumán has 43.4% of the province's population but only 29.9% of its CCDs. In Greater Buenos Aires, the Spearman correlation between a unit's CCD rate per capita and its population density is -0.40, meaning that denser units tend to have fewer centers per resident, which is what an elasticity below 1 in H1's relaxed model would produce. @fig-loglog shows the same relationship on log scales, where a slope below 1 indicates that CCDs increase less than proportionally with population.
 
 ::: {#fig-pop-share layout-ncol=2}
 
@@ -149,17 +288,37 @@ If CCDs were distributed in proportion to population, as H1 states, each unit's 
 Each unit's share of corroborated CCDs divided by its share of the 1973 population. Values above 1 (dashed line) mean the unit has more CCDs than its population would predict.
 :::
 
+::: {#fig-loglog layout-ncol=2}
+
+![Greater Buenos Aires](outputs/figures/eda_06_loglog_ccd_vs_pop.png){#fig-loglog-gba}
+
+![Tucumán](outputs/tucuman/figures/eda_06_loglog_ccd_vs_pop.png){#fig-loglog-tuc}
+
+Corroborated CCDs against 1973 population for each unit, both on log scales, with a least-squares line (dashed). A slope of 1 would mean that CCDs are proportional to population. A shallower slope means the most populous units have fewer CCDs per resident.
+:::
+
 ## CCDs and political covariates
 
-@fig-pj maps the Peronist vote share in 1973 with the corroborated CCDs overlaid. The relationship between CCD rates and Peronist share is not consistent across the two regions. In Greater Buenos Aires the Spearman correlation between the per capita CCD rate and the Peronist share is close to zero (-0.06), while the correlation with the Radical share is positive (0.26, across the 17 units where it is available). In Tucumán the pattern is reversed: the CCD rate is positively correlated with Peronist share (0.42) and negatively with Radical share (-0.47). Part of this difference likely reflects the geography of each region. In Greater Buenos Aires, the units with the lowest Peronist share are the city and La Plata, the two seats of government, while in Tucumán the most Peronist units are the rural departamentos around Famaillá. The victim rate is uncorrelated with the CCD rate in Greater Buenos Aires (0.06) but positively correlated in Tucumán (0.41). With only 21 and 11 units, none of these correlations are precise, but they do suggest that a single political covariate is unlikely to explain the CCD pattern in both regions.
+@fig-pj-gba and @fig-pj-tuc map the Peronist vote share in 1973 with the corroborated CCDs overlaid, and can be switched to show CCDs per capita, population density, or the victim rate. The relationship between CCD rates and Peronist share is not consistent across the two regions. In Greater Buenos Aires the Spearman correlation between the per capita CCD rate and the Peronist share is close to zero (-0.06), while the correlation with the Radical share is positive (0.26, across the 17 units where it is available). In Tucumán the pattern is reversed: the CCD rate is positively correlated with Peronist share (0.42) and negatively with Radical share (-0.47). Part of this difference likely reflects the geography of each region. In Greater Buenos Aires, the units with the lowest Peronist share are the city and La Plata, the two seats of government, while in Tucumán the most Peronist units are the rural departamentos around Famaillá. The victim rate is uncorrelated with the CCD rate in Greater Buenos Aires (0.06) but positively correlated in Tucumán (0.41). With only 21 and 11 units, none of these correlations are precise, but they do suggest that a single political covariate is unlikely to explain the CCD pattern in both regions.
 
-::: {#fig-pj layout-ncol=2}
+::: {.panel-tabset}
 
-![Greater Buenos Aires](outputs/figures/eda_04_pj_share.png){#fig-pj-gba}
+### Greater Buenos Aires
 
-![Tucumán](outputs/tucuman/figures/eda_04_pj_share.png){#fig-pj-tuc}
+```{r}
+#| label: fig-pj-gba
+#| fig-cap: "Unit-level covariates in Greater Buenos Aires with the corroborated CCDs (black). Use the control at the top right to switch between Peronist vote share, CCDs per 100,000 residents, population density and victims per 100,000 residents. Click a unit for all of its values."
+layer_map(gba, bins_gba)
+```
 
-Peronist (FREJULI) vote share in the March 1973 presidential election, with corroborated CCDs shown in red.
+### Tucumán
+
+```{r}
+#| label: fig-pj-tuc
+#| fig-cap: "Unit-level covariates in Tucumán with the corroborated CCDs (black). Use the control at the top right to switch between Peronist vote share, CCDs per 100,000 residents, population density and victims per 100,000 residents. Click a departamento for all of its values."
+layer_map(tuc, bins_tuc)
+```
+
 :::
 
 ## Spatial autocorrelation
@@ -209,7 +368,7 @@ To test whether a fitted model reproduces the observed pattern, I simulate 999 p
 
 I compare the observed and simulated patterns with four statistics, each targeting a different part of the hypotheses:
 
-- **A. High-density region.** I divide the units into thirds by population density and count the CCDs in the densest third. This tests whether CCDs are over- or under-represented where people are most concentrated, which is what an elasticity different from 1 would produce. 
+- **A. High-density region.** I divide the units into thirds by population density and count the CCDs in the densest third. This tests whether CCDs are over- or under-represented where people are most concentrated, which is what an elasticity different from 1 would produce.
 - **B. Deviance across all units.** The Poisson deviance between the observed and expected count in every unit, $D = 2 \sum_i [\,O_i \log(O_i/E_i) - (O_i - E_i)\,]$, summarizes how far the observed counts are from the model's expectations across the whole region.
 - **C. Capitals.** I count the CCDs in the capital units (the city and La Plata in Greater Buenos Aires, San Miguel de Tucumán in Tucumán).
 - **D. Residual correlation with covariates.** For each unit, I compute the ratio of observed to expected CCDs and its Spearman correlation with Peronist share, Radical share and the victim rate. A significant correlation would indicate that the covariate explains part of the pattern the model leaves unexplained.
@@ -289,9 +448,13 @@ The unit-level quasi-Poisson regression of the M2 specification gives a dispersi
 
 : Monte Carlo p-values for Greater Buenos Aires (999 simulations from each model) {#tbl-gba-mc}
 
-The deviance test is not significant because most units are close to their expected counts, so the large departures in a few units are diluted across all 21. @fig-gba-units compares each unit's observed count with the middle 95% of its simulated counts under the null model. Only one unit falls outside this range. La Plata has 21 corroborated CCDs, compared with 7.7 expected and a simulated range of 3 to 13 ($p = 0.001$), almost three times what its population would predict. Lomas de Zamorais on the edge of the range with only 3, compared with 7.9 expected ($p = 0.043$). The city has 48 CCDs, slightly fewer than the 52.8 expected, but well within the simulated range of 40 to 64.
+The deviance test is not significant because most units are close to their expected counts, so the large departures in a few units are diluted across all 21. @fig-gba-units compares each unit's observed count with the middle 95% of its simulated counts under the null model. Only one unit falls outside this range. La Plata has 21 corroborated CCDs, compared with 7.7 expected and a simulated range of 3 to 13 ($p = 0.001$), almost three times what its population would predict. Lomas de Zamora is on the edge of the range with only 3, compared with 7.9 expected ($p = 0.043$). The city has 48 CCDs,^[The Monte Carlo tests count each CCD in the unit its coordinates fall in, while the counts in the Data and Exploratory Data Analysis sections use the unit recorded in the registry. The two differ for one CCD near the city's border, so the city has 47 corroborated CCDs by registry and 48 by location.] slightly fewer than the 52.8 expected, but well within the simulated range of 40 to 64.
 
 ![Observed number of corroborated CCDs in each unit (points) compared with the expected count (+) and the middle 95% of 999 simulations (grey bars) under the null model M0. Red points fall outside the simulated range.](outputs/figures/10_null_e_unit_counts.png){#fig-gba-units}
+
+@fig-gba-intensity makes the same comparison within units, showing where across the region the observed intensity lies above or below the simulations. The largest area with more CCDs than expected is in La Plata, around the dense group of centers in the city itself, with two smaller areas farther south in the same partido. Smaller red areas appear around most of the other tight groups of centers in the Conurbano, including a band running through the inner southwestern suburbs, and around isolated centers in sparsely populated areas such as northern Tigre. The areas with fewer CCDs than expected lie mostly on the outer edge of the metropolitan area, in parts of large partidos that contain few or no centers. This pattern reflects a limitation of the null model rather than a separate finding. Because population is uniform within each unit, the model spreads each unit's expected CCDs evenly across its area, so the places where centers actually cluster appear red and the empty parts of the same units appear blue. This is the same within-unit clustering that the pair correlation function detects below. Because the comparison is made separately at every pixel, a few small flagged areas, such as the scattered pixels in the delta, are expected by chance.
+
+![Pixels where the observed kernel intensity of corroborated CCDs lies above (red) or below (blue) the middle 95% of 999 simulations under the null model M0, with a bandwidth of 2 km.](outputs/figures/10_null_g_intensity_mc_map.png){#fig-gba-intensity}
 
 Under M2 and M4, all four unit-level tests are consistent with the simulations, with deviance p-values of 0.88 and 0.93. Once the model allows a non-proportional effect of population and either Peronist share or the victim rate, the counts of CCDs per unit are close to what it predicts.
 
@@ -333,7 +496,7 @@ Federal Police stations in the City of Buenos Aires in 1976. Left: stations that
 
 ## Summary
 
-In Greater Buenos Aires, the evidence rejects H1 meaning that CCD intensity rises with population density, but less than proportionally, so the densest units have fewer CCDs per resident than population alone would predict. The evidence for H2 is weak. Peronist share has a negative rather than positive association with CCD intensity, and this association reflects La Plata alone. The evidence for H3 is mixed. The capitals have more CCDs than expected, but the excess is concentrated in La Plata rather than in the city, and in the city the CCDs that operated in police stations simply follow the existing station network. Finally, the evidence supports H4. CCDs cluster at a scale of about a kilometer, much more than any of the unit-level covariates explain.
+In Greater Buenos Aires, the evidence rejects H1, meaning that CCD intensity rises with population density, but less than proportionally, so the densest units have fewer CCDs per resident than population alone would predict. The evidence for H2 is weak. Peronist share has a negative rather than positive association with CCD intensity, and this association reflects La Plata alone. The evidence for H3 is mixed. The capitals have more CCDs than expected, but the excess is concentrated in La Plata rather than in the city, and in the city the CCDs that operated in police stations simply follow the existing station network. Finally, the evidence supports H4. CCDs cluster at a scale of about a kilometer, much more than any of the unit-level covariates explain.
 
 # Results: Tucumán
 
@@ -365,13 +528,15 @@ Inhomogeneous Poisson models for Tucumán (77 corroborated CCDs)
 
 Unlike in Greater Buenos Aires, Peronist share enters M2 with a positive coefficient, the direction H2 predicts ($\chi^2_1 = 5.57$, $p = 0.018$). Each additional 10 percentage points of Peronist vote is associated with about 80% higher CCD intensity ($e^{0.59} \approx 1.81$), and once Peronist share is included, the population elasticity is no longer distinguishable from 1. The capital indicator does not improve the fit (M3, $\chi^2_1 = 0.52$, $p = 0.47$). The victim rate is positively associated with CCD intensity (M4, $\chi^2_1 = 6.71$, $p = 0.010$), and in the full model (M5) Peronist share and the victim rate both remain significant.
 
-The models with distance to Famaillá fit far better than any of the others. Adding distance to M1 reduces the AIC from 827 to 744 ($\chi^2_1 = 84.7$, $p < 0.001$). M7, which also includes Peronist share, has the lowest AIC of all eight models. CCD intensity falls by about half for every 10 km farther from Famaillá ($e^{-0.67} \approx 0.51$ in M6). Once distance to Famaillá is accounted for, the sign of the Peronist coefficient reverses. In M7, each additional 10 points of Peronist vote is associated with about 60% *lower* CCD intensity ($e^{-0.96} \approx 0.38$; $\chi^2_1 = 7.36$, $p = 0.007$ against M6). The departamentos around Famaillá are among the most Peronist in the province, so the positive coefficient in M2 appears to reflect their proximity to the operation's base rather than their vote. As discussed in the hypotheses, Famaillá lies at the center of the main cluster of CCDs, so these models describe how concentrated the centers were around the operation rather than providing an independent test.
+The models with distance to Famaillá fit far better than any of the others. Adding distance to M1 reduces the AIC from 827 to 744 ($\chi^2_1 = 84.7$, $p < 0.001$). M7, which also includes Peronist share, has the lowest AIC of all eight models. CCD intensity falls by about half for every 10 km farther from Famaillá ($e^{-0.67} \approx 0.51$ in M6; see @fig-tuc-famailla for the distribution of distances). Once distance to Famaillá is accounted for, the sign of the Peronist coefficient reverses. In M7, each additional 10 points of Peronist vote is associated with about 60% *lower* CCD intensity ($e^{-0.96} \approx 0.38$; $\chi^2_1 = 7.36$, $p = 0.007$ against M6). The departamentos around Famaillá are among the most Peronist in the province, so the positive coefficient in M2 appears to reflect their proximity to the operation's base rather than their vote. As discussed in the hypotheses, Famaillá lies at the center of the main cluster of CCDs, so these models describe how concentrated the centers were around the operation rather than providing an independent test.
+
+![Distance from each corroborated CCD in Tucumán to Famaillá, by type of site. The second peak at about 30 km is San Miguel de Tucumán.](outputs/tucuman/figures/eda_13_distance_famailla.png){#fig-tuc-famailla}
 
 The unit-level quasi-Poisson regression of the M2 specification gives a dispersion parameter of $\phi = 2.59$. Unlike in Greater Buenos Aires, the unit counts vary considerably more than a Poisson model assumes, so the Poisson standard errors are too small by a factor of about 1.6. Once this is accounted for, the Peronist coefficient is no longer significant (0.57 per 10 points, $p = 0.21$).
 
 ## Monte Carlo tests
 
-@tbl-tuc-mc summarizes the Monte Carlo tests for the null model (M0), the political model (M2), and the model with the lowest AIC (M7). Under the null hypothesis, the deviance across all 11 units is far larger than in the simulations ($p = 0.003$), so the population-only model clearly fails to reproduce the distribution of CCDs across departamentos. The provincial capital contains 24 CCDs, compared with 33.5 expected, which is significantly fewer than its population would predict ($p = 0.023$). The densest third of the units shows no significant departure ($p = 0.35$), because the capital's deficit is offset by Famaillá, which is also in this group.
+@tbl-tuc-mc summarizes the Monte Carlo tests for the null model (M0), the political model (M2), and the model with the lowest AIC (M7). Under the null hypothesis, the deviance across all 11 units is far larger than in the simulations ($p = 0.003$), so the population-only model clearly fails to reproduce the distribution of CCDs across departamentos. The provincial capital contains 24 CCDs,^[As in Greater Buenos Aires, the Monte Carlo tests count each CCD in the unit its coordinates fall in. The Comisaría de Ingenio San Juan is recorded in Cruz Alta, but its coordinates fall just inside the capital on the simplified boundaries, so the capital has 23 corroborated CCDs by registry and 24 by location.] compared with 33.5 expected, which is significantly fewer than its population would predict ($p = 0.023$). The densest third of the units shows no significant departure ($p = 0.35$), because the capital's deficit is offset by Famaillá, which is also in this group.
 
 | Test | M0 (H1) | M2 (H2) | M7 (best AIC) |
 |---|:---:|:---:|:---:|
@@ -389,6 +554,10 @@ The unit-level quasi-Poisson regression of the M2 specification gives a dispersi
 @fig-tuc-units compares each unit's observed count with its simulated range under the null model. Famaillá has 16 corroborated CCDs, compared with 5.2 expected and a simulated range of 1 to 10 ($p = 0.001$), about three times what its population would predict. Its neighbors Leales (6 observed, 2.7 expected, $p = 0.047$) and Monteros (11 observed, 6.1 expected, $p = 0.049$) also have more CCDs than expected. The capital falls below its simulated range of 25 to 42.
 
 ![Observed number of corroborated CCDs in each Tucumán departamento (points) compared with the expected count (+) and the middle 95% of 999 simulations (grey bars) under the null model M0. Red points fall outside the simulated range.](outputs/tucuman/figures/10_null_e_unit_counts.png){#fig-tuc-units}
+
+@fig-tuc-intensity makes the same comparison within units, showing where across the province the observed intensity lies above or below the simulations. The clearest feature is a continuous band of pixels with more CCDs than expected, running south-southwest from just outside the provincial capital through Famaillá toward Monteros, along the piedmont where Operativo Independencia was based. Isolated red areas also appear around single centers in sparsely populated parts of the province. The capital itself, which contains the largest group of centers, does not stand out, and the areas immediately around it have fewer CCDs than expected, consistent with its deficit in @fig-tuc-units. The larger blue areas lie in the mountainous west and the eastern plains, where large departamentos contain few centers. As in Greater Buenos Aires, they reflect the null model spreading each departamento's expected CCDs evenly across its area. The scattered, striped pixels in the northwest and northeast are artifacts of the pixel-by-pixel comparison in areas with almost no CCDs.
+
+![Pixels where the observed kernel intensity of corroborated CCDs lies above (red) or below (blue) the middle 95% of 999 simulations under the null model M0, with a bandwidth of 4 km.](outputs/tucuman/figures/10_null_g_intensity_mc_map.png){#fig-tuc-intensity}
 
 Adding Peronist share (M2) brings the capital's count in line with the model, but the deviance test still rejects it ($p = 0.036$). Only M7 reproduces the counts across all units ($p = 0.64$). Under M7, the ratio of observed to expected CCDs is negatively correlated with the victim rate ($\rho = -0.74$, $p = 0.046$): the departamentos where M7 overestimates the number of CCDs tend to be the ones with more documented victims.
 
@@ -436,7 +605,7 @@ In Tucumán, the evidence again rejects H1. The departamentos around Famaillá h
 
 ## Final Conclusion
 
-The results suggest that the locations of the CCDs did not simply follow the population. In both regions the densest areas, the city of Buenos Aires and San Miguel de Tucumán, have fewer CCDs per resident than the rest of the region. One explanation lies in where the centers were set up. Most operated inside existing police stations, military bases and prisons (@tbl-ccd-types), and the analysis of the 1976 police stations in the city of Buenos Aires shows that, given where the stations were, the ones that became CCDs were spread across the city at random. A network of police stations is organized by jurisdiction rather than in strict proportion to residents, and sparsely populated areas still need stations. If the regime turned existing facilities into detention centers, the number of centers would grow more slowly than the population, as observed. The number of CCDs also says nothing about their size. A single large center in a dense area could hold far more detainees than several small ones elsewhere, so a lower number of centers per resident in the densest areas does not imply less repression there.
+The results suggest that the locations of the CCDs did not simply follow the population. In both regions the densest areas, the city of Buenos Aires and San Miguel de Tucumán, have fewer CCDs per resident than the rest of the region. One explanation lies in where the centers were set up. Most operated inside existing police stations, military bases and prisons (@tbl-ccd-types), and the analysis of the 1976 police stations in the city of Buenos Aires shows that, given where the stations were, the ones that became CCDs were indistinguishable from a random selection across the city. A network of police stations is organized by jurisdiction rather than in strict proportion to residents, and sparsely populated areas still need stations. If the regime turned existing facilities into detention centers, the number of centers would grow more slowly than the population, as observed. The number of CCDs also says nothing about their size. A single large center in a dense area could hold far more detainees than several small ones elsewhere, so a lower number of centers per resident in the densest areas does not imply less repression there.
 
 The results provide little support for the idea that CCDs were placed according to the political ideology of an area, at least as measured by the 1973 Peronist vote. The association has opposite signs in the two regions, and in each case it is driven by a single unit whose importance has another explanation. In Greater Buenos Aires, the negative coefficient reflects La Plata, a provincial capital with a relatively low Peronist vote, and disappears once the capitals are accounted for. In Tucumán, the positive coefficient reflects the strongly Peronist rural departamentos around Famaillá and reverses once their proximity to the operation's base is accounted for. This does not mean that political targeting played no role. As @pion-berlin_victims_1991 show, the regime targeted union members and political activists rather than Peronist voters as a whole, and an aggregate vote share is a poor proxy for where those people lived and worked.
 
@@ -446,17 +615,17 @@ The initial conclusion, then, is that the CCDs did not simply track where people
 
 ## Limitations
 
-These conclusions are subject to several limitations. 
+These conclusions are subject to several limitations.
 
 First, the registry of CCDs is incomplete, and the RUVTE itself attributes much of the underreporting of victims to fear and to limited access to the justice system in rural and marginalized areas [@el_cronista_segun_2016]. If CCDs in some areas were less likely to be documented, the observed pattern reflects documentation as well as repression. This may affect Tucumán in particular, where many centers were in rural areas.
 
-Second, the number of units is small, 21 in Greater Buenos Aires and 11 in Tucumán. This limits the power of the unit-level tests, and several of the main results depend on a single unit. 
+Second, the number of units is small, 21 in Greater Buenos Aires and 11 in Tucumán. This limits the power of the unit-level tests, and several of the main results depend on a single unit.
 
 Third, population and vote share are only measured for whole units, so the models assume they are uniform within each unit. This prevents the covariates from explaining any variation within units, and some of the clustering detected by the pair correlation function may reflect where people actually lived within a unit rather than the organization of the repression.
 
-Fourth, the distance to Famaillá was chosen for its historical role, but because Famaillá lies at the center of the main cluster of CCDs, the models that include it describe the concentration of centers rather than testing an independent explanation. 
+Fourth, the distance to Famaillá was chosen for its historical role, but because Famaillá lies at the center of the main cluster of CCDs, the models that include it describe the concentration of centers rather than testing an independent explanation.
 
-Fifth, the political covariates come from the 1973 election, three years before the coup. Peronist vote share is an imperfect proxy for the groups the regime targeted, the share had to be imputed for four partidos in Greater Buenos Aires, and the Radical share is available for only 17 of the 21 units. 
+Fifth, the political covariates come from the 1973 election, three years before the coup. Peronist vote share is an imperfect proxy for the groups the regime targeted, the share had to be imputed for four partidos in Greater Buenos Aires, and the Radical share is available for only 17 of the 21 units.
 
 Finally, each CCD is counted equally regardless of its size or how long it operated, and the analysis of police stations covers only the Federal Police in the city of Buenos Aires.
 
@@ -472,6 +641,12 @@ There are several ways we could extend the analysis to better test these conclus
 - **Measure the targeted groups more directly.** Locations of factories, sugar mills, unions, and universities, and the occupations of the victims, would capture the groups the regime targeted better than aggregate vote shares.
 - **Test the Famaillá result.** Comparing the fit of distance to Famaillá with the fit of distance to many other locations would show whether Famaillá stands out because of its historical role or simply because it lies near the densest part of the pattern.
 - **Extend to other regions.** Córdoba, Rosario and Bahía Blanca were also priority areas of the repression [@montero_ejercito_2026; @rosignoli_archaeology_2015], and would show whether the patterns found here hold elsewhere.
+
+# AI Disclosure
+
+Claude Opus 5.5 was used for help writing and debugging R code as well as outlining and drafting parts of the report.
+
+I designed the research question and the analysis, collected and transcribed the data, ran all of the code, and reviewed every output. I checked the reported numbers against the results of my own runs and edited all of the text, and I am responsible for the content of this report, including any remaining errors.
 
 # References
 
