@@ -60,6 +60,61 @@ As a robustness check, I also replace Peronist share with the Radical (UCR) shar
 
 # Data 
 
+## Regions and units of analysis
+
+This analysis covers two regions. The first is Greater Buenos Aires, defined as the City of Buenos Aires (then the Federal Capital), the 24 partidos of the Conurbano, and La Plata. I include La Plata because it is the capital of Buenos Aires province, it belongs to the same metropolitan area, and Directive 404/75 named it separately as a priority area of the repression [@montero_ejercito_2026]. The second region is the province of Tucumán, where repression began in February 1975 under Operativo Independencia and where the number of CCDs per resident is unusually high.
+
+All covariates are measured for the administrative units that existed in 1973, the year of the last election before the coup. The boundary files and the CCD registry use today's administrative divisions, but several current partidos and departamentos did not exist in 1973 and were later carved out of older units. To match the 1973 data, I merge each of these newer units back into the unit it was created from. In Greater Buenos Aires, six partidos were split off from older ones in 1994–95 (for example, Hurlingham and Ituzaingó from Morón, and San Miguel, José C. Paz and Malvinas Argentinas from General Sarmiento). The 27 modern units (the city's comunas, 24 partidos, and La Plata) collapse into 21 units for 1973, with the city treated as a single unit. In Tucumán, Ley 4518 of 1976 created six new departamentos from the existing eleven, so the province's 17 modern departamentos map back to the 11 of 1973. One of the new departamentos, Simoca, was formed from parts of three older ones. I assign it to Monteros because the combined population of Monteros and Simoca grew at the same rate as the province between 1973 and 1983. Simoca contains no CCDs, so this choice only affects its area and eight victims.
+
+Unit boundaries come from the Argentine government's Georef service, which is based on data from Argentina's National Georaphic Institute (IGN) and the National Institute of Statistics and Censuses (INDEC) [@direccion_nacional_de_datos_e_informacion_publica_single-field_mode_jefatura_de_gabinete_de_ministros_argentina_departamentos_2026]. 
+
+I merge the modern polygons into the 1973 units, removing the internal borders between them. Because Georef simplifies each polygon separately, the borders of neighboring polygons don't line up exactly, and merging them leaves small slits and holes along the old internal borders. I close these by expanding each unit outward by 200 m and shrinking it back by the same amount, which also removes any remaining interior holes, since none of the units contains a true enclave. All data are projected to the Argentine national coordinate system, POSGAR 2007 (EPSG:5347 for Greater Buenos Aires, EPSG:5345 for Tucumán), so distances and areas are in meters and kilometers. The Greater Buenos Aires study region covers about 5,000 km² and had about 9.2 million residents in 1973. The Tucumán study region covers about 22,600 km² and had about 790,000 residents.
+
+::: {#fig-study-regions layout-ncol=2}
+
+![Greater Buenos Aires (21 departamentos)](outputs/figures/eda_01_ccd_points.png){#fig-gba-points}
+
+![Tucumán (11 departamentos)](outputs/tucuman/figures/eda_01_ccd_points.png){#fig-tuc-points}
+
+Study regions, 1973 units, and CCD locations from the RUVTE registry. Black points are corroborated sites; orange points are sites whose use as a CCD has not been corroborated.
+:::
+
+## Clandestine detention centers
+
+The CCD locations come from the 2014 registry of the Registro Unificado de Víctimas del Terrorismo de Estado (RUVTE), published by the Ministry of Justice and Human Rights and distributed with coordinates by Poblaciones [@noauthor_registro_2022; @poblaciones_centros_nodate]. Each record includes a name, an address, a latitude and longitude, and a status field indicating whether the site's use as a CCD has been corroborated. Greater Buenos Aires contains 186 sites, 164 of them corroborated, and Tucumán contains 81 sites, 77 of them corroborated. The main analysis uses only the corroborated sites, and the full set is used as a robustness check. One point on the coast of the Riachuelo fell just outside the simplified unit boundaries and was moved 25 m inside the nearest unit. A few sites share identical coordinates: one pair in the Greater Buenos Aires analysis and two pairs in Tucumán. I keep them in the main analysis and drop the duplicates in a sensitivity check.
+
+The registry does not record what kind of building each site was, so I classify the sites from keywords in their names and I checked ambiguous cases by hand (@tbl-ccd-types). In Greater Buenos Aires, 136 of the 164 corroborated CCDs (83%) operated inside police stations, other police buildings, military facilities, or prisons. In Tucumán, the share is lower, 46 of 77 (60%). Many sites were either sugar mills or civilian public buildings such as schools that the army used as bases during Operativo Independencia.
+
+| Type of site | Greater Buenos Aires | Tucumán |
+|---|---|---|
+| Police station | 78 | 27 |
+| Other police building | 25 | 6 |
+| Military facility | 27 | 11 |
+| Prison | 6 | 2 |
+| Civilian public building | 2 | 16 |
+| Sugar mill (*ingenio*) | — | 5 |
+| Other (houses, *quintas*, etc.) | 26 | 10 |
+| **Total corroborated** | **164** | **77** |
+
+: Corroborated CCDs by type of site {#tbl-ccd-types}
+
+## Population
+
+Population figures for 1973 come from @lupu_social_2009, who interpolate between the 1970 and 1980 censuses as $\text{pop}_{1973} = \text{pop}_{1970} + 0.3\,(\text{pop}_{1980} - \text{pop}_{1970})$. Their dataset does not cover five of the Greater Buenos Aires units (Morón, Esteban Echeverría, Florencio Varela, General Sarmiento and the city), so for these I apply the same formula to census figures from the Observatorio del Conurbano and INDEC^[The only available 1970 figure for General Sarmiento counts the residents of its urbanized localities, so its 1973 estimate is about 1% too low.] [@observatorio_del_conurbano_bonaerense_universidad_nacional_de_general_sarmiento_poblacion_nodate; @instituto_nacional_de_estadistica_y_censos_indec_localidades_nodate; @noauthor_partido_2026]. To confirm that this matches their method, I applied the formula to three units that Lupu and Stokes do cover (Avellaneda, La Matanza and Merlo), and it reproduces their figures exactly. Population density is the 1973 population divided by the area of the unit's polygon.
+
+## Electoral data
+
+Political ideology is measured by the Peronist share of the vote in the presidential election of March 11, 1973, in which the Peronist FREJULI coalition won with Héctor Cámpora as its candidate. The vote shares come from the ecological dataset of @lupu_social_2009, which reports the Peronist and Radical (UCR) votes as well as the total votes for each departamento. For the city, which Lupu and Stokes split into 27 electoral districts, I sum the votes across districts before computing the shares to get the data for the whole city. I Greater Buenos Aires, the Peronist share ranges from 36% in the city to 70% in General Sarmiento, while in Tucumán it ranges from 48% in the capital to 74% in Leales.
+
+Lupu and Stokes have no 1973 results for the four Greater Buenos Aires partidos of Morón, Esteban Echeverría, General Sarmiento and Florencio Varela. For these, I estimate the Peronist share from the municipal elections held the same day, using results that I transcribed from the provincial electoral board's official report [@junta_electoral_de_la_provincia_de_buenos_aires_elecciones_1973]. In Morón and Esteban Echeverría, FREJULI ran local candidates, so I take its local vote share and add the average gap between the presidential and the local Peronist share in the nine partidos where both are available (about 1.9 percentage points). In General Sarmiento and Florencio Varela, FREJULI did not run in the local race and Peronist voters cast blank municipal ballots, so I use the share of blank ballots as the estimate. In Merlo and Moreno, where the same thing happened and the presidential results are known, the blank share is within three percentage points of the actual Peronist share, giving me confidence in this method. Because these four values are estimates, the sensitivity analysis repeats the main models without them. The Radical share is not imputed, so analyses that use it in Greater Buenos Aires are limited to 17 units.
+
+## Victims
+
+The RUVTE also publishes a list of victims of state terrorism, however the exact locations are not recorded [@noauthor_registro_2022]. Instead, each victim has a free-text field with the date and place of detention or abduction, from which I extract the year, the partido or departamento, and the province, then assign each victim to a 1973 unit. In Greater Buenos Aires I keep victims from 1976–1983, plus undated records, for a total of 4,163 victims matched to a study unit. In Tucumán I also keep victims from 1975, since Operativo Independencia began a year before the coup, for a total of 638 victims. One Tucumán departamento, Trancas, has no recorded victims. Because the victim rate enters the models in logarithms, I set its rate to half the smallest positive rate in the province.
+
+## Federal Police stations in the City of Buenos Aires
+
+To test whether CCDs in the city followed the existing police infrastructure, I reconstruct the full set of Federal Police stations (*comisarías*) that existed in 1976. Article 5 bis of Decree 6580/1958, as amended by Decree 428/1976 in March 1976, lists 52 stations and the boundaries of each station's jurisdiction [@noauthor_decreto_1958]. I match these to the CCD registry by name: 27 of the 52 stations (52%) were used as CCDs. For the CCD stations, the address and coordinates come from the registry. For the other 25, I take addresses from an unofficial 2009 directory of Federal Police stations [@noauthor_policia_nodate]. To check how reliable it is, I compared its addresses with the registry addresses of the CCD stations, which reflect where those stations were during the dictatorship. The two match for 25 of 26 stations (96%). I then obtained coordinates for the non-CCD stations from the City of Buenos Aires' dataset of current police stations, many of which still occupy the old Federal Police buildings [@noauthor_datos_nodate], or by geocoding the address. Two stations could not be located, one of them because its address is only a street corner. This leaves 50 stations (27 CCDs and 23 non-CCDs) for the spatial analysis.
 
 # Initial Evidence
 
