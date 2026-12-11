@@ -1,9 +1,9 @@
 ##### 06_comisarias.R: which 1976 police stations in Capital Federal became CCDs? #####
 #
-# Infrastructure check suggested at the showcase: many CCDs were set up inside existing
-# police and military buildings, so their locations may just reflect where those
-# buildings already were. In Capital Federal we know the full set of police stations
-# that existed in 1976 (52 comisarías, Decreto 6580/58 Art. 5 bis), so we can ask:
+# Infrastructure check: many CCDs were set up inside existing police and military
+# buildings, so their locations may just reflect where those buildings already were.
+# In Capital Federal the full set of police stations that existed in 1976 is known
+# (52 comisarías, Decreto 6580/58 Art. 5 bis), so the question is:
 #
 #   Given where the stations were, were the ones turned into CCDs chosen at random,
 #   or are they concentrated in particular parts of the city?
@@ -107,7 +107,7 @@ Kdif <- function(X, ...) {
   s  <- split(X)
   K1 <- Kest(s[["ccd"]],    r = r_vec, correction = "translate")
   K0 <- Kest(s[["no_ccd"]], r = r_vec, correction = "translate")
-  eval.fv(K1 - K0)   # eval.fv needs plain fv objects, not expressions like s$ccd
+  eval.fv(K1 - K0)
 }
 
 # Deviation of the conversion-probability surface from a constant
@@ -275,13 +275,3 @@ write_csv(glm_tab,     paste0(tab_dir, "comisarias_glm.csv"))
 write_csv(tests_tab,   paste0(tab_dir, "comisarias_tests.csv"))
 saveRDS(list(main = main, sens = sens, rr_sens = rr_sens, mor_resid = mor_resid),
         paste0(outputs, "comisarias.rds"))
-
-# How to read the results:
-#   - Large p-values everywhere: the converted stations look like a random draw from the
-#     stations that existed. Then the CCD locations in the city are explained by the
-#     infrastructure, and any "pattern" in the city's CCDs is the pattern of the stations.
-#   - Small DCLF / surface / Moran p: conversion was spatially selective; the surface map
-#     shows where. The logistic models say whether distance to the centre or station
-#     area captures it.
-#   - Compare the main and "without geocoded" rows: conclusions shouldn't hinge on the
-#     4 least certain locations.

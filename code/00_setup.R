@@ -21,13 +21,13 @@
 # spatstat objects (X, W, te, covs) and the functions shared by several scripts.
 #
 # Run order (data-cleaning.R / data-cleaning-tucuman.R first; eda.R any time after it):
-#   01_initial_evidence.R   Moran's I, LISA, observed kernel intensity     (seconds)
-#   02_models.R             point process models, LRTs, AIC   -> models.rds (seconds)
-#   03_monte_carlo.R        999-simulation tests (needs models.rds) -> mc_results.rds (slow)
-#   04_cluster_model.R      Thomas cluster process            -> thomas.rds (a few minutes)
+#   01_initial_evidence.R   Moran's I, LISA, observed kernel intensity
+#   02_models.R             point process models, LRTs, AIC   -> models.rds
+#   03_monte_carlo.R        999-simulation tests (needs models.rds) -> mc_results.rds
+#   04_cluster_model.R      Thomas cluster process            -> thomas.rds
 #   05_sensitivity.R        robustness checks, incl. spatial regression (needs models.rds)
-# If you change a setting here (e.g. use_corroborated_only), rerun 02-05 so the saved
-# .rds files don't go out of date.
+# If a setting here changes (e.g. use_corroborated_only), rerun 02-05 so the saved
+# .rds files stay up to date.
 #
 # Note on the design: population and votes are only known per unit, so every
 # covariate except distance to Famaillá (Tucumán only) is constant within a unit. That
@@ -51,7 +51,7 @@ proc_data <- paste0(dir, "data/processed-data/")
 outputs   <- if (region == "gba") paste0(dir, "outputs/") else paste0(dir, "outputs/", region, "/")
 fig_dir   <- paste0(outputs, "figures/")
 tab_dir   <- paste0(outputs, "tables/")
-dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)   # in case eda.R hasn't been run yet
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(tab_dir, recursive = TRUE, showWarnings = FALSE)
 
 set.seed(6750)
@@ -97,9 +97,8 @@ cat("CCDs in the analysis:", nrow(ccd_use), " | units:", nrow(units_sf), "\n")
 ##### Neighbours (used in 01 and 05) #####
 ##############################################
 # Neighbours = units whose polygons touch (queen contiguity), computed with sf.
-# poly2nb() was not used: it matches polygon vertices within a snap distance, and missed
-# La Plata, whose border vertices don't line up with Berazategui's / Florencio Varela's
-# even though the polygons touch (st_distance = 0).
+# poly2nb() is not used because the vertices of the simplified boundaries don't line up
+# (it misses La Plata's borders with Berazategui and Florencio Varela).
 touch <- st_intersects(units_sf)
 nb <- lapply(seq_along(touch), \(i) {
   j <- setdiff(touch[[i]], i)
@@ -124,7 +123,6 @@ to_km <- function(x) {
   x
 }
 
-# (Points outside the units were already moved inside in the data-cleaning script.)
 units_km <- to_km(units_sf)
 
 W     <- as.owin(st_union(st_geometry(units_km)))
@@ -163,12 +161,9 @@ covs <- list(
 
 # Tucumán only: distance (km) to Famaillá, the tactical command post of Operativo
 # Independencia (February 1975) and site of the first CCD, "La Escuelita". Unlike the
-# other covariates it varies inside units. Its coefficient is per km, so
-# exp(10 * coef) = change in CCD intensity per 10 km further from Famaillá.
-# Caution: Famaillá was chosen from the history of the repression, but it also sits in
-# the middle of the densest group of rural CCDs, so this covariate partly describes the
-# pattern it is meant to explain; read it as "how concentrated around the Operativo's
-# base", not as an independent test.
+# other covariates it varies inside units. exp(10 * coef) = change in CCD intensity per
+# 10 km further from Famaillá. Famaillá also sits in the middle of the densest group of
+# rural CCDs, so this covariate is partly descriptive rather than an independent test.
 if (region == "tucuman") {
   fam_xy <- st_coordinates(st_transform(st_sfc(st_point(c(-65.4025, -27.0533)), crs = 4326),
                                         st_crs(units_sf))) / 1000

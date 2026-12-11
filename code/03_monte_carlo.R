@@ -3,22 +3,11 @@
 # Tests A-D, intensity comparison and inhomogeneous PCF envelopes under the null
 # model (M0), the political model (M2) and the best-AIC model; for Tucumán also the
 # Operativo Independencia model (M7: population + Peronist share + distance to Famaillá).
-# This is the slow script. Its results are saved, so it only needs rerunning if the
-# data, the settings in 00_setup.R or the models change.
 # Needs:   outputs/models.rds (run 02_models.R first)
 # Outputs: outputs/mc_results.rds, tables/mc_*.csv, figures/10_*, 11_*, 12_*, 14_* (Tucumán)
 # (outputs/ = outputs/tucuman/ when options(ccd_region = "tucuman"))
-#
-# Hypothesis names follow the report: H1 = CCDs proportional to population density
-# (the null, model M0), H2 = Peronist share matters (model M2), H3 = capitals /
-# distance to Famaillá, H4 = clustering beyond the fitted intensity (the PCF tests).
 
 source("/home/jupyter-ag2635/final_project/code/00_setup.R")
-
-# Redraw only: set options(ccd_replot_only = TRUE) before sourcing this script to redraw
-# the figures from the saved outputs/mc_results.rds without rerunning the simulations
-# (seconds instead of ~30 minutes). Leave it FALSE (the default) for a full run.
-replot_only <- getOption("ccd_replot_only", FALSE)
 
 models_saved <- readRDS(paste0(outputs, "models.rds"))
 models  <- models_saved$models
@@ -29,30 +18,29 @@ set.seed(6750)
 ##################################################
 ##### Monte Carlo simulations (999 sims) #####
 ##################################################
-# Same recipe as the practice midterm:
+# Procedure:
 #   1. Intensity under the null hypothesis: CCDs appear in proportion to population density
 #   2. Simulate mc_sims point patterns with the same number of CCDs as observed
 #   3. Compute a test statistic for the observed CCDs and for every simulation
-#   4. Plot the simulated values (geom_density) with the observed value as a dashed line
+#   4. Plot the simulated values with the observed value as a dashed line
 #   5. p-value = proportion of simulations at least as extreme as the observed value
-#      (the observed value is counted too, just like adding the observed row to mc_df)
-# Steps 2-5 are then repeated under the political model (M2) and the best-AIC model:
-# "population only" is replaced by that model's fitted intensity.
+#      (the observed value is counted too)
+# Steps 2-5 are then repeated under the political model (M2) and the best-AIC model,
+# replacing the population-only intensity with that model's fitted intensity.
 
 cb_palette <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7")
 ccd_n   <- npoints(X)      # number of observed CCDs; every simulation has this many points
 n_units <- length(tiles)   # 21 (GBA) or 11 (Tucumán)
 
 ### 1. Regions for the quadrat counts ----------------------------------------------
-# Like pop_areas in the practice midterm: split the study area into Low / Medium / High
-# population-density regions. Population is only known per unit, so each region is a
-# third of the units (7 each in GBA; 4, 4 and 3 in Tucumán), grouped by population density.
+# Split the study area into Low / Medium / High population-density regions. Population
+# is only known per unit, so each region is a third of the units (7 each in GBA; 4, 4
+# and 3 in Tucumán), grouped by population density.
 region_labels <- c("Low", "Medium", "High")
 pop_group <- factor(dplyr::ntile(units_sf$pop_dens, 3), labels = region_labels)
 pop_area_tiles <- lapply(region_labels, \(g) do.call(union.owin, unname(tiles[pop_group == g])))
 names(pop_area_tiles) <- region_labels
 pop_areas <- tess(tiles = pop_area_tiles, window = W, check = FALSE)
-# plot(pop_areas, main = "Population-density regions")   # uncomment to view
 split(units_sf$partido_1973, pop_group)   # which units are in each region
 
 # The units themselves are a second set of regions (te, from 00_setup.R)
@@ -60,7 +48,7 @@ unit_labels <- names(tiles)
 
 ### 2. Helper functions --------------------------------------------------------------
 
-# Same as in the practice midterm: count points in each region, return a named vector
+# Count points in each region and return a named vector
 compute_quadrat_counts <- function(sim_ppp, regions = pop_areas, labels = region_labels) {
   sim_counts <- quadratcount(sim_ppp, tess = regions) |> as.vector()
   names(sim_counts) <- labels
@@ -75,11 +63,10 @@ unit_probs <- function(model) {
   lam * tile_area / sum(lam * tile_area)
 }
 
-# Generate num_sims point patterns with ccd_n points each.
-# This does the same thing as rpoint(n = ccd_n, f = pop_int, nsim = num_sims) in the
-# practice midterm, for an intensity that is constant within each unit: first draw how
-# many of the ccd_n points land in each unit, then scatter them uniformly inside it.
-# (Doing it this way keeps every simulated point inside its own unit, even at a border.)
+# Generate num_sims point patterns with ccd_n points each, for an intensity that is
+# constant within each unit: first draw how many of the ccd_n points land in each unit,
+# then scatter them uniformly inside it. This keeps every simulated point inside its
+# own unit, even at a border.
 gen_sims_ppp <- function(num_sims, probs) {
   lapply(seq_len(num_sims), \(i) {
     k   <- as.vector(rmultinom(1, ccd_n, probs))                 # CCDs per unit
@@ -135,17 +122,17 @@ compute_deviance <- function(obs_counts, exp_counts) {
 prop_more_extreme <- function(sim_vals, obs_val) (sum(sim_vals >= obs_val) + 1) / (length(sim_vals) + 1)
 prop_less_extreme <- function(sim_vals, obs_val) (sum(sim_vals <= obs_val) + 1) / (length(sim_vals) + 1)
 
-# Same plot as the practice midterm: simulated values + observed value as a dashed line
+# Density of the simulated values with the observed value as a dashed line
 plot_mc_stat <- function(sim_vals, obs_val, x_label, title, file) {
   p <- tibble(value = sim_vals) |>
     ggplot(aes(x = value)) +
     geom_density(fill = cb_palette[2], alpha = 0.5) +
     geom_vline(xintercept = obs_val, linetype = "dashed", color = cb_palette[1], linewidth = 1) +
-    labs(x = x_label, y = "Density", title = str_wrap(title, 70),   # wrap long model labels
+    labs(x = x_label, y = "Density", title = title,
          subtitle = paste0("Blue = ", mc_sims, " simulations, dashed line = observed")) +
     theme_classic()
-  save_fig(p, file, w = 7, h = 4.5)   # saved to outputs/figures/, not drawn on screen
-  invisible(p)                         # (printing it made the IDE plot pane time out)
+  save_fig(p, file, w = 7, h = 4.5)   # saved to outputs/figures/
+  invisible(p)
 }
 
 ### 3. The full Monte Carlo test for one model ----------------------------------------
@@ -164,7 +151,7 @@ mc_test_model <- function(model, label, tag, unit_constant = is_unit_constant(mo
     pcf_lambda <- setup$lambda
   }
 
-  ## Test A (as in the midterm): CCDs in the High-population-density region
+  ## Test A: CCDs in the High-population-density region
   obs_ccd_counts <- compute_quadrat_counts(X)
   full_count_df  <- lapply(full_sims_list, compute_quadrat_counts) |>
     do.call(what = rbind) |> as_tibble()
@@ -246,7 +233,7 @@ mc_test_model <- function(model, label, tag, unit_constant = is_unit_constant(mo
               "A: High-density region, fewer CCDs than expected",
               paste0("B: All ", n_units, " units (deviance)"),
               paste0("C: ", cap_word, ", more CCDs than expected"),
-              paste0("C: ", cap_word, ", below expectation (lower tail)"),   # not "fewer": showcase.qmd matches that word
+              paste0("C: ", cap_word, ", below expectation (lower tail)"),
               paste0("D: Correlation with ", cor_tab$covariate),
               "PCF: DCLF test", "PCF: MAD test"),
     observed = c(obs_ccd_counts["High"], obs_ccd_counts["High"], obs_dev, obs_cap, obs_cap,
@@ -264,8 +251,6 @@ mc_test_model <- function(model, label, tag, unit_constant = is_unit_constant(mo
 }
 
 ### 4. Maps and PCF plot for one model ------------------------------------------------
-# No titles: these figures go in the report, where the captions name the model.
-# (The model label is long and was cut off at the plot width.)
 plot_mc_maps <- function(mc, tag) {
   # Observed vs simulated counts per unit
   p1 <- mc$unit_tab |>
@@ -276,7 +261,8 @@ plot_mc_maps <- function(mc, tag) {
     geom_point(aes(x = observed, colour = prop_more < 0.025 | prop_less < 0.025), size = 2) +
     scale_colour_manual("Outside 95%\nof simulations", values = c(`FALSE` = "black", `TRUE` = "red")) +
     labs(x = "Number of CCDs", y = NULL,
-         subtitle = paste0("Grey bar = middle 95% of ", mc_sims, " simulations, + = expected count")) +
+         title = paste0("Observed CCDs per unit vs ", mc_sims, " simulations: ", mc$label),
+         subtitle = "Grey bar = middle 95% of simulations, + = expected count") +
     theme_minimal()
   save_fig(p1, paste0(tag, "_e_unit_counts"), h = 7)
 
@@ -289,7 +275,7 @@ plot_mc_maps <- function(mc, tag) {
     geom_sf(data = units_km, fill = NA, colour = "white", linewidth = 0.15) +
     facet_wrap(~ panel) +
     scale_fill_viridis_c("CCDs per km2", option = "magma") +
-    labs(subtitle = paste0("Kernel intensity, sigma = ", sigma_km, " km")) +
+    labs(title = paste0("Kernel intensity, sigma = ", sigma_km, " km: ", mc$label)) +
     theme_void()
   save_fig(p2, paste0(tag, "_f_intensity_obs_vs_sim"), w = 11, h = 6)
 
@@ -306,7 +292,8 @@ plot_mc_maps <- function(mc, tag) {
     scale_fill_manual(NULL, values = c("More CCDs than expected" = "#b2182b",
                                        "Fewer CCDs than expected" = "#2166ac",
                                        "Within simulations" = "grey92")) +
-    labs(subtitle = "Pixels where the observed intensity is outside the middle 95% of simulations") +
+    labs(title = paste0("Observed intensity vs simulations: ", mc$label),
+         subtitle = "Pixels where the observed intensity is outside the middle 95% of simulations") +
     theme_void()
   save_fig(p3, paste0(tag, "_g_intensity_mc_map"))
 
@@ -319,7 +306,8 @@ plot_mc_maps <- function(mc, tag) {
     geom_line(aes(y = mmean), linetype = 3, colour = "grey30") +    # mean of the simulations
     geom_line(aes(y = obs), colour = "red") +
     labs(x = "Distance r (km)", y = expression(g[inhom](r)),
-         subtitle = sprintf("Red = observed, grey = middle 95%% of %d simulations, dashed = 1\nDCLF p = %.3f, MAD p = %.3f",
+         title = paste0("Inhomogeneous pair correlation function: ", mc$label),
+         subtitle = sprintf("Red = observed, grey = middle 95%% of %d simulations, dashed = 1. DCLF p = %.3f, MAD p = %.3f",
                             mc_sims, mc$p_dclf, mc$p_mad)) +
     theme_minimal()
   save_fig(p4, paste0(tag, "_h_pcf_envelope"))
@@ -327,48 +315,20 @@ plot_mc_maps <- function(mc, tag) {
 
 ### 5. Run it: null model, political model, best-AIC model ----------------------------
 
-# Labels for figure titles and the model column of mc_summary.csv, named as in the
-# report: "M0 (H1, null): ...", "M2 (H2): ...", "M4 (best AIC): ...".
-model_desc <- c(
-  M0_pop_proportional = "CCDs proportional to population density",
-  M1_pop              = "population density",
-  M2_pop_pj           = "population density + Peronist share",
-  M3_pop_pj_capital   = "population density + Peronist share + capital",
-  M4_pop_victims      = "population density + victim rate",
-  M5_full             = "all covariates",
-  M6_pop_famailla     = "population density + distance to Famaillá",
-  M7_pop_pj_famailla  = "population density + Peronist share + distance to Famaillá"
-)
-model_label <- function(name, note = NULL) {
-  id <- sub("_.*", "", name)                                  # "M2_pop_pj" -> "M2"
-  paste0(id, if (!is.null(note)) paste0(" (", note, ")"), ": ", model_desc[[name]])
-}
-
-if (replot_only) {
-
-# Redraw the maps and PCF plots from the saved results (the Test A-C density plots
-# need the simulations themselves, so they are only drawn in a full run)
-saved <- readRDS(paste0(outputs, "mc_results.rds"))
-tags  <- c(mc_null = "10_null", mc_pol = "11_political", mc_best = "12_best_aic", mc_oi = "14_famailla")
-for (nm in names(tags)) if (!is.null(saved[[nm]])) plot_mc_maps(saved[[nm]], tags[[nm]])
-cat("Redrew the figures from", paste0(outputs, "mc_results.rds"), "\n")
-
-} else {
-
-# Null hypothesis (H1): CCDs proportional to population density
-mc_null <- mc_test_model(models$M0_pop_proportional, model_label("M0_pop_proportional", "H1, null"), "10_null")
+# Null hypothesis: CCDs proportional to population density
+mc_null <- mc_test_model(models$M0_pop_proportional, "H0: proportional to population density", "10_null")
 plot_mc_maps(mc_null, "10_null")
 print(mc_null$unit_tab |> arrange(desc(ratio_OE)), n = Inf)
 
-# Political model (H2): population density + Peronist share
-mc_pol <- mc_test_model(models$M2_pop_pj, model_label("M2_pop_pj", "H2"), "11_political")
+# Political model: population density + Peronist share
+mc_pol <- mc_test_model(models$M2_pop_pj, "H1: population density + Peronist share", "11_political")
 plot_mc_maps(mc_pol, "11_political")
 
 # Best model by AIC, if it isn't one of the two above (the "something else" check)
 best_name <- aic_tab$model[1]
 mc_best <- NULL
 if (!best_name %in% c("M0_pop_proportional", "M2_pop_pj")) {
-  mc_best <- mc_test_model(models[[best_name]], model_label(best_name, "best AIC"), "12_best_aic")
+  mc_best <- mc_test_model(models[[best_name]], paste0("Best AIC: ", best_name), "12_best_aic")
   plot_mc_maps(mc_best, "12_best_aic")
 }
 
@@ -376,15 +336,10 @@ if (!best_name %in% c("M0_pop_proportional", "M2_pop_pj")) {
 # Famaillá), unless it was already run as the best-AIC model
 mc_oi <- NULL
 if (region == "tucuman" && best_name != "M7_pop_pj_famailla") {
-  mc_oi <- mc_test_model(models$M7_pop_pj_famailla, model_label("M7_pop_pj_famailla"), "14_famailla")
+  mc_oi <- mc_test_model(models$M7_pop_pj_famailla,
+                         "H2: population + Peronist share + distance to Famailla", "14_famailla")
   plot_mc_maps(mc_oi, "14_famailla")
 }
-
-# Note: g_inhom(r) above 1 at short distances means CCDs sit closer together than the
-# model's intensity explains. The unit-level models are constant within units, so changing
-# those covariates barely changes this curve: clustering inside units needs a finer
-# covariate (e.g. census-tract population, police stations, distance to Famaillá in
-# Tucumán) or a cluster process (04_cluster_model.R).
 
 mc_summary <- bind_rows(compact(list(mc_null$test_tab, mc_pol$test_tab, mc_best$test_tab, mc_oi$test_tab)))
 print(mc_summary, n = Inf)
@@ -397,5 +352,3 @@ if (!is.null(mc_oi)) write_csv(mc_oi$unit_tab, paste0(tab_dir, "mc_famailla_unit
 write_csv(mc_summary,       paste0(tab_dir, "mc_summary.csv"))
 saveRDS(list(mc_null = mc_null, mc_pol = mc_pol, mc_best = mc_best, mc_oi = mc_oi, mc_summary = mc_summary),
         paste0(outputs, "mc_results.rds"))
-
-}   # end of full run

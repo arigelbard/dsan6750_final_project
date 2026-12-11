@@ -21,36 +21,25 @@
 #   04_cluster_model.R       Thomas cluster process        -> outputs/thomas.rds
 #   05_sensitivity.R         robustness checks
 #   06_comisarias.R          which 1976 police stations became CCDs (Capital Federal, GBA only)
-# (00_setup.R is sourced by each of the 01-05 scripts, so it isn't listed here.)
+# (00_setup.R is sourced by each of the 01-06 scripts, so it isn't listed here.)
 
 code_dir <- "/home/jupyter-ag2635/final_project/code/"
 
 ### Which region ---------------------------------------------------------------------
-region <- "tucuman"          # "gba" or "tucuman"
+region <- "gba"          # "gba" or "tucuman"
 options(ccd_region = region)
 
 ### Which steps to run ---------------------------------------------------------------
-# run_imputation  <- FALSE   # only needed if junta_electoral_1973_transcribed.csv changes
-# run_cleaning    <- TRUE
-# run_comisarias  <- TRUE    # reads raw-data/decreto_6580_art5bis_transcribed.csv (no internet needed)
-# run_eda         <- TRUE
-# run_initial     <- TRUE
-# run_models      <- TRUE    # 03 and 05 read the saved models.rds, so rerun this if the data change
-# run_monte_carlo <- TRUE    # slow
-# run_cluster     <- TRUE    # a few minutes
-# run_sensitivity <- TRUE
-# run_comisarias_analysis <- TRUE   # about a minute (Monte Carlo tests)
-
-run_imputation  <- FALSE
-run_cleaning    <- FALSE
-run_comisarias  <- FALSE
+run_imputation  <- FALSE   # only needed if junta_electoral_1973_transcribed.csv changes
+run_cleaning    <- TRUE
+run_comisarias  <- TRUE
 run_eda         <- TRUE
-run_initial     <- FALSE
-run_models      <- FALSE
-run_monte_carlo <- TRUE
-run_cluster     <- FALSE
-run_sensitivity <- FALSE
-run_comisarias_analysis <- FALSE
+run_initial     <- TRUE
+run_models      <- TRUE    # 03 and 05 read the saved models.rds, so rerun this if the data change
+run_monte_carlo <- TRUE    # slow
+run_cluster     <- TRUE    # a few minutes
+run_sensitivity <- TRUE
+run_comisarias_analysis <- TRUE
 
 is_gba <- region == "gba"
 steps <- c(
@@ -68,8 +57,8 @@ steps <- c(
 )
 
 ### Run ------------------------------------------------------------------------------
-# Send on-screen plots to a "null" device: every figure is saved to outputs/figures/
-# by ggsave() anyway, and this stops the IDE's plot pane from freezing on heavy maps.
+# Every figure is saved to outputs/figures/ with ggsave(), so on-screen plots are
+# sent to a null device.
 pdf(NULL)
 
 cat("Region:", region, "\n")
@@ -77,8 +66,7 @@ start_all <- Sys.time()
 for (script in names(steps)[steps]) {
   cat("\n==========", script, "==========\n")
   start <- Sys.time()
-  # Each script runs in its own environment so leftover objects from one script
-  # can't silently affect the next; scripts share results only through saved files.
+  # Each script runs in its own environment; scripts share results only through saved files.
   source(paste0(code_dir, script), local = new.env())
   cat(sprintf("---------- %s finished in %.1f minutes\n", script,
               as.numeric(difftime(Sys.time(), start, units = "mins"))))

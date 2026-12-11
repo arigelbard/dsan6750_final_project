@@ -99,7 +99,6 @@ ccd_tuc <- ccd_raw |>
   left_join(crosswalk_tuc, by = "cod_depto") |>
   mutate(corroborado = estado == 1)
 stopifnot(!anyNA(ccd_tuc$partido_1973))   # every CCD has a 1973 unit
-# nrow(ccd_tuc); sum(ccd_tuc$corroborado)   # 81 sites, 77 corroborated
 
 # Notes on the coordinates:
 #   * Two pairs of sites share identical coordinates: Base Militar de Santa Lucia /
@@ -145,10 +144,6 @@ ccd_tuc <- ccd_tuc |>
     )
   ) |>
   select(-name_ascii)
-
-# count(filter(ccd_tuc, corroborado), ccd_type)
-# Expected (corroborated): police_station 27, civilian_public 16, military 11,
-# other_site 10, police_other 6, sugar_mill 5, prison 2
 
 #########################
 ##### Election Data #####
@@ -218,10 +213,6 @@ vict_tuc <- vict_raw |>
   ) |>
   filter(is.na(year) | year %in% vict_years_tuc)
 
-# Checks
-# vict_tuc |> filter(prov_txt == "TUCUMAN", is.na(partido_1973)) |> count(part_clean)  # should be only NA
-# sum(!is.na(vict_tuc$partido_1973))   # 638
-
 vict_counts_tuc <- vict_tuc |>
   filter(!is.na(partido_1973)) |>
   count(partido_1973, name = "n_vict")
@@ -287,7 +278,6 @@ st_geometry(units_sf) <- drop_holes(st_geometry(units_sf))
 units_sf$area_km2 <- as.numeric(st_area(units_sf)) / 1e6
 units_sf <- units_sf |> mutate(pop_dens = pop_1973 / area_km2)
 stopifnot(nrow(units_sf) == 11)
-# sum(units_sf$area_km2)   # about 22,500 km2
 
 # Move any point that falls outside the units (e.g. at the provincial border) inside
 snap_inside <- function(pts, polys, inset = 25) {
@@ -315,11 +305,11 @@ famailla <- st_sfc(st_point(c(-65.4025, -27.0533)), crs = 4326) |> st_transform(
 ccd_sf$dist_famailla_km   <- as.numeric(st_distance(ccd_sf, famailla)) / 1000
 units_sf$dist_famailla_km <- as.numeric(st_distance(st_point_on_surface(st_geometry(units_sf)), famailla)) / 1000
 
-# Check: does each CCD fall inside the unit its code says?
+# Check: CCDs that don't fall inside the unit their code says
+# (expected: 1, Comisaria de Ingenio San Juan, see the note above)
 ccd_check <- ccd_sf |>
   st_join(select(units_sf, unit_from_map = partido_1973), join = st_within) |>
   filter(is.na(unit_from_map) | unit_from_map != partido_1973)
-# ccd_check |> select(nombre, partido_1973, unit_from_map)   # expect 1: Comisaria de Ingenio San Juan
 
 ##################
 ##### Saving #####

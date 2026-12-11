@@ -129,15 +129,13 @@ ccd_gba <- ccd_gba |>
   ) |>
   select(-name_ascii)
 
-# count(ccd_gba |> filter(corroborado), ccd_type)   # check the totals
-
 #########################
 ##### Election Data #####
 #########################
 
 ## Lupu & Stokes (2009) has no 1973 results for Moron, Esteban Echeverria, General
 ## Sarmiento or Florencio Varela. Their Peronist share is imputed from the same-day
-## local election results (see impute_frejuli_1973.R and the methods doc).
+## local election results (see impute_frejuli_1973.R).
 ##
 ## For 1973 Lupu & Stokes records only Peronist (pj) and Radical (ucr) votes, the total,
 ## and the effective number of parties (enp). Everything else (Manrique, Alende, Nueva
@@ -145,7 +143,6 @@ ccd_gba <- ccd_gba |>
 ## pj is the main covariate; ucr and enp are kept for robustness checks. They are
 ## missing for the four imputed partidos, and enp is also missing for the city.
 
-# source(paste0(code,"impute_frejuli_1973.R"))
 imp_elec <- read_csv(paste0(proc_data,"frejuli_1973_imputed.csv"), show_col_types = FALSE)
 
 # Lupu & Stokes has three 1973 rows per department; month 3 + pres 1 is the
@@ -277,11 +274,6 @@ vict_gba <- vict_raw |>
   ) |>
   filter(is.na(year) | year %in% vict_years)
 
-# Checks
-# sum(!is.na(vict_gba$partido_1973))      # victims matched to a study unit
-# vict_gba |> filter(prov_txt == "BUENOS AIRES", is.na(partido_1973)) |>
-#   count(part_clean, sort = TRUE)        # unmatched: mostly partidos outside the study area
-
 vict_counts <- vict_gba |>
   filter(!is.na(partido_1973)) |>
   count(partido_1973, name = "n_vict")
@@ -303,7 +295,7 @@ elec_gba73 <- bind_rows(caba73, ba73, imp73) |>
   select(-pop_manual) |>
   arrange(partido_1973)
 
-# CCD counts per 1973 unit (all 21 units have at least one CCD, but keep zeros just in case)
+# CCD counts per 1973 unit
 ccd_counts <- ccd_gba |>
   group_by(partido_1973) |>
   summarise(n_ccd_all  = n(),
@@ -333,7 +325,6 @@ ccd_sf <- ccd_gba |>
   st_transform(crs_ar)
 
 # Departamento boundaries: Georef (Argentine government, based on IGN/INDEC).
-# Download once into raw-data:
 #   https://apis.datos.gob.ar/georef/api/v2.0/departamentos.geojson
 # Its id field is the same 5-digit INDEC code as cod_depto (e.g. "06028").
 deptos_raw <- st_read(paste0(raw_data, "departamentos.geojson"), quiet = TRUE)
@@ -354,7 +345,6 @@ units_sf <- deptos_raw |>
   #   1. Grow each unit by 200 m and shrink it back: closes slits narrower than ~400 m.
   #   2. Drop every hole (keep only outer rings): none of the 21 units has a real enclave.
   # Gaps BETWEEN neighbouring units are not affected.
-  # (Proper fix for later: full-resolution 1970/1980 census boundaries.)
   st_buffer(200) |>
   st_buffer(-200) |>
   st_make_valid() |>
@@ -368,13 +358,10 @@ drop_holes <- function(geom) {
   }), crs = st_crs(geom))
 }
 st_geometry(units_sf) <- drop_holes(st_geometry(units_sf))
-# table(lengths(st_cast(st_geometry(units_sf), "POLYGON")))   # all 1s = no holes left
 
 # Area and population density
 units_sf$area_km2 <- as.numeric(st_area(units_sf)) / 1e6
 units_sf <- units_sf |> mutate(pop_dens = pop_1973 / area_km2)   # people per km2
-
-# nrow(units_sf)   # should be 21
 
 # Points on the coast can fall just outside the polygons. Move any such point to the
 # nearest spot 25 m inside its nearest unit, and flag it.
@@ -395,11 +382,10 @@ snap_inside <- function(pts, polys, inset = 25) {
 }
 ccd_sf <- snap_inside(ccd_sf, units_sf)   # lat/lon columns keep the original coordinates
 
-# Check: does each CCD fall inside the unit its code says?
+# Check: CCDs that don't fall inside the unit their code says (should be empty)
 ccd_check <- ccd_sf |>
   st_join(select(units_sf, unit_from_map = partido_1973), join = st_within) |>
   filter(is.na(unit_from_map) | unit_from_map != partido_1973)
-# nrow(ccd_check)  # 0 is ideal; inspect any rows
 
 ##################
 ##### Saving #####

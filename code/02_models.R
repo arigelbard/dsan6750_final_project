@@ -21,7 +21,7 @@ lrt <- function(small, big) {
 models <- fit_models(X)
 coef_tab <- model_table(models)
 print(coef_tab, n = Inf)
-# How to read it:
+# Coefficient interpretation:
 #   log(pop): 1 = CCDs exactly proportional to population; > 1 = concentrated in denser units.
 #   pj:       exp(estimate) = multiplicative change in CCD intensity per +10 points of Peronist share.
 #   cap:      exp(estimate) = how many times more CCDs per person in the capital unit(s).
@@ -49,7 +49,7 @@ print(aic_tab)
 # Unit-level cross-check. With piecewise-constant covariates, the ppm is a Poisson GLM
 # on unit counts with offset log(area); the quasi-Poisson version shows whether the
 # ppm standard errors are too small because of overdispersion.
-# (Tucumán: 11 units, so 8 residual degrees of freedom; treat as a rough check.)
+# (Tucumán: 11 units, so 8 residual degrees of freedom.)
 glm_pois  <- glm(n_spatial ~ log(pop_dens) + pj10 + offset(log(area_km2)), family = poisson,      data = units_df)
 glm_quasi <- glm(n_spatial ~ log(pop_dens) + pj10 + offset(log(area_km2)), family = quasipoisson, data = units_df)
 cat("\nUnit-level GLM, quasi-Poisson dispersion:", round(summary(glm_quasi)$dispersion, 2), "\n")

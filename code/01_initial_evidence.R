@@ -27,7 +27,6 @@ moran_tab <- imap_dfr(moran_vars, \(lab, v) {
          p_mc = mc$p.value, p_analytic = an$p.value)
 })
 print(moran_tab)
-# With only 21 units, power is low: a non-significant I is weak evidence of no pattern.
 
 # Local Moran's I (permutation inference)
 lisa <- localmoran_perm(units_sf$ccd_rate, lw, nsim = mc_sims, zero.policy = TRUE)
@@ -54,7 +53,6 @@ units_sf |> st_drop_geometry() |>
 ###########################################
 ##### Observed kernel intensity #####
 ###########################################
-# Observed kernel intensity vs a homogeneous view, for the report
 dens_obs <- density(X, sigma = sigma_km, dimyx = pix, edge = TRUE)
 p_dens <- as.data.frame(dens_obs) |>
   ggplot() +

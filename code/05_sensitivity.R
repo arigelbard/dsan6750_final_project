@@ -70,34 +70,29 @@ ucr_models <- list(
   `UCR only`   = quasi_coef(n_spatial ~ log(pop_dens) + ucr10        + offset(log(area_km2)), units_ucr),
   `PJ and UCR` = quasi_coef(n_spatial ~ log(pop_dens) + pj10 + ucr10 + offset(log(area_km2)), units_ucr)
 )
-# The UCR effect, like the Peronist one, may depend on one unit
+# UCR effect without the most influential unit
 ucr_models[[paste0("UCR only, without ", drop_unit)]] <-
   quasi_coef(n_spatial ~ log(pop_dens) + ucr10 + offset(log(area_km2)), filter(units_ucr, partido_1973 != drop_unit))
 glm_ucr_tab <- bind_rows(ucr_models, .id = "model") |>
   as_tibble() |>
   rename(estimate = Estimate, se = `Std. Error`, t = `t value`, p = `Pr(>|t|)`)
 print(glm_ucr_tab, n = Inf)
-# pj10 and ucr10 are per 10 percentage points. With few units and PJ and UCR
-# strongly (negatively) related, the "PJ and UCR" model will have wide intervals.
+# pj10 and ucr10 are per 10 percentage points.
 
-# (e) Spatial regression at the unit level (Ward & Gleditsch; Week 12 / HW4)
-#     Question: once population and Peronist share are accounted for, do neighbouring
-#     units still share unexplained patterns? If so, the models above (which treat the
-#     units as independent) need a spatial term.
+# (e) Spatial regression at the unit level (Ward & Gleditsch)
+#     Once population and Peronist share are accounted for, do neighbouring units still
+#     share unexplained patterns? If so, the models above (which treat the units as
+#     independent) need a spatial term.
 #
 #     Step 1: Moran's I on the residuals of the quasi-Poisson count model.
 #     Step 2: the same specification as a linear model of log(CCDs per 100k):
 #               OLS   y = Xb + e
-#               SAR   y = rho*Wy + Xb + e        (spatial lag: neighbours' outcomes)
+#               SAR   y = rho*Wy + Xb + e             (spatial lag: neighbours' outcomes)
 #               SEM   y = Xb + u, u = lambda*Wu + e   (spatial error: shared unexplained part)
-#               SLX   y = Xb + WXt + e           (neighbours' covariates)
+#               SLX   y = Xb + WXt + e                (neighbours' covariates)
 #             plus Lagrange multiplier (Rao score) tests for lag vs error dependence.
-#     Note: in log(rate) = log(n/pop), the log(pop_dens) coefficient equals the ppm
-#     population coefficient minus 1 (rate instead of count). pj10 is comparable to the
-#     ppm Peronist coefficient, but OLS weights every unit equally (the Poisson models
-#     weight units by their CCD counts), so expect a weaker Peronist effect here.
-#     With 21 units (11 in Tucumán), rho and lambda are estimated imprecisely: this is a
-#     robustness check. Every Tucumán unit has at least one CCD, so log(rate) is finite.
+#     In log(rate) = log(n/pop), the log(pop_dens) coefficient equals the ppm population
+#     coefficient minus 1. Every Tucumán unit has at least one CCD, so log(rate) is finite.
 library(spatialreg)
 
 glm_main <- glm(n_spatial ~ log(pop_dens) + pj10 + offset(log(area_km2)),
@@ -146,10 +141,6 @@ spatial_tab <- bind_rows(
                    AIC   = c(AIC(ols), AIC(sar), AIC(sem), AIC(slx))),
             by = "model")
 print(spatial_tab, n = Inf)
-# How to read it:
-#   rho / lambda: p from a likelihood-ratio test against OLS. Not significant = no
-#   evidence that a spatial term is needed. Compare pj10 across models: if it barely
-#   changes, the Peronist result doesn't depend on ignoring spatial dependence.
 
 ##### Save #####
 write_csv(sens_tab,     paste0(tab_dir, "sensitivity_ppm.csv"))

@@ -3,48 +3,29 @@
 # Builds the "infrastructure denominator" for Capital Federal: every Policía Federal
 # comisaría seccional that existed in 1976, and whether each one was used as a CCD.
 #
-# Source for the list of comisarías and their jurisdictions:
-#   Decreto 6580/1958 (reglamentación de la Ley Orgánica de la PFA), Artículo 5 bis,
-#   which was added by Decreto 428/1976 (B.O. 12/03/1976). It lists 52 comisarías with
-#   the streets that bound each jurisdiction. Comisarías 2, 14 and 26 were later redrawn
-#   by Decreto 1068/1977 (B.O. 05/05/1977); the published consolidated text shows the
-#   1977 version for those three.
-#   https://www.argentina.gob.ar/normativa/nacional/decreto-6580-1958-183747/actualizacion
+# Sources:
+#   - List of comisarías: Decreto 6580/1958, Artículo 5 bis (added by Decreto 428/1976,
+#     B.O. 12/03/1976), which lists 52 comisarías and the streets bounding each
+#     jurisdiction. Comisarías 2, 14 and 26 were redrawn by Decreto 1068/1977 (B.O.
+#     05/05/1977); the consolidated text shows the 1977 version for those three.
+#     https://www.argentina.gob.ar/normativa/nacional/decreto-6580-1958-183747/actualizacion
+#     Transcribed to raw-data/decreto_6580_art5bis_transcribed.csv (2026-12-04).
+#   - CCD status: the RUVTE registry (processed-data/ccd_gba.csv, from data-cleaning.R).
+#   - Addresses of the non-CCD stations: an unofficial 2009 PFA directory
+#     (https://lascomisarias.blogspot.com/p/policia-federal.html), transcribed to
+#     raw-data/pfa_comisarias_directorio_2009_transcribed.csv (2026-12-04).
 #
 # Steps:
-#   1. Read Art. 5 bis, one row per comisaría, from
-#      raw-data/decreto_6580_art5bis_transcribed.csv (transcribed from the page above on
-#      2026-12-04; streets separated by ";"). This is the default because the analysis
-#      server can't reach argentina.gob.ar.
-#      Optional check against the source: set refresh_decree <- TRUE. The script then
-#      parses a copy of the page saved from a browser (raw-data/decreto_6580_1958.html,
-#      File > Save Page As), or downloads it if no saved copy exists, and writes
-#      raw-data/decreto_6580_art5bis_parsed.csv, which it uses instead.
-#   2. Match the comisarías to the CCD registry (processed-data/ccd_gba.csv, written by
-#      data-cleaning.R) by name ("COMISARIA 11° DE CAPITAL FEDERAL", etc.).
-#   3. Addresses for the comisarías that were NOT CCDs. There is no official 1976 list of
-#      station addresses, so this uses the closest available source and measures how
-#      reliable it is:
-#        - raw-data/pfa_comisarias_directorio_2009_transcribed.csv: a 2009 directory of
-#          the PFA comisarías 1-53 (unofficial; https://lascomisarias.blogspot.com/p/policia-federal.html,
-#          page dated "Copyright 2009"), transcribed on 2026-12-04.
-#        - Validation: for the comisarías that WERE CCDs we have the registry address
-#          (RUVTE), i.e. where the station was during the dictatorship. The script compares
-#          it with the 2009 directory address. The share that agree estimates how often a
-#          station was still in the same building in 2009, i.e. how far the 2009 addresses
-#          can be trusted as 1976 addresses for the non-CCD stations.
-#        - Corrections: raw-data/comisarias_pfa_1976_direcciones.csv (optional; columns
-#          comisaria, direccion_1976, fuente) overrides the directory for any station
-#          where you find a better (e.g. 1970s) source.
-#   4. Coordinates for the non-CCD stations (optional): if you download the official City
-#      dataset "Comisarías Policía de la Ciudad" (CSV) from
-#      https://data.buenosaires.gob.ar/dataset/comisarias-policia-ciudad and save it as
-#      raw-data/comisarias_policia_ciudad.csv, the script takes coordinates from it for
-#      every station whose address matches one of today's stations (many still use the
-#      old PFA buildings). Stations not matched are listed.
-#   4b. Geocode the rest with Nominatim (tidygeocoder); results cached in
-#      raw-data/comisarias_geocoded.csv. Stations that still have no coordinates are kept
-#      but flagged en_analisis_espacial = 0.
+#   1. Read the decree table (refresh_decree <- TRUE re-parses it from the web page).
+#   2. Match the comisarías to the CCD registry by name.
+#   3. Addresses: the registry address for CCD stations, the 2009 directory for the
+#      rest. For the CCD stations the directory is compared with the registry, which
+#      estimates how often a station was still in the same building in 2009.
+#   4. Coordinates for the non-CCD stations: taken from the City's current police
+#      station dataset where the building is the same (raw-data/comisarias_policia_ciudad.csv,
+#      if present), otherwise geocoded with Nominatim (cached in
+#      raw-data/comisarias_geocoded.csv). Stations without coordinates are kept but
+#      flagged en_analisis_espacial = 0.
 #   5. Write processed-data/comisarias_pfa_1976.csv.
 #
 # Run after data-cleaning.R.
@@ -58,11 +39,11 @@ proc_data <- paste0(dir, "data/processed-data/")
 
 decree_url <- "https://www.argentina.gob.ar/normativa/nacional/decreto-6580-1958-183747/actualizacion"
 decree_transcribed <- paste0(raw_data, "decreto_6580_art5bis_transcribed.csv")   # default input
-decree_html        <- paste0(raw_data, "decreto_6580_1958.html")   # optional: page saved from a browser
-decree_parsed      <- paste0(raw_data, "decreto_6580_art5bis_parsed.csv")      # written if refresh_decree
+decree_html        <- paste0(raw_data, "decreto_6580_1958.html")                 # saved copy of the page (optional)
+decree_parsed      <- paste0(raw_data, "decreto_6580_art5bis_parsed.csv")        # written if refresh_decree
 directory_csv <- paste0(raw_data, "pfa_comisarias_directorio_2009_transcribed.csv")
-addr_csv      <- paste0(raw_data, "comisarias_pfa_1976_direcciones.csv")   # optional corrections, by hand
-city_csv      <- paste0(raw_data, "comisarias_policia_ciudad.csv")         # optional, BA Data download
+addr_csv      <- paste0(raw_data, "comisarias_pfa_1976_direcciones.csv")   # manual address corrections (optional)
+city_csv      <- paste0(raw_data, "comisarias_policia_ciudad.csv")         # BA Data police stations (optional)
 out_csv       <- paste0(proc_data, "comisarias_pfa_1976.csv")
 
 addr_tol <- 50   # two addresses on the same street within this many door numbers = same building
@@ -315,7 +296,7 @@ if (file.exists(city_csv)) {
   }
   idx <- map_int(city_hits, pick_hit)
 
-  # Diagnostics for the non-CCD stations: how many City rows matched each address
+  # How many City rows matched each non-CCD station's address
   comisarias |>
     mutate(n_city_matches = lengths(city_hits),
            city_rows = map_chr(city_hits, \(h) paste(city$city_nombre[h], city$city_direccion[h], sep = " @ ", collapse = " | "))) |>
@@ -339,18 +320,12 @@ if (file.exists(city_csv)) {
 ##########################################################################
 ##### 4b. Geocode the stations still without coordinates (cached) #####
 ##########################################################################
-# Stations whose building is no longer a City police station have no coordinates yet.
-# They are geocoded with OpenStreetMap's Nominatim (via tidygeocoder) and the results are
-# saved to raw-data/comisarias_geocoded.csv. Later runs read that file, so the pipeline
-# runs offline and gives the same answer every time.
-#   - Set geocode_missing <- TRUE to geocode (needs internet); leave it FALSE otherwise.
-#     Earlier automatic attempts that found nothing are retried each time it is TRUE.
-#   - Street corners with no door number (comisaría 52, "Av. Cruz y Cafayate") can't be
-#     geocoded by Nominatim, so they are skipped.
-#   - Stations that end up without coordinates stay in the table but are flagged
-#     en_analisis_espacial = 0 (section 5) and left out of the spatial analysis.
-#     (Result on 2026-12-04: 30 and 52.)
-#   - Every result is checked to fall inside the City of Buenos Aires.
+# Stations still without coordinates are geocoded with OpenStreetMap's Nominatim
+# (tidygeocoder). Results are cached in raw-data/comisarias_geocoded.csv, so later runs
+# work offline and give the same result; geocode_missing <- TRUE re-runs the geocoder
+# (needs internet). Street corners with no door number (comisaría 52) can't be
+# geocoded, and every result is checked to fall inside the City. Stations left without
+# coordinates (30 and 52) stay in the table but are excluded from the spatial analysis.
 geocode_missing <- FALSE
 geocode_csv <- paste0(raw_data, "comisarias_geocoded.csv")
 
