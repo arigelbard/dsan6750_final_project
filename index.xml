@@ -1,0 +1,3200 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Archiving
+and Interchange DTD v1.2 20190208//EN" "JATS-archivearticle1.dtd">
+
+<article xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" dtd-version="1.2" article-type="other">
+
+<front>
+
+
+<article-meta>
+
+
+<title-group>
+<article-title>Point Pattern Analysis of Clandestine Detention Centers
+in Greater Buenos Aires and Tucumán</article-title>
+</title-group>
+
+<contrib-group>
+<contrib contrib-type="author" corresp="yes">
+<name>
+<surname>Gelbard</surname>
+<given-names>Ari</given-names>
+</name>
+<string-name>Ari Gelbard</string-name>
+
+<role vocab="https://credit.niso.org" vocab-term="writing – original
+draft" vocab-term-identifier="https://credit.niso.org/contributor-roles/writing-original-draft/">writing</role>
+<xref ref-type="aff" rid="aff-1">a</xref>
+<xref ref-type="corresp" rid="cor-1">&#x002A;</xref>
+</contrib>
+</contrib-group>
+<aff id="aff-1">
+<institution-wrap>
+<institution>Georgetown University</institution>
+</institution-wrap>
+
+
+
+
+
+
+
+</aff>
+<author-notes>
+<corresp id="cor-1"></corresp>
+</author-notes>
+
+
+
+
+
+
+
+
+
+<history></history>
+
+
+
+
+
+
+</article-meta>
+
+</front>
+
+<body>
+<sec id="abstract">
+  <title>Abstract</title>
+  <p>On March 24, 1976, the Armed Forces in Argentina overthrew the
+  constitutional government led by María Estela Martínez de Perón and
+  established a military dictatorship over the country. Over the next
+  few years, the government ran a systematic campaign of forced
+  disappearance in which thousands of people were taken to clandestine
+  detention centers (CCDs) spread across the country. This project will
+  use spatial point pattern analysis to investigate whether the
+  locations of these centers simply tracked where people lived, or
+  whether they reflect where the government saw political threats based
+  on the political ideology of an area, or something else.</p>
+  <p>The main dataset is the 2014 Registro Unificado de Victimas del
+  Terrorismo del Estado (RUVTE) registry of CCDs, compiled by
+  Argentina’s Ministry of Justice and Human Rights. It contains 676
+  sites with latitude and longitude, of which 624 are marked as
+  corroborated. For political ideology, the data comes from Lupu &amp;
+  Stokes’ 2009 paper “The Social Bases of Political Parties in
+  Argentina, 1912-2003” which has data on election results by
+  departamento (similar to a US county) over time. I also have data from
+  the RUVTE on the victims themselves, however, precise locations of
+  disappearances are not known so this data would be aggregated at the
+  departamento level.</p>
+  <p>To start, I will focus on the greater Buenos Aires area which has
+  52 CCDs, and then, if time allows, expand to other provinces like
+  Tucuman, which has an unusually high concentration of centers. I will
+  map CCD locations and compute global and local Moran’s I on
+  departamento-level CCD rates per capita. For the formal test, I will
+  estimate the intensity function under a null model in which CCD
+  intensity depends only on population density. I will run 999 Monte
+  Carlo simulations of that model and compare the observed intensity and
+  the inhomogeneous pair correlation function against the simulation.
+  Then, I will add the political covariates to see whether they account
+  for the remaining structure. Victim data can potentially be used to
+  check whether centers and victims are distributed alike.</p>
+  <p>This analysis will have several limitations. The registry likely
+  undercounts sites, and discovery may be biased toward areas with more
+  survivor testimony. Many CCDs operated inside pre-existing police and
+  military facilities, so their locations may reflect existing
+  infrastructure rather than deliberate placement. Also, the most recent
+  electoral data predates the dictatorship (1973), and Peronist vote
+  share is an imperfect proxy for ideology given the movement’s internal
+  divisions.</p>
+</sec>
+<sec id="literature-review">
+  <title>Literature Review</title>
+  <p>Outline: - Paragraph 1: History and motivation - Paragraphs 2-3:
+  Existing research (maybe one paragraph on regular analysis and another
+  on spatial) - Paragraph 4: What I’m doing differently</p>
+  <p>On March 24, 1976, the Armed Forces in Argentina overthrew the
+  constitutional government led by María Estela Martínez de Perón and
+  established a military dictatorship over the country
+  (<xref alt="Águila, 2023" rid="ref-aguila_ultima_2023" ref-type="bibr">Águila,
+  2023</xref>). In the years leading up to the coup, political violence
+  increased due to a combination of armed conflict, state-sanctioned
+  repression, and an economic crisis. Leftist guerrilla groups were
+  carrying out armed attacks, the government had authorized the military
+  to “annihilate subversion” throughout the country, and a failed
+  economic adjustment in 1975 had triggered rising inflation and a
+  recession
+  (<xref alt="Águila, 2023" rid="ref-aguila_ultima_2023" ref-type="bibr">Águila,
+  2023</xref>;
+  <xref alt="Marongiu, 2006" rid="ref-marongiu_politicas_2006" ref-type="bibr">Marongiu,
+  2006</xref>). By the time the armed forces took power, the government
+  had almost no public support or political legitimacy, and there was
+  little to no resistance to the coup
+  (<xref alt="Águila, 2023" rid="ref-aguila_ultima_2023" ref-type="bibr">Águila,
+  2023</xref>). Many Argentines initially received the coup with a sense
+  of relief. After years of political violence and economic instability,
+  broad sectors of society, particularly the middle classes, viewed
+  military rule as a response to their demand for order and stability.
+  Popular magazines reinforced this view by framing the coup as a
+  “necessary” solution to the political crisis and portraying guerrilla
+  violence as a threat to society as a whole
+  (<xref alt="Gomes &amp; Robertini, 2026" rid="ref-gomes_actitudes_2026" ref-type="bibr">Gomes
+  &amp; Robertini, 2026</xref>). Behind this image of order, however,
+  the junta carried out a campaign of clandestine repression against
+  anyone it considered “subversive,” kidnapping people, holding and
+  torturing them in secret detention centers, and refusing to
+  acknowledge that they had ever been detained
+  (<xref alt="Calveiro, 1998" rid="ref-calveiro_poder_1998" ref-type="bibr">Calveiro,
+  1998</xref>). Over time, this support eroded. Mothers of the
+  disappeared began publicly demanding information about their children,
+  the economy fell into another severe crisis, and Argentina’s defeat by
+  the United Kingdom in the 1982 Malvinas (Falklands) War destroyed what
+  remained of the regime’s legitimacy, forcing it to call elections and
+  return power to a civilian government in December 1983
+  (<xref alt="Franco, 2020" rid="ref-franco_final_2020" ref-type="bibr">Franco,
+  2020</xref>). After the return to democracy, the new government
+  created the National Commission on the Disappearance of Persons
+  (CONADEP) to investigate the fate of the disappeared, and its work,
+  along with that of later state registries, has made it possible to
+  identify and locate hundreds of the detention centers used during the
+  dictatorship
+  (<xref alt="Comisión Nacional sobre la Desaparición de Personas (CONADEP), 1986" rid="ref-comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986" ref-type="bibr">Comisión
+  Nacional sobre la Desaparición de Personas (CONADEP), 1986</xref>;
+  <xref alt="“Registro Unificado de Víctimas Del Terrorismo de Estado,” 2022" rid="ref-noauthor_registro_2022" ref-type="bibr">“Registro
+  Unificado de Víctimas Del Terrorismo de Estado,” 2022</xref>).</p>
+  <p>The clandestine detention centers (<italic>centros clandestinos de
+  detención</italic>, CCDs) were the core of the dictatorship’s system
+  of forced disappearance. Calveiro
+  (<xref alt="1998" rid="ref-calveiro_poder_1998" ref-type="bibr">1998</xref>),
+  a political scientist who was held in three of these centers, states
+  that they functioned as concentration camps, where people were held in
+  secret, tortured, and killed, while the state denied any knowledge of
+  their whereabouts. The vast majority of CCDs were adapted from
+  existing infrastructure like military bases, police stations, and
+  prisons, some of which had already been used for repression before the
+  coup
+  (<xref alt="Águila, 2023" rid="ref-aguila_ultima_2023" ref-type="bibr">Águila,
+  2023</xref>;
+  <xref alt="“Sitios de Memoria,” 2017" rid="ref-noauthor_sitios_2017" ref-type="bibr">“Sitios
+  de Memoria,” 2017</xref>). The first systematic effort to document
+  this network came from CONADEP, which gathered 7,380 files of
+  testimony from relatives, survivors, and members of the security
+  forces. From these, it identified approximately 340 CCDs and estimated
+  that 8,960 people remained missing
+  (<xref alt="Comisión Nacional sobre la Desaparición de Personas (CONADEP), 1986" rid="ref-comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986" ref-type="bibr">Comisión
+  Nacional sobre la Desaparición de Personas (CONADEP), 1986</xref>).
+  Later research has substantially expanded these figures. Feld
+  (<xref alt="2019" rid="ref-feld_adentro_2019" ref-type="bibr">2019</xref>)
+  places the number of CCDs at more than 500, and the official registry
+  maintained by the RUVTE contains 676 sites, 624 of which have been
+  corroborated
+  (<xref alt="Poblaciones, n.d." rid="ref-poblaciones_centros_nodate" ref-type="bibr">Poblaciones,
+  n.d.</xref>;
+  <xref alt="“Registro Unificado de Víctimas Del Terrorismo de Estado,” 2022" rid="ref-noauthor_registro_2022" ref-type="bibr">“Registro
+  Unificado de Víctimas Del Terrorismo de Estado,” 2022</xref>). Even
+  so, the true scale of the repression remains uncertain. The RUVTE has
+  documented roughly 7,000 cases of forced disappearance, while human
+  rights organizations estimate that as many as 30,000 people were
+  disappeared
+  (<xref alt="El Cronista, 2016" rid="ref-el_cronista_segun_2016" ref-type="bibr">El
+  Cronista, 2016</xref>;
+  <xref alt="Kaiser, 2015" rid="ref-kaiser_argentinas_2015" ref-type="bibr">Kaiser,
+  2015</xref>). The RUVTE itself attributes this gap to underreporting
+  caused by fear, the death or resignation of victims’ relatives, and
+  the limited access to the justice system among rural and marginalized
+  populations
+  (<xref alt="El Cronista, 2016" rid="ref-el_cronista_segun_2016" ref-type="bibr">El
+  Cronista, 2016</xref>). Because these causes of underreporting are
+  unlikely to be evenly distributed across the country, the existing
+  records may reflect not only where repression occurred, but also where
+  it was most likely to be documented.</p>
+  <p>To understand where the CCDs were located, it is also important to
+  understand who the regime was trying to repress. The junta presented
+  its campaign as a war against “subversion,” but the targets of the
+  repression extended far beyond the armed guerrilla organizations.
+  Pion-Berlin &amp; Lopez
+  (<xref alt="1991" rid="ref-pion-berlin_victims_1991" ref-type="bibr">1991</xref>)
+  argue that two ideologies guided the military’s use of state terror.
+  National security provided the justification for violence against a
+  broad spectrum of the population, while the regime’s free-market
+  economic program shaped whom it targeted, focusing repression on
+  groups that stood in the way of its economic goals. Workers were the
+  clearest example. Blue-collar workers made up 30.2% of the disappeared
+  documented by CONADEP, the largest of any occupational group, followed
+  by students (21%) and white-collar employees (17.9%)
+  (<xref alt="Comisión Nacional sobre la Desaparición de Personas (CONADEP), 1986" rid="ref-comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986" ref-type="bibr">Comisión
+  Nacional sobre la Desaparición de Personas (CONADEP), 1986</xref>).
+  Using regression analysis on the occupational and union data of the
+  disappeared, Pion-Berlin &amp; Lopez
+  (<xref alt="1991" rid="ref-pion-berlin_victims_1991" ref-type="bibr">1991</xref>)
+  find that the size of a person’s union was the strongest predictor of
+  victimization, with members of large unions such as the metalworkers,
+  teachers, construction workers, and automobile workers facing a
+  significantly higher risk of disappearance. The repression of workers
+  also began before the coup. Under Isabel Perón’s government, security
+  forces, the Triple A, and right-wing Peronist union leaders jointly
+  targeted left-wing and combative union activists, often justifying it
+  as a fight against the “factory guerrilla”
+  (<xref alt="Águila, 2023" rid="ref-aguila_ultima_2023" ref-type="bibr">Águila,
+  2023</xref>;
+  <xref alt="Álvarez &amp; Narváez, 2022" rid="ref-alvarez_represion_2022" ref-type="bibr">Álvarez
+  &amp; Narváez, 2022</xref>). In some cases, companies actively
+  participated by providing information and resources to the security
+  forces and even allowing CCDs to operate on factory grounds
+  (<xref alt="Ministerio de Justicia y Derechos Humanos de la Nación, 2015" rid="ref-ministerio_de_justicia_y_derechos_humanos_de_la_nacion_responsabilidad_2015" ref-type="bibr">Ministerio
+  de Justicia y Derechos Humanos de la Nación, 2015</xref>). In Tucumán,
+  for example, the vast majority of people held at the Santa Lucía base
+  were former workers of the local sugar mill
+  (<xref alt="Cattaneo, 2022" rid="ref-cattaneo_arquitectura_2022" ref-type="bibr">Cattaneo,
+  2022</xref>). This focus on workers has a clear political dimension.
+  Peronism was built on incorporating the working class into national
+  politics
+  (<xref alt="Rossi, 2022" rid="ref-rossi_peronism_2022" ref-type="bibr">Rossi,
+  2022</xref>), and Lupu &amp; Stokes
+  (<xref alt="2009" rid="ref-lupu_social_2009" ref-type="bibr">2009</xref>)
+  show that after 1946 the Argentine party system was largely organized
+  along class lines, with the Peronists representing workers and the
+  poor and the Radical Party representing the middle classes. If the
+  regime concentrated its repression on workers and organized labor,
+  then CCDs may have been located not simply where people lived, but in
+  industrial and working-class areas where support for Peronism was
+  strongest. Peronist vote share is only an imperfect proxy for these
+  areas, however, since the regime targeted the movement’s left wing and
+  union activists rather than Peronist voters as a whole.</p>
+  <p>Beyond population and political ideology, the location of the CCDs
+  may also reflect how the repression was organized in space. The 1975
+  decrees that authorized the military to “annihilate subversion” also
+  divided the national territory into military zones, subzones, and
+  areas
+  (<xref alt="Águila, 2023" rid="ref-aguila_ultima_2023" ref-type="bibr">Águila,
+  2023</xref>). The country was split into five defense zones, each
+  under the command of an army corps, which were further divided into
+  subzones and areas that were each assigned to a specific military unit
+  (<xref alt="Montero, 2026" rid="ref-montero_ejercito_2026" ref-type="bibr">Montero,
+  2026</xref>). The army’s Directive 404/75 also identified the places
+  where it would concentrate the “main effort of the offensive,”
+  including Tucumán, Córdoba, Rosario, the Federal Capital, Greater
+  Buenos Aires, and La Plata
+  (<xref alt="Montero, 2026" rid="ref-montero_ejercito_2026" ref-type="bibr">Montero,
+  2026</xref>). Because each area was the responsibility of a particular
+  unit, and because most CCDs operated inside existing military and
+  police facilities
+  (<xref alt="“Sitios de Memoria,” 2017" rid="ref-noauthor_sitios_2017" ref-type="bibr">“Sitios
+  de Memoria,” 2017</xref>), the distribution of CCDs may reflect the
+  locations of military units and police stations as much as the
+  distribution of the population or of political opposition. The CCDs
+  also did not operate in isolation. The military organized them into
+  circuits through which detainees were moved from one center to another
+  (<xref alt="Cattaneo, 2018" rid="ref-cattaneo_trayectorias_2018" ref-type="bibr">Cattaneo,
+  2018</xref>), which means that individual sites may be better
+  understood as parts of a connected network than as independent points.
+  Quantitative research supports the idea that this military structure
+  shaped the repression. In Chile, Bautista, González, Martínez, Muñoz,
+  &amp; Prem
+  (<xref alt="2023" rid="ref-bautista_geography_2023" ref-type="bibr">2023</xref>)
+  find that counties located near military bases established before the
+  1973 coup experienced more killings and disappearances under Pinochet,
+  suggesting that pre-existing military infrastructure can itself
+  predict where repression occurs. At a finer scale, Rosignoli
+  (<xref alt="2015" rid="ref-rosignoli_archaeology_2015" ref-type="bibr">2015</xref>)
+  used Geographic Information Systems (GIS) to map the repression within
+  Area 211, the military jurisdiction covering southern Santa Fe
+  province around the city of Rosario. Linking the places where victims’
+  bodies were disposed of to the CCDs where they had been held, he finds
+  that the repression in this area was carried out through two largely
+  autonomous circuits, one run by an army intelligence unit out of
+  rented country houses on the outskirts of Rosario, and the other by
+  the provincial police out of its headquarters in the city
+  (<xref alt="Rosignoli, 2020" rid="ref-rosignoli_administracion_2020" ref-type="bibr">Rosignoli,
+  2020</xref>). Even within a single jurisdiction, the locations of CCDs
+  depended on which force was running them.</p>
+  <p>These studies suggest that the locations of the CCDs were shaped by
+  several overlapping factors. The repression was concentrated in the
+  country’s largest cities, but it also targeted specific social groups,
+  particularly workers and union members, and it was carried out through
+  a military structure that divided the country into jurisdictions and
+  relied heavily on existing facilities. Yet most research on the CCDs
+  has been qualitative, focusing on how individual centers operated, the
+  experiences of survivors, or the history of specific sites
+  (<xref alt="Calveiro, 1998" rid="ref-calveiro_poder_1998" ref-type="bibr">Calveiro,
+  1998</xref>;
+  <xref alt="Cattaneo, 2022" rid="ref-cattaneo_arquitectura_2022" ref-type="bibr">Cattaneo,
+  2022</xref>;
+  <xref alt="Feld, 2019" rid="ref-feld_adentro_2019" ref-type="bibr">Feld,
+  2019</xref>). The quantitative studies that do exist have examined who
+  the regime targeted
+  (<xref alt="Pion-Berlin &amp; Lopez, 1991" rid="ref-pion-berlin_victims_1991" ref-type="bibr">Pion-Berlin
+  &amp; Lopez, 1991</xref>) or how the intensity of repression varied
+  across military areas
+  (<xref alt="Scharpf, 2018" rid="ref-scharpf_ideology_2018" ref-type="bibr">Scharpf,
+  2018</xref>), rather than where the detention centers themselves were
+  located, and the studies that have mapped CCDs directly have been
+  limited to a single jurisdiction
+  (<xref alt="Rosignoli, 2015" rid="ref-rosignoli_archaeology_2015" ref-type="bibr">Rosignoli,
+  2015</xref>). As a result, there has been no systematic test of
+  whether the locations of the CCDs simply followed the distribution of
+  the population or whether they also reflect the political geography of
+  the regime’s targets. This project addresses that gap by using spatial
+  point pattern analysis to test whether the locations of CCDs in
+  Greater Buenos Aires and in the city of Tucumán can be explained by
+  population density alone, or whether political covariates account for
+  additional structure in their distribution.</p>
+  <sec id="hypotheses">
+    <title>Hypotheses</title>
+    <p>My research question asks whether the locations of the CCDs
+    simply followed the distribution of the population, or whether they
+    also reflect political ideology or some other factor. I translate
+    this into four hypotheses about the CCD point pattern in each study
+    region. Let <inline-formula><alternatives>
+    <tex-math><![CDATA[\lambda(u)]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>λ</mml:mi><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula>
+    denote the intensity of CCDs at location
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[u]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>u</mml:mi></mml:math></alternatives></inline-formula>,
+    that is, the expected number of centers per square kilometer.
+    Hypotheses H1 to H3 concern the first-order properties of the
+    pattern: how <inline-formula><alternatives>
+    <tex-math><![CDATA[\lambda(u)]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>λ</mml:mi><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula>
+    varies across space with covariates. Hypothesis H4 concerns its
+    second-order properties: whether centers are located near one
+    another more often than their intensity alone would predict.</p>
+    <p><bold>H1 (null hypothesis): CCD intensity is proportional to
+    population density.</bold> If the regime placed detention centers
+    wherever there were people to detain, the expected number of CCDs in
+    an area should scale one-to-one with the number of people living
+    there:</p>
+    <p><disp-formula><alternatives>
+    <tex-math><![CDATA[
+    \lambda(u) = c \cdot \text{pop}(u),
+    ]]></tex-math>
+    <mml:math display="block" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>λ</mml:mi><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>=</mml:mo><mml:mi>c</mml:mi><mml:mo>⋅</mml:mo><mml:mtext mathvariant="normal">pop</mml:mtext><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>,</mml:mo></mml:mrow></mml:math></alternatives></disp-formula></p>
+    <p>where <inline-formula><alternatives>
+    <tex-math><![CDATA[\text{pop}(u)]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mtext mathvariant="normal">pop</mml:mtext><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula>
+    is the 1973 population density of the unit containing
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[u]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>u</mml:mi></mml:math></alternatives></inline-formula>.
+    I also estimate a relaxed version, <inline-formula><alternatives>
+    <tex-math><![CDATA[\log \lambda(u) = \beta_0 + \beta_1 \log \text{pop}(u)]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mi>λ</mml:mi><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>=</mml:mo><mml:msub><mml:mi>β</mml:mi><mml:mn>0</mml:mn></mml:msub><mml:mo>+</mml:mo><mml:msub><mml:mi>β</mml:mi><mml:mn>1</mml:mn></mml:msub><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mtext mathvariant="normal">pop</mml:mtext><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula>,
+    in which the elasticity <inline-formula><alternatives>
+    <tex-math><![CDATA[\beta_1]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:msub><mml:mi>β</mml:mi><mml:mn>1</mml:mn></mml:msub></mml:math></alternatives></inline-formula>
+    is free. Under strict proportionality <inline-formula><alternatives>
+    <tex-math><![CDATA[\beta_1 = 1]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msub><mml:mi>β</mml:mi><mml:mn>1</mml:mn></mml:msub><mml:mo>=</mml:mo><mml:mn>1</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>.
+    A value below 1 would mean that dense areas have fewer centers per
+    resident than sparse ones, and a value above 1 would mean they have
+    more. H1 is the baseline that the other hypotheses are tested
+    against, and it is the model simulated in the main Monte Carlo
+    test.</p>
+    <p><bold>H2: Political ideology explains CCD intensity beyond
+    population.</bold> The regime concentrated its repression on workers
+    and organized labor
+    (<xref alt="Pion-Berlin &amp; Lopez, 1991" rid="ref-pion-berlin_victims_1991" ref-type="bibr">Pion-Berlin
+    &amp; Lopez, 1991</xref>), and after 1946 the working class formed
+    the base of the Peronist vote
+    (<xref alt="Lupu &amp; Stokes, 2009" rid="ref-lupu_social_2009" ref-type="bibr">Lupu
+    &amp; Stokes, 2009</xref>;
+    <xref alt="Rossi, 2022" rid="ref-rossi_peronism_2022" ref-type="bibr">Rossi,
+    2022</xref>). If the regime placed its centers where it perceived
+    political threats, CCD intensity should be higher in areas with a
+    larger Peronist vote share in the March 1973 election, holding
+    population constant:</p>
+    <p><disp-formula><alternatives>
+    <tex-math><![CDATA[
+    \log \lambda(u) = \beta_0 + \beta_1 \log \text{pop}(u) + \beta_2 \, \text{PJ}(u), \qquad \beta_2 > 0.
+    ]]></tex-math>
+    <mml:math display="block" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mi>λ</mml:mi><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>=</mml:mo><mml:msub><mml:mi>β</mml:mi><mml:mn>0</mml:mn></mml:msub><mml:mo>+</mml:mo><mml:msub><mml:mi>β</mml:mi><mml:mn>1</mml:mn></mml:msub><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mtext mathvariant="normal">pop</mml:mtext><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>+</mml:mo><mml:msub><mml:mi>β</mml:mi><mml:mn>2</mml:mn></mml:msub><mml:mspace width="0.167em"></mml:mspace><mml:mtext mathvariant="normal">PJ</mml:mtext><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>,</mml:mo><mml:mspace width="2.0em"></mml:mspace><mml:msub><mml:mi>β</mml:mi><mml:mn>2</mml:mn></mml:msub><mml:mo>&gt;</mml:mo><mml:mn>0</mml:mn><mml:mi>.</mml:mi></mml:mrow></mml:math></alternatives></disp-formula></p>
+    <p>As a robustness check, I also replace Peronist share with the
+    Radical (UCR) share as a proxy for the middle-class vote
+    (<xref alt="Lupu &amp; Stokes, 2009" rid="ref-lupu_social_2009" ref-type="bibr">Lupu
+    &amp; Stokes, 2009</xref>). Because the regime targeted the left
+    wing of Peronism and union activists rather than Peronist voters as
+    a whole, a null result for <inline-formula><alternatives>
+    <tex-math><![CDATA[\beta_2]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:msub><mml:mi>β</mml:mi><mml:mn>2</mml:mn></mml:msub></mml:math></alternatives></inline-formula>
+    doesn’t necessarily rule out political targeting. It would
+    potentially just mean that party vote share does not capture it. I
+    also include the number of documented victims per capita as a
+    covariate.</p>
+    <p><bold>H3: The organization of the repressive apparatus explains
+    CCD intensity beyond population and politics.</bold> Most CCDs
+    operated inside existing police stations, military bases, and
+    prisons
+    (<xref alt="“Sitios de Memoria,” 2017" rid="ref-noauthor_sitios_2017" ref-type="bibr">“Sitios
+    de Memoria,” 2017</xref>), and the national territory was divided
+    into military zones, each under the command of a specific unit
+    (<xref alt="Águila, 2023" rid="ref-aguila_ultima_2023" ref-type="bibr">Águila,
+    2023</xref>;
+    <xref alt="Montero, 2026" rid="ref-montero_ejercito_2026" ref-type="bibr">Montero,
+    2026</xref>). If the location of the centers followed this
+    structure, then CCDs should be concentrated around the headquarters
+    of the forces running the repression, even after accounting for
+    population and vote share. Directive 404/75 named both the Federal
+    Capital and La Plata as areas where the offensive would concentrate
+    its “main effort”
+    (<xref alt="Montero, 2026" rid="ref-montero_ejercito_2026" ref-type="bibr">Montero,
+    2026</xref>), so I test H3 in Greater Buenos Aires with an indicator
+    for these two administrative capitals. In Tucumán, I use the
+    provincial capital as the equivalent indicator. In addition, Tucumán
+    was the site of a military operation that began in February 1975,
+    more than a year before the coup
+    (<xref alt="Cattaneo, 2022" rid="ref-cattaneo_arquitectura_2022" ref-type="bibr">Cattaneo,
+    2022</xref>), so I also estimate a model in which intensity declines
+    with distance from the city of Famaillá, the operation’s command
+    post. Because Famaillá served as the operation’s command post and
+    was the site of its first detention center, it offers a historically
+    grounded reference point for the repressive apparatus in the
+    province. However, because Famaillá also lies at the center of the
+    main cluster of CCDs, a model built around distance from it will fit
+    the pattern well almost by construction, so I interpret it as
+    describing how concentrated the centers were around the operation
+    rather than as a formal test of H3.</p>
+    <p><bold>H4: CCDs cluster more than their intensity alone would
+    predict (second order).</bold> The centers were not independent
+    sites. The military organized them into circuits through which
+    detainees moved from one center to another
+    (<xref alt="Cattaneo, 2018" rid="ref-cattaneo_trayectorias_2018" ref-type="bibr">Cattaneo,
+    2018</xref>), and within a single jurisdiction different forces ran
+    separate networks of centers
+    (<xref alt="Rosignoli, 2015" rid="ref-rosignoli_archaeology_2015" ref-type="bibr">Rosignoli,
+    2015</xref>). If this is the case, CCDs should be located near other
+    CCDs more often than an inhomogeneous Poisson process with the
+    fitted intensity would produce. Formally, the inhomogeneous pair
+    correlation function should satisfy <inline-formula><alternatives>
+    <tex-math><![CDATA[g_{\text{inhom}}(r) > 1]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msub><mml:mi>g</mml:mi><mml:mtext mathvariant="normal">inhom</mml:mtext></mml:msub><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>r</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>&gt;</mml:mo><mml:mn>1</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>
+    at short distances <inline-formula><alternatives>
+    <tex-math><![CDATA[r]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>r</mml:mi></mml:math></alternatives></inline-formula>.
+    I test H4 against each of the first-order models above. If a
+    covariate fully accounts for the apparent clustering, the observed
+    pair correlation function should fall within the envelope of
+    simulations from the model that includes it. If it remains above the
+    envelope, there is clustering that the covariates do not explain,
+    which I then describe with a Thomas cluster process.</p>
+  </sec>
+</sec>
+<sec id="data">
+  <title>Data</title>
+  <sec id="regions-and-units-of-analysis">
+    <title>Regions and units of analysis</title>
+    <p>This analysis covers two regions. The first is Greater Buenos
+    Aires, defined as the City of Buenos Aires (then the Federal
+    Capital), the 24 partidos of the Conurbano, and La Plata. I include
+    La Plata because it is the capital of Buenos Aires province, it
+    belongs to the same metropolitan area, and Directive 404/75 named it
+    separately as a priority area of the repression
+    (<xref alt="Montero, 2026" rid="ref-montero_ejercito_2026" ref-type="bibr">Montero,
+    2026</xref>). The second region is the province of Tucumán, where
+    repression began in February 1975 under Operativo Independencia and
+    where the number of CCDs per resident is unusually high.</p>
+    <p>All covariates are measured for the administrative units that
+    existed in 1973, the year of the last election before the coup. The
+    boundary files and the CCD registry use today’s administrative
+    divisions, but several current partidos and departamentos did not
+    exist in 1973 and were later carved out of older units. To match the
+    1973 data, I merge each of these newer units back into the unit it
+    was created from. In Greater Buenos Aires, six partidos were split
+    off from older ones in 1994–95 (for example, Hurlingham and
+    Ituzaingó from Morón, and San Miguel, José C. Paz and Malvinas
+    Argentinas from General Sarmiento). The 27 modern units (the city’s
+    comunas, 24 partidos, and La Plata) collapse into 21 units for 1973,
+    with the city treated as a single unit. In Tucumán, Ley 4518 of 1976
+    created six new departamentos from the existing eleven, so the
+    province’s 17 modern departamentos map back to the 11 of 1973. One
+    of the new departamentos, Simoca, was formed from parts of three
+    older ones. I assign it to Monteros because the combined population
+    of Monteros and Simoca grew at the same rate as the province between
+    1973 and 1983. Simoca contains no CCDs, so this choice only affects
+    its area and eight victims.</p>
+    <p>Unit boundaries come from the Argentine government’s Georef
+    service, which is based on data from Argentina’s National Georaphic
+    Institute (IGN) and the National Institute of Statistics and
+    Censuses (INDEC)
+    (<xref alt="Dirección Nacional de Datos e Información Pública (single-field mode); Jefatura de Gabinete de Ministros, Argentina, 2026" rid="ref-direccion_nacional_de_datos_e_informacion_publica_single-field_mode_jefatura_de_gabinete_de_ministros_argentina_departamentos_2026" ref-type="bibr">Dirección
+    Nacional de Datos e Información Pública (single-field mode);
+    Jefatura de Gabinete de Ministros, Argentina, 2026</xref>).</p>
+    <p>I merge the modern polygons into the 1973 units, removing the
+    internal borders between them. Because Georef simplifies each
+    polygon separately, the borders of neighboring polygons don’t line
+    up exactly, and merging them leaves small slits and holes along the
+    old internal borders. I close these by expanding each unit outward
+    by 200 m and shrinking it back by the same amount, which also
+    removes any remaining interior holes, since none of the units
+    contains a true enclave. All data are projected to the Argentine
+    national coordinate system, POSGAR 2007 (EPSG:5347 for Greater
+    Buenos Aires, EPSG:5345 for Tucumán), so distances and areas are in
+    meters and kilometers. The Greater Buenos Aires study region covers
+    about 5,000 km² and had about 9.2 million residents in 1973. The
+    Tucumán study region covers about 22,600 km² and had about 790,000
+    residents.</p>
+    <fig id="fig-study-regions">
+      <caption><p>Figure 1: Study regions, 1973 units, and CCD locations
+      from the RUVTE registry. Black points are corroborated sites;
+      orange points are sites whose use as a CCD has not been
+      corroborated.</p></caption>
+      <table-wrap>
+        <table>
+          <colgroup>
+            <col width="50%" />
+            <col width="50%" />
+          </colgroup>
+          <tbody>
+            <tr>
+              <td align="left"><p specific-use="wrapper">
+                <fig id="fig-gba-points">
+                  <caption><p>(a) Greater Buenos Aires (21
+                  departamentos)</p></caption>
+                  <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/figures/eda_01_ccd_points.png" />
+                </fig>
+              </p></td>
+              <td align="left"><p specific-use="wrapper">
+                <fig id="fig-tuc-points">
+                  <caption><p>(b) Tucumán (11
+                  departamentos)</p></caption>
+                  <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/tucuman/figures/eda_01_ccd_points.png" />
+                </fig>
+              </p></td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </fig>
+  </sec>
+  <sec id="clandestine-detention-centers">
+    <title>Clandestine detention centers</title>
+    <p>The CCD locations come from the 2014 registry of the Registro
+    Unificado de Víctimas del Terrorismo de Estado (RUVTE), published by
+    the Ministry of Justice and Human Rights and distributed with
+    coordinates by Poblaciones
+    (<xref alt="Poblaciones, n.d." rid="ref-poblaciones_centros_nodate" ref-type="bibr">Poblaciones,
+    n.d.</xref>;
+    <xref alt="“Registro Unificado de Víctimas Del Terrorismo de Estado,” 2022" rid="ref-noauthor_registro_2022" ref-type="bibr">“Registro
+    Unificado de Víctimas Del Terrorismo de Estado,” 2022</xref>). Each
+    record includes a name, an address, a latitude and longitude, and a
+    status field indicating whether the site’s use as a CCD has been
+    corroborated. Greater Buenos Aires contains 186 sites, 164 of them
+    corroborated, and Tucumán contains 81 sites, 77 of them
+    corroborated. The main analysis uses only the corroborated sites,
+    and the full set is used as a robustness check. One point on the
+    coast of the Riachuelo fell just outside the simplified unit
+    boundaries and was moved 25 m inside the nearest unit. A few sites
+    share identical coordinates: one pair in the Greater Buenos Aires
+    analysis and two pairs in Tucumán. I keep them in the main analysis
+    and drop the duplicates in a robustness check.</p>
+    <p>The registry does not record what kind of building each site was,
+    so I classify the sites from keywords in their names and I checked
+    ambiguous cases by hand
+    (<xref alt="Table 1" rid="tbl-ccd-types">Table 1</xref>). In Greater
+    Buenos Aires, 136 of the 164 corroborated CCDs (83%) operated inside
+    police stations, other police buildings, military facilities, or
+    prisons. In Tucumán, the share is lower, 46 of 77 (60%). Many sites
+    were either sugar mills or civilian public buildings such as schools
+    that the army used as bases during Operativo Independencia.</p>
+    <fig id="tbl-ccd-types">
+      <caption><p>Table 1: Corroborated CCDs by type of
+      site</p></caption>
+      <table-wrap>
+        <table>
+          <thead>
+            <tr>
+              <th>Type of site</th>
+              <th>Greater Buenos Aires</th>
+              <th>Tucumán</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Police station</td>
+              <td>78</td>
+              <td>27</td>
+            </tr>
+            <tr>
+              <td>Other police building</td>
+              <td>25</td>
+              <td>6</td>
+            </tr>
+            <tr>
+              <td>Military facility</td>
+              <td>27</td>
+              <td>11</td>
+            </tr>
+            <tr>
+              <td>Prison</td>
+              <td>6</td>
+              <td>2</td>
+            </tr>
+            <tr>
+              <td>Civilian public building</td>
+              <td>2</td>
+              <td>16</td>
+            </tr>
+            <tr>
+              <td>Sugar mill (<italic>ingenio</italic>)</td>
+              <td>—</td>
+              <td>5</td>
+            </tr>
+            <tr>
+              <td>Other (houses, <italic>quintas</italic>, etc.)</td>
+              <td>26</td>
+              <td>10</td>
+            </tr>
+            <tr>
+              <td><bold>Total corroborated</bold></td>
+              <td><bold>164</bold></td>
+              <td><bold>77</bold></td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </fig>
+  </sec>
+  <sec id="population">
+    <title>Population</title>
+    <p>Population figures for 1973 come from Lupu &amp; Stokes
+    (<xref alt="2009" rid="ref-lupu_social_2009" ref-type="bibr">2009</xref>),
+    who interpolate between the 1970 and 1980 censuses as
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[\text{pop}_{1973} = \text{pop}_{1970} + 0.3\,(\text{pop}_{1980} - \text{pop}_{1970})]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msub><mml:mtext mathvariant="normal">pop</mml:mtext><mml:mn>1973</mml:mn></mml:msub><mml:mo>=</mml:mo><mml:msub><mml:mtext mathvariant="normal">pop</mml:mtext><mml:mn>1970</mml:mn></mml:msub><mml:mo>+</mml:mo><mml:mn>0.3</mml:mn><mml:mspace width="0.167em"></mml:mspace><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:msub><mml:mtext mathvariant="normal">pop</mml:mtext><mml:mn>1980</mml:mn></mml:msub><mml:mo>−</mml:mo><mml:msub><mml:mtext mathvariant="normal">pop</mml:mtext><mml:mn>1970</mml:mn></mml:msub><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula>.
+    Their dataset does not cover five of the Greater Buenos Aires units
+    (Morón, Esteban Echeverría, Florencio Varela, General Sarmiento and
+    the city), so for these I apply the same formula to census figures
+    from the Observatorio del Conurbano and
+    INDEC<xref ref-type="fn" rid="fn1">1</xref>
+    (<xref alt="Instituto Nacional de Estadística y Censos (INDEC), n.d." rid="ref-instituto_nacional_de_estadistica_y_censos_indec_localidades_nodate" ref-type="bibr">Instituto
+    Nacional de Estadística y Censos (INDEC), n.d.</xref>;
+    <xref alt="Observatorio del Conurbano Bonaerense; Universidad Nacional de General Sarmiento, n.d." rid="ref-observatorio_del_conurbano_bonaerense_universidad_nacional_de_general_sarmiento_poblacion_nodate" ref-type="bibr">Observatorio
+    del Conurbano Bonaerense; Universidad Nacional de General Sarmiento,
+    n.d.</xref>;
+    <xref alt="“Partido de General Sarmiento,” 2026" rid="ref-noauthor_partido_2026" ref-type="bibr">“Partido
+    de General Sarmiento,” 2026</xref>). To confirm that this matches
+    their method, I applied the formula to three units that Lupu and
+    Stokes do cover (Avellaneda, La Matanza and Merlo), and it
+    reproduces their figures exactly. Population density is the 1973
+    population divided by the area of the unit’s polygon.</p>
+  </sec>
+  <sec id="electoral-data">
+    <title>Electoral data</title>
+    <p>Political ideology is measured by the Peronist share of the vote
+    in the presidential election of March 11, 1973, in which the
+    Peronist FREJULI coalition won with Héctor Cámpora as its candidate.
+    The vote shares come from the ecological dataset of Lupu &amp;
+    Stokes
+    (<xref alt="2009" rid="ref-lupu_social_2009" ref-type="bibr">2009</xref>),
+    which reports the Peronist and Radical (UCR) votes as well as the
+    total votes for each departamento. For the city, which Lupu and
+    Stokes split into 27 electoral districts, I sum the votes across
+    districts before computing the shares to get the data for the whole
+    city. I Greater Buenos Aires, the Peronist share ranges from 36% in
+    the city to 70% in General Sarmiento, while in Tucumán it ranges
+    from 48% in the capital to 74% in Leales.</p>
+    <p>Lupu and Stokes have no 1973 results for the four Greater Buenos
+    Aires partidos of Morón, Esteban Echeverría, General Sarmiento and
+    Florencio Varela. For these, I estimate the Peronist share from the
+    municipal elections held the same day, using results that I
+    transcribed from the provincial electoral board’s official report
+    (<xref alt="Junta Electoral de la Provincia de Buenos Aires, 1973" rid="ref-junta_electoral_de_la_provincia_de_buenos_aires_elecciones_1973" ref-type="bibr">Junta
+    Electoral de la Provincia de Buenos Aires, 1973</xref>). In Morón
+    and Esteban Echeverría, FREJULI ran local candidates, so I take its
+    local vote share and add the average gap between the presidential
+    and the local Peronist share in the nine partidos where both are
+    available (about 1.9 percentage points). In General Sarmiento and
+    Florencio Varela, FREJULI did not run in the local race and Peronist
+    voters cast blank municipal ballots, so I use the share of blank
+    ballots as the estimate. In Merlo and Moreno, where the same thing
+    happened and the presidential results are known, the blank share is
+    within three percentage points of the actual Peronist share, giving
+    me confidence in this method. Because these four values are
+    estimates, the robustness checks repeat the main models without
+    them. The Radical share is not imputed, so analyses that use it in
+    Greater Buenos Aires are limited to 17 units.</p>
+  </sec>
+  <sec id="victims">
+    <title>Victims</title>
+    <p>The RUVTE also publishes a list of victims of state terrorism,
+    however the exact locations are not recorded
+    (<xref alt="“Registro Unificado de Víctimas Del Terrorismo de Estado,” 2022" rid="ref-noauthor_registro_2022" ref-type="bibr">“Registro
+    Unificado de Víctimas Del Terrorismo de Estado,” 2022</xref>).
+    Instead, each victim has a free-text field with the date and place
+    of detention or abduction, from which I extract the year, the
+    partido or departamento, and the province, then assign each victim
+    to a 1973 unit. In Greater Buenos Aires I keep victims from
+    1976–1983, plus undated records, for a total of 4,163 victims
+    matched to a study unit. In Tucumán I also keep victims from 1975,
+    since Operativo Independencia began a year before the coup, for a
+    total of 638 victims. One Tucumán departamento, Trancas, has no
+    recorded victims. Because the victim rate enters the models in
+    logarithms, I set its rate to half the smallest positive rate in the
+    province.</p>
+  </sec>
+  <sec id="federal-police-stations-in-the-city-of-buenos-aires">
+    <title>Federal Police stations in the City of Buenos Aires</title>
+    <p>To test whether CCDs in the city followed the existing police
+    infrastructure, I reconstruct the full set of Federal Police
+    stations (<italic>comisarías</italic>) that existed in 1976. Article
+    5 bis of Decree 6580/1958, as amended by Decree 428/1976 in March
+    1976, lists 52 stations and the boundaries of each station’s
+    jurisdiction
+    (<xref alt="“Decreto Reglamentario 6580/1958 - POLICIA FEDERAL,” 1958" rid="ref-noauthor_decreto_1958" ref-type="bibr">“Decreto
+    Reglamentario 6580/1958 - POLICIA FEDERAL,” 1958</xref>). I match
+    these to the CCD registry by name: 27 of the 52 stations (52%) were
+    used as CCDs. For the CCD stations, the address and coordinates come
+    from the registry. For the other 25, I take addresses from an
+    unofficial 2009 directory of Federal Police stations
+    (<xref alt="Policia Federal, n.d." rid="ref-noauthor_policia_nodate" ref-type="bibr"><italic>Policia
+    Federal</italic>, n.d.</xref>). To check how reliable it is, I
+    compared its addresses with the registry addresses of the CCD
+    stations, which reflect where those stations were during the
+    dictatorship. The two match for 25 of 26 stations (96%). I then
+    obtained coordinates for the non-CCD stations from the City of
+    Buenos Aires’ dataset of current police stations, many of which
+    still occupy the old Federal Police buildings
+    (<xref alt="“Datos Abiertos de La Ciudad de Buenos Aires,” n.d." rid="ref-noauthor_datos_nodate" ref-type="bibr">“Datos
+    Abiertos de La Ciudad de Buenos Aires,” n.d.</xref>), or by
+    geocoding the address. Two stations could not be located, one of
+    them because its address is only a street corner. This leaves 50
+    stations (27 CCDs and 23 non-CCDs) for the spatial analysis.</p>
+  </sec>
+</sec>
+<sec id="exploratory-data-analysis-and-initial-evidence">
+  <title>Exploratory Data Analysis and Initial Evidence</title>
+  <p>Before fitting formal models, I look at three kinds of initial
+  evidence: where the CCDs concentrate, how their distribution compares
+  with the distribution of the population, and whether per capita CCD
+  rates show spatial autocorrelation across units.</p>
+  <sec id="observed-intensity">
+    <title>Observed intensity</title>
+    <p><xref alt="Figure 2" rid="fig-kernel">Figure 2</xref> shows a
+    kernel estimate of the observed CCD intensity in each region, the
+    number of centers per square kilometer smoothed over the surrounding
+    area. In Greater Buenos Aires I use a bandwidth of 2 km while
+    Tucumán covers an area more than four times larger and its centers
+    are spread along a corridor of about 100 km, so I use 4 km there. In
+    Greater Buenos Aires the intensity is highest in the city, which
+    contains 47 of the 164 corroborated centers, with a second
+    concentration in La Plata. In Tucumán, the provincial capital
+    contains the largest group of centers, but a second band of high
+    intensity runs through the sugar-growing piedmont southwest of the
+    city, around Famaillá and Monteros, where Operativo Independencia
+    was based.</p>
+    <fig id="fig-kernel">
+      <caption><p>Figure 2: Kernel estimate of the observed intensity of
+      corroborated CCDs (centers per km²).</p></caption>
+      <table-wrap>
+        <table>
+          <colgroup>
+            <col width="50%" />
+            <col width="50%" />
+          </colgroup>
+          <tbody>
+            <tr>
+              <td align="left"><p specific-use="wrapper">
+                <fig id="fig-kernel-gba">
+                  <caption><p>(a) Greater Buenos Aires
+                  (<inline-formula><alternatives>
+                  <tex-math><![CDATA[\sigma]]></tex-math>
+                  <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>σ</mml:mi></mml:math></alternatives></inline-formula>
+                  = 2 km)</p></caption>
+                  <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/figures/09_kernel_intensity_observed.png" />
+                </fig>
+              </p></td>
+              <td align="left"><p specific-use="wrapper">
+                <fig id="fig-kernel-tuc">
+                  <caption><p>(b) Tucumán
+                  (<inline-formula><alternatives>
+                  <tex-math><![CDATA[\sigma]]></tex-math>
+                  <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>σ</mml:mi></mml:math></alternatives></inline-formula>
+                  = 4 km)</p></caption>
+                  <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/tucuman/figures/09_kernel_intensity_observed.png" />
+                </fig>
+              </p></td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </fig>
+  </sec>
+  <sec id="ccds-and-population">
+    <title>CCDs and population</title>
+    <p>If CCDs were distributed in proportion to population, as H1
+    states, each unit’s share of the region’s CCDs would equal its share
+    of the region’s population.
+    <xref alt="Figure 3" rid="fig-pop-share">Figure 3</xref> plots the
+    ratio of these two shares for each unit, where a value above 1 means
+    the unit has more CCDs than its population would predict. Two units
+    stand out. In Greater Buenos Aires, La Plata has 4.7% of the
+    population but 12.8% of the corroborated CCDs, a ratio of 2.7. In
+    Tucumán, Famaillá has 6.8% of the population but 20.8% of the CCDs,
+    a ratio of 3.1, followed by its neighbors Leales (2.3) and Monteros
+    (1.8). At the other end, the most populous units have fewer CCDs
+    than their population would predict. The city of Buenos Aires has
+    32.2% of the region’s population but 28.7% of its CCDs, and the
+    capital of Tucumán has 43.4% of the province’s population but only
+    29.9% of its CCDs. In Greater Buenos Aires, the Spearman correlation
+    between a unit’s CCD rate per capita and its population density is
+    -0.40 meaning that denser units tend to have fewer centers per
+    resident, which is what an elasticity below 1 in H1’s relaxed model
+    would produce.</p>
+    <fig id="fig-pop-share">
+      <caption><p>Figure 3: Each unit’s share of corroborated CCDs
+      divided by its share of the 1973 population. Values above 1
+      (dashed line) mean the unit has more CCDs than its population
+      would predict.</p></caption>
+      <table-wrap>
+        <table>
+          <colgroup>
+            <col width="50%" />
+            <col width="50%" />
+          </colgroup>
+          <tbody>
+            <tr>
+              <td align="left"><p specific-use="wrapper">
+                <fig id="fig-pop-share-gba">
+                  <caption><p>(a) Greater Buenos Aires</p></caption>
+                  <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/figures/eda_09_ccd_vs_pop_share.png" />
+                </fig>
+              </p></td>
+              <td align="left"><p specific-use="wrapper">
+                <fig id="fig-pop-share-tuc">
+                  <caption><p>(b) Tucumán</p></caption>
+                  <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/tucuman/figures/eda_09_ccd_vs_pop_share.png" />
+                </fig>
+              </p></td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </fig>
+  </sec>
+  <sec id="ccds-and-political-covariates">
+    <title>CCDs and political covariates</title>
+    <p><xref alt="Figure 4" rid="fig-pj">Figure 4</xref> maps the
+    Peronist vote share in 1973 with the corroborated CCDs overlaid. The
+    relationship between CCD rates and Peronist share is not consistent
+    across the two regions. In Greater Buenos Aires the Spearman
+    correlation between the per capita CCD rate and the Peronist share
+    is close to zero (-0.06), while the correlation with the Radical
+    share is positive (0.26, across the 17 units where it is available).
+    In Tucumán the pattern is reversed: the CCD rate is positively
+    correlated with Peronist share (0.42) and negatively with Radical
+    share (-0.47). Part of this difference likely reflects the geography
+    of each region. In Greater Buenos Aires, the units with the lowest
+    Peronist share are the city and La Plata, the two seats of
+    government, while in Tucumán the most Peronist units are the rural
+    departamentos around Famaillá. The victim rate is uncorrelated with
+    the CCD rate in Greater Buenos Aires (0.06) but positively
+    correlated in Tucumán (0.41). With only 21 and 11 units, none of
+    these correlations are precise, but they do suggest that a single
+    political covariate is unlikely to explain the CCD pattern in both
+    regions.</p>
+    <fig id="fig-pj">
+      <caption><p>Figure 4: Peronist (FREJULI) vote share in the March
+      1973 presidential election, with corroborated CCDs shown in
+      red.</p></caption>
+      <table-wrap>
+        <table>
+          <colgroup>
+            <col width="50%" />
+            <col width="50%" />
+          </colgroup>
+          <tbody>
+            <tr>
+              <td align="left"><p specific-use="wrapper">
+                <fig id="fig-pj-gba">
+                  <caption><p>(a) Greater Buenos Aires</p></caption>
+                  <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/figures/eda_04_pj_share.png" />
+                </fig>
+              </p></td>
+              <td align="left"><p specific-use="wrapper">
+                <fig id="fig-pj-tuc">
+                  <caption><p>(b) Tucumán</p></caption>
+                  <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/tucuman/figures/eda_04_pj_share.png" />
+                </fig>
+              </p></td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </fig>
+  </sec>
+  <sec id="spatial-autocorrelation">
+    <title>Spatial autocorrelation</title>
+    <p>To test whether units with high CCD rates tend to border other
+    units with high rates, I compute global Moran’s I on the number of
+    corroborated CCDs per 100,000 residents, using queen contiguity
+    weights and 999 random permutations to obtain p-values. Under H1, a
+    unit’s expected number of CCDs is proportional to its population, so
+    the per capita rate is proportional to the ratio of observed to
+    expected CCDs. Moran’s I on this rate therefore asks whether
+    departures from the population-only model are spatially clustered.
+    For comparison, I compute the same statistic for Peronist vote share
+    and the victim rate
+    (<xref alt="Table 2" rid="tbl-moran">Table 2</xref>).</p>
+    <fig id="tbl-moran">
+      <caption><p>Table 2: Global Moran’s I across 1973 units (queen
+      contiguity, 999 permutations, two-sided p-values)</p></caption>
+      <table-wrap>
+        <table>
+          <colgroup>
+            <col width="20%" />
+            <col width="20%" />
+            <col width="20%" />
+            <col width="20%" />
+            <col width="20%" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>GBA: Moran’s I</th>
+              <th>GBA: p-value</th>
+              <th>Tucumán: Moran’s I</th>
+              <th>Tucumán: p-value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CCDs per 100,000</td>
+              <td>-0.25</td>
+              <td>0.11</td>
+              <td>0.14</td>
+              <td>0.19</td>
+            </tr>
+            <tr>
+              <td>Peronist share, 1973</td>
+              <td>0.17</td>
+              <td>0.20</td>
+              <td>0.08</td>
+              <td>0.32</td>
+            </tr>
+            <tr>
+              <td>Victims per 100,000</td>
+              <td>-0.03</td>
+              <td>0.80</td>
+              <td>-0.04</td>
+              <td>0.67</td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </fig>
+    <p>None of the global statistics are significant at the 5% level.
+    The CCD rate in Greater Buenos Aires has a negative Moran’s I, which
+    would indicate that high-rate units tend to border low-rate ones, as
+    La Plata does with Berazategui and Florencio Varela, but this is not
+    statistically distinguishable from no autocorrelation. Local Moran’s
+    I (LISA) statistics are likewise not significant for any unit. The
+    smallest p-values are for Quilmes (0.11) in Greater Buenos Aires and
+    Leales (0.09) in Tucumán.</p>
+    <p>These results should not be read as evidence that the CCDs are
+    spatially random. With only 21 and 11 units, Moran’s I has very
+    little power. Aggregating to units also discards the location of
+    each CCD within its unit, along with any clustering at distances
+    smaller than a unit. The ratios in
+    <xref alt="Figure 3" rid="fig-pop-share">Figure 3</xref> show that
+    the deviations from population are concentrated in a single unit in
+    each region, La Plata and Famaillá, surrounded by neighbors with
+    ordinary or low rates. An isolated high value like this does not
+    produce positive autocorrelation and can even push Moran’s I below
+    zero, as in Greater Buenos Aires. Together, the initial evidence
+    suggests that CCDs did not simply follow population, that the
+    deviations are concentrated around La Plata and Famaillá, and that
+    the political covariates do not relate to CCD rates consistently
+    across regions. The next section details the methods used to test
+    these patterns formally with the CCD locations themselves.</p>
+  </sec>
+</sec>
+<sec id="methods">
+  <title>Methods</title>
+  <p>All analyses are run in R, using <monospace>spatstat</monospace>
+  for the point process models, simulations and summary functions,
+  <monospace>spdep</monospace> and <monospace>spatialreg</monospace> for
+  the unit-level spatial statistics, and <monospace>sf</monospace> for
+  the spatial data. Coordinates are converted to kilometers, so
+  intensities are in CCDs per square kilometer and distances in
+  kilometers. Every Monte Carlo test uses 999 simulations, and p-values
+  are computed as <inline-formula><alternatives>
+  <tex-math><![CDATA[(1 + k)/(1 + 999)]]></tex-math>
+  <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mn>1</mml:mn><mml:mo>+</mml:mo><mml:mi>k</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mi>/</mml:mi><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mn>1</mml:mn><mml:mo>+</mml:mo><mml:mn>999</mml:mn><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula>,
+  where <inline-formula><alternatives>
+  <tex-math><![CDATA[k]]></tex-math>
+  <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>k</mml:mi></mml:math></alternatives></inline-formula>
+  is the number of simulations at least as extreme as the observed
+  value.</p>
+  <sec id="first-order-models">
+    <title>First-order models</title>
+    <p>I model the CCD locations in each region as an inhomogeneous
+    Poisson point process whose log intensity is a linear function of
+    covariates, and I fit each model by maximum likelihood using the
+    <monospace>ppm</monospace> function in
+    <monospace>spatstat</monospace>
+    (<xref alt="Baddeley, Rubak, &amp; Turner, 2015" rid="ref-baddeley_spatial_2015" ref-type="bibr">Baddeley,
+    Rubak, &amp; Turner, 2015</xref>). Population density, vote share,
+    the capital indicator, and the victim rate are measured at the unit
+    level, so each enters the model as a surface that takes its unit’s
+    value everywhere inside the unit. I fit the following sequence of
+    models:</p>
+    <fig id="tbl-models">
+      <caption><p>Table 3: First-order point process
+      models</p></caption>
+      <table-wrap>
+        <table>
+          <colgroup>
+            <col width="33%" />
+            <col width="33%" />
+            <col width="33%" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Log intensity</th>
+              <th>Hypothesis</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>M0</td>
+              <td><inline-formula><alternatives>
+              <tex-math><![CDATA[\log \lambda(u) = \beta_0 + \log \text{pop}(u)]]></tex-math>
+              <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mi>λ</mml:mi><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>=</mml:mo><mml:msub><mml:mi>β</mml:mi><mml:mn>0</mml:mn></mml:msub><mml:mo>+</mml:mo><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mtext mathvariant="normal">pop</mml:mtext><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula></td>
+              <td>H1: strict proportionality
+              (<inline-formula><alternatives>
+              <tex-math><![CDATA[\beta_1 = 1]]></tex-math>
+              <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msub><mml:mi>β</mml:mi><mml:mn>1</mml:mn></mml:msub><mml:mo>=</mml:mo><mml:mn>1</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>)</td>
+            </tr>
+            <tr>
+              <td>M1</td>
+              <td><inline-formula><alternatives>
+              <tex-math><![CDATA[\log \lambda(u) = \beta_0 + \beta_1 \log \text{pop}(u)]]></tex-math>
+              <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mi>λ</mml:mi><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>=</mml:mo><mml:msub><mml:mi>β</mml:mi><mml:mn>0</mml:mn></mml:msub><mml:mo>+</mml:mo><mml:msub><mml:mi>β</mml:mi><mml:mn>1</mml:mn></mml:msub><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mtext mathvariant="normal">pop</mml:mtext><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula></td>
+              <td>H1: free elasticity</td>
+            </tr>
+            <tr>
+              <td>M2</td>
+              <td><inline-formula><alternatives>
+              <tex-math><![CDATA[\log \lambda(u) = \text{M1} +\ \beta_2 \, \text{PJ}(u)]]></tex-math>
+              <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mi>λ</mml:mi><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>=</mml:mo><mml:mtext mathvariant="normal">M1</mml:mtext><mml:mo>+</mml:mo><mml:mspace width="0.222em"></mml:mspace><mml:msub><mml:mi>β</mml:mi><mml:mn>2</mml:mn></mml:msub><mml:mspace width="0.167em"></mml:mspace><mml:mtext mathvariant="normal">PJ</mml:mtext><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula></td>
+              <td>H2</td>
+            </tr>
+            <tr>
+              <td>M3</td>
+              <td><inline-formula><alternatives>
+              <tex-math><![CDATA[\log \lambda(u) = \text{M2} +\ \beta_3 \, \text{capital}(u)]]></tex-math>
+              <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mi>λ</mml:mi><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>=</mml:mo><mml:mtext mathvariant="normal">M2</mml:mtext><mml:mo>+</mml:mo><mml:mspace width="0.222em"></mml:mspace><mml:msub><mml:mi>β</mml:mi><mml:mn>3</mml:mn></mml:msub><mml:mspace width="0.167em"></mml:mspace><mml:mtext mathvariant="normal">capital</mml:mtext><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula></td>
+              <td>H3</td>
+            </tr>
+            <tr>
+              <td>M4</td>
+              <td><inline-formula><alternatives>
+              <tex-math><![CDATA[\log \lambda(u) = \text{M1} +\ \beta_4 \log \text{victims}(u)]]></tex-math>
+              <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mi>λ</mml:mi><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>=</mml:mo><mml:mtext mathvariant="normal">M1</mml:mtext><mml:mo>+</mml:mo><mml:mspace width="0.222em"></mml:mspace><mml:msub><mml:mi>β</mml:mi><mml:mn>4</mml:mn></mml:msub><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mtext mathvariant="normal">victims</mml:mtext><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula></td>
+              <td>Check for H2</td>
+            </tr>
+            <tr>
+              <td>M5</td>
+              <td><inline-formula><alternatives>
+              <tex-math><![CDATA[\log \lambda(u) = \text{M1} + \text{PJ} + \text{capital} + \log \text{victims}]]></tex-math>
+              <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mi>λ</mml:mi><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>=</mml:mo><mml:mtext mathvariant="normal">M1</mml:mtext><mml:mo>+</mml:mo><mml:mtext mathvariant="normal">PJ</mml:mtext><mml:mo>+</mml:mo><mml:mtext mathvariant="normal">capital</mml:mtext><mml:mo>+</mml:mo><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mtext mathvariant="normal">victims</mml:mtext></mml:mrow></mml:math></alternatives></inline-formula></td>
+              <td>All covariates</td>
+            </tr>
+            <tr>
+              <td>M6</td>
+              <td><inline-formula><alternatives>
+              <tex-math><![CDATA[\log \lambda(u) = \text{M1} +\ \beta_5 \, d_{\text{Famaillá}}(u)]]></tex-math>
+              <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mi>λ</mml:mi><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>=</mml:mo><mml:mtext mathvariant="normal">M1</mml:mtext><mml:mo>+</mml:mo><mml:mspace width="0.222em"></mml:mspace><mml:msub><mml:mi>β</mml:mi><mml:mn>5</mml:mn></mml:msub><mml:mspace width="0.167em"></mml:mspace><mml:msub><mml:mi>d</mml:mi><mml:mtext mathvariant="normal">Famaillá</mml:mtext></mml:msub><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula></td>
+              <td>H3, Tucumán only</td>
+            </tr>
+            <tr>
+              <td>M7</td>
+              <td><inline-formula><alternatives>
+              <tex-math><![CDATA[\log \lambda(u) = \text{M2} +\ \beta_5 \, d_{\text{Famaillá}}(u)]]></tex-math>
+              <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mi>λ</mml:mi><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>=</mml:mo><mml:mtext mathvariant="normal">M2</mml:mtext><mml:mo>+</mml:mo><mml:mspace width="0.222em"></mml:mspace><mml:msub><mml:mi>β</mml:mi><mml:mn>5</mml:mn></mml:msub><mml:mspace width="0.167em"></mml:mspace><mml:msub><mml:mi>d</mml:mi><mml:mtext mathvariant="normal">Famaillá</mml:mtext></mml:msub><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula></td>
+              <td>H2 and H3, Tucumán only</td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </fig>
+    <p>Population density is in residents per km², Peronist share is in
+    units of 10 percentage points, the victim rate is victims per
+    100,000 residents, and <inline-formula><alternatives>
+    <tex-math><![CDATA[d_{\text{Famaillá}}(u)]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msub><mml:mi>d</mml:mi><mml:mtext mathvariant="normal">Famaillá</mml:mtext></mml:msub><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>u</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula>
+    is the straight-line distance in kilometers from location
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[u]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>u</mml:mi></mml:math></alternatives></inline-formula>
+    to the center of Famaillá. The distance to Famaillá is the only
+    covariate that varies within units. M0 includes log population
+    density as an offset, with its coefficient fixed at 1. I compare
+    nested models with likelihood-ratio tests, including M0 against M1,
+    which tests whether the population elasticity differs from 1, and I
+    compare all models with the Akaike information criterion (AIC).</p>
+    <p>Because the other covariates are constant within units, models
+    M0–M5 are equivalent to Poisson regressions of the CCD count in each
+    unit, with the log of the unit’s area as an offset. The Poisson
+    model assumes that the variance of each unit’s count equals its
+    expected value. If the counts vary more than that, which clustering
+    of CCDs would produce, the model’s standard errors will be too
+    small. To check this, I refit the M2 specification as a
+    quasi-Poisson regression on the unit counts, which keeps the same
+    coefficients but estimates a dispersion parameter
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[\phi]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>ϕ</mml:mi></mml:math></alternatives></inline-formula>
+    from the data and inflates the standard errors by
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[\sqrt{\phi}]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:msqrt><mml:mi>ϕ</mml:mi></mml:msqrt></mml:math></alternatives></inline-formula>
+    when <inline-formula><alternatives>
+    <tex-math><![CDATA[\phi > 1]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>ϕ</mml:mi><mml:mo>&gt;</mml:mo><mml:mn>1</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>.</p>
+  </sec>
+  <sec id="monte-carlo-tests-of-the-fitted-models">
+    <title>Monte Carlo tests of the fitted models</title>
+    <p>To test whether a fitted model reproduces the observed pattern, I
+    simulate 999 point patterns from it, each with the same number of
+    points as the observed pattern, and compare a set of summary
+    statistics for the observed pattern with their distribution across
+    the simulations. I run this procedure for M0 (the null hypothesis
+    H1), for M2 (the political model of H2), and for the model with the
+    lowest AIC in each region. For models whose intensity is constant
+    within units, each simulation first draws the number of CCDs in each
+    unit from a multinomial distribution, with probabilities
+    proportional to the model’s expected count in that unit (its fitted
+    intensity times its area), and then places those points uniformly at
+    random within the unit. For models that include the distance to
+    Famaillá, the points within each unit are instead placed with
+    probability proportional to the fitted intensity at each location,
+    using rejection sampling.</p>
+    <p>I compare the observed and simulated patterns with four
+    statistics, each targeting a different part of the hypotheses:</p>
+    <list list-type="bullet">
+      <list-item>
+        <p><bold>A. High-density region.</bold> I divide the units into
+        thirds by population density and count the CCDs in the densest
+        third. This tests whether CCDs are over- or under-represented
+        where people are most concentrated, which is what an elasticity
+        different from 1 would produce.</p>
+      </list-item>
+      <list-item>
+        <p><bold>B. Deviance across all units.</bold> The Poisson
+        deviance between the observed and expected count in every unit,
+        <inline-formula><alternatives>
+        <tex-math><![CDATA[D = 2 \sum_i [\,O_i \log(O_i/E_i) - (O_i - E_i)\,]]]></tex-math>
+        <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>D</mml:mi><mml:mo>=</mml:mo><mml:mn>2</mml:mn><mml:msub><mml:mo>∑</mml:mo><mml:mi>i</mml:mi></mml:msub><mml:mo stretchy="false" form="prefix">[</mml:mo><mml:mspace width="0.167em"></mml:mspace><mml:msub><mml:mi>O</mml:mi><mml:mi>i</mml:mi></mml:msub><mml:mrow><mml:mi mathvariant="normal">log</mml:mi><mml:mo>&#8289;</mml:mo></mml:mrow><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:msub><mml:mi>O</mml:mi><mml:mi>i</mml:mi></mml:msub><mml:mi>/</mml:mi><mml:msub><mml:mi>E</mml:mi><mml:mi>i</mml:mi></mml:msub><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>−</mml:mo><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:msub><mml:mi>O</mml:mi><mml:mi>i</mml:mi></mml:msub><mml:mo>−</mml:mo><mml:msub><mml:mi>E</mml:mi><mml:mi>i</mml:mi></mml:msub><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mspace width="0.167em"></mml:mspace><mml:mo stretchy="false" form="postfix">]</mml:mo></mml:mrow></mml:math></alternatives></inline-formula>,
+        summarizes how far the observed counts are from the model’s
+        expectations across the whole region.</p>
+      </list-item>
+      <list-item>
+        <p><bold>C. Capitals.</bold> I count the CCDs in the capital
+        units (the city and La Plata in Greater Buenos Aires, San Miguel
+        de Tucumán in Tucumán).</p>
+      </list-item>
+      <list-item>
+        <p><bold>D. Residual correlation with covariates.</bold> For
+        each unit, I compute the ratio of observed to expected CCDs and
+        its Spearman correlation with Peronist share, Radical share and
+        the victim rate. A significant correlation would indicate that
+        the covariate explains part of the pattern the model leaves
+        unexplained.</p>
+      </list-item>
+    </list>
+    <p>I also compare each unit’s observed count with the middle 95% of
+    its simulated counts, and I compare the observed kernel intensity
+    with the simulated intensities pixel by pixel, using the same
+    bandwidths as in the exploratory analysis. This identifies the
+    places where the observed pattern has more or fewer CCDs than the
+    model predicts.</p>
+  </sec>
+  <sec id="second-order-structure">
+    <title>Second-order structure</title>
+    <p>To test H4, I use the inhomogeneous pair correlation function,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[g_{\text{inhom}}(r)]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msub><mml:mi>g</mml:mi><mml:mtext mathvariant="normal">inhom</mml:mtext></mml:msub><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>r</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula>,
+    which compares the number of pairs of CCDs separated by a distance
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[r]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>r</mml:mi></mml:math></alternatives></inline-formula>
+    with the number expected under a Poisson process with the same
+    intensity
+    (<xref alt="Baddeley et al., 2015" rid="ref-baddeley_spatial_2015" ref-type="bibr">Baddeley
+    et al., 2015</xref>). When the intensity is set to a fitted model’s
+    intensity, <inline-formula><alternatives>
+    <tex-math><![CDATA[g_{\text{inhom}}(r) = 1]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msub><mml:mi>g</mml:mi><mml:mtext mathvariant="normal">inhom</mml:mtext></mml:msub><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>r</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>=</mml:mo><mml:mn>1</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>
+    means that the CCDs are no closer together than the model alone
+    predicts. Values above 1 indicate clustering beyond it. For each of
+    the models simulated above, I estimate
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[g_{\text{inhom}}(r)]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msub><mml:mi>g</mml:mi><mml:mtext mathvariant="normal">inhom</mml:mtext></mml:msub><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>r</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula>
+    for the observed pattern and for each of its 999 simulations using
+    the model’s fitted intensity. I compute it for distances up to 10 km
+    in Greater Buenos Aires and 30 km in Tucumán, with the translation
+    correction for edge effects. I plot the observed function against a
+    pointwise envelope formed by the 2.5th and 97.5th percentiles of the
+    simulated functions. Because the envelope is computed separately at
+    each distance, the observed curve can fall outside it at some
+    distance by chance even when the model is correct. To account for
+    this, I base the formal test on two global statistics that summarize
+    the whole curve in a single number: the Diggle–Cressie–Loosmore–Ford
+    (DCLF) test, which sums the squared differences between the observed
+    and average simulated curves across all distances, and the maximum
+    absolute deviation (MAD) test, which uses the largest difference at
+    any single distance. Both are computed for distances from 0.25 km to
+    the maximum, since estimates at shorter distances rest on very few
+    pairs of points
+    (<xref alt="Baddeley et al., 2015" rid="ref-baddeley_spatial_2015" ref-type="bibr">Baddeley
+    et al., 2015</xref>).</p>
+    <p>Because most covariates are constant within units, the
+    first-order models predict a uniform intensity within each unit. Any
+    clustering of CCDs within a unit, for example several centers within
+    a few blocks of each other, therefore appears in
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[g_{\text{inhom}}(r)]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msub><mml:mi>g</mml:mi><mml:mtext mathvariant="normal">inhom</mml:mtext></mml:msub><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>r</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula>
+    regardless of which unit-level covariates are included. When the
+    observed function lies above the envelope, I describe the remaining
+    clustering with an inhomogeneous Thomas cluster process, which
+    models the CCDs as clusters of points scattered around unobserved
+    “parent” locations, with the same first-order trend as M2. Its
+    parameters give the density of cluster centers, the average number
+    of CCDs per cluster, and the cluster scale
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[\sigma]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>σ</mml:mi></mml:math></alternatives></inline-formula>,
+    the typical distance between a CCD and the center of its cluster.
+    Because this model allows the points to depend on one another, it
+    also gives standard errors for the trend coefficients that account
+    for clustering, which the Poisson models do not. I check the fit of
+    the Thomas model by simulating 999 patterns from it and comparing
+    the observed inhomogeneous <inline-formula><alternatives>
+    <tex-math><![CDATA[L]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>L</mml:mi></mml:math></alternatives></inline-formula>-function
+    with the simulated envelope with a DCLF test.</p>
+  </sec>
+  <sec id="robustness-checks">
+    <title>Robustness Checks</title>
+    <p>I check whether the main results depend on specific choices in
+    the data or the models:</p>
+    <list list-type="bullet">
+      <list-item>
+        <p><bold>Sample of CCDs.</bold> I refit M0–M5 (and M6–M7 in
+        Tucumán) using all CCDs, including those not corroborated, and
+        using only one point at each location, dropping the
+        duplicates.</p>
+      </list-item>
+      <list-item>
+        <p><bold>Influential units.</bold> I refit the unit-level
+        quasi-Poisson model without the unit with the most CCDs (the
+        city in Greater Buenos Aires and San Miguel de Tucumán in
+        Tucumán) and without the unit with the largest excess of CCDs
+        (La Plata and Famaillá). In Greater Buenos Aires, I also refit
+        it without the four partidos whose Peronist share was
+        imputed.</p>
+      </list-item>
+      <list-item>
+        <p><bold>Alternative political measure.</bold> I replace the
+        Peronist share with the Radical share, and include both
+        together, in quasi-Poisson models at the unit level. In Greater
+        Buenos Aires these use the 17 units where the Radical share is
+        available.</p>
+      </list-item>
+      <list-item>
+        <p><bold>Spatial dependence between units.</bold> The models
+        above treat each unit’s count as independent once the covariates
+        are taken into account. To check this, I compute Moran’s I on
+        the residuals of the quasi-Poisson model, and I fit the log of
+        the CCD rate per capita as a linear model with spatial lag
+        (SAR), spatial error (SEM) and spatially lagged covariate (SLX)
+        specifications, together with Lagrange multiplier tests for lag
+        and error dependence, using the same queen contiguity weights as
+        in the exploratory analysis.</p>
+      </list-item>
+    </list>
+  </sec>
+  <sec id="police-stations-in-the-city-of-buenos-aires">
+    <title>Police stations in the City of Buenos Aires</title>
+    <p>The tests above compare the CCDs with the distribution of the
+    population. In the city, where 27 of the 52 Federal Police stations
+    of 1976 became CCDs, I can instead compare the CCDs with the
+    existing police infrastructure. The question is whether, given where
+    the stations were, the ones that became CCDs were selected from
+    particular parts of the city. Population and vote share are measured
+    for the city as a whole, so they cannot explain this choice. The
+    tests therefore treat the locations of the 50 mapped stations as
+    fixed and ask whether the CCD label is spatially random among
+    them:</p>
+    <list list-type="bullet">
+      <list-item>
+        <p><bold>Random labelling.</bold> I compute the difference
+        between the <inline-formula><alternatives>
+        <tex-math><![CDATA[K]]></tex-math>
+        <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>K</mml:mi></mml:math></alternatives></inline-formula>-functions
+        of the converted and the other stations,
+        <inline-formula><alternatives>
+        <tex-math><![CDATA[K_{\text{CCD}}(r) - K_{\text{other}}(r)]]></tex-math>
+        <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msub><mml:mi>K</mml:mi><mml:mtext mathvariant="normal">CCD</mml:mtext></mml:msub><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>r</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo><mml:mo>−</mml:mo><mml:msub><mml:mi>K</mml:mi><mml:mtext mathvariant="normal">other</mml:mtext></mml:msub><mml:mo stretchy="false" form="prefix">(</mml:mo><mml:mi>r</mml:mi><mml:mo stretchy="false" form="postfix">)</mml:mo></mml:mrow></mml:math></alternatives></inline-formula>,
+        for distances up to 3 km, and compare it with 999 random
+        reassignments of the 27 CCD labels among the 50 stations, using
+        a DCLF test. A difference above the envelope would mean that the
+        converted stations are more clustered than the stations as a
+        whole.</p>
+      </list-item>
+      <list-item>
+        <p><bold>Spatially varying conversion probability.</bold> I
+        estimate the probability that a station became a CCD as a smooth
+        surface across the city, using a kernel estimate with a
+        bandwidth of 1.5 km, and test whether it differs from a constant
+        probability, again with 999 random relabellings. I repeat this
+        test with bandwidths of 1 and 2.5 km.</p>
+      </list-item>
+      <list-item>
+        <p><bold>Neighboring stations.</bold> I compute Moran’s I of the
+        CCD indicator using each station’s five nearest neighbors.</p>
+      </list-item>
+      <list-item>
+        <p><bold>Station characteristics.</bold> I fit three logistic
+        regressions, each predicting whether a station became a CCD from
+        a single characteristic that varies within the city. The first
+        uses the station’s distance to Plaza de Mayo, the seat of the
+        national government. The second uses the size of the station’s
+        surrounding area, measured as the log area of its Voronoi cell,
+        the part of the city closer to that station than to any other,
+        which approximates the size of its jurisdiction. The third uses
+        a linear east–west and north–south trend. I test each model
+        against a model with no predictors using a likelihood-ratio
+        test.</p>
+      </list-item>
+    </list>
+    <p>Finally, I repeat all of these tests without the four stations
+    whose locations come from geocoding, since they are the least
+    certain.</p>
+  </sec>
+</sec>
+<sec id="results-greater-buenos-aires">
+  <title>Results: Greater Buenos Aires</title>
+  <sec id="first-order-models-1">
+    <title>First-order models</title>
+    <p><xref alt="Table 4" rid="tbl-gba-models">Table 4</xref> reports
+    the estimated coefficients of models M0–M5. The population
+    elasticity in M1 is 0.82 (95% CI 0.70–0.93), and a likelihood-ratio
+    test of M1 against M0 rejects strict proportionality
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[\chi^2_1 = 8.88]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msubsup><mml:mi>χ</mml:mi><mml:mn>1</mml:mn><mml:mn>2</mml:mn></mml:msubsup><mml:mo>=</mml:mo><mml:mn>8.88</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.003]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.003</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    CCD intensity increases with population density, but less than
+    proportionally: doubling a unit’s population density multiplies its
+    expected CCD intensity by about <inline-formula><alternatives>
+    <tex-math><![CDATA[2^{0.82} \approx 1.76]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msup><mml:mn>2</mml:mn><mml:mn>0.82</mml:mn></mml:msup><mml:mo>≈</mml:mo><mml:mn>1.76</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>
+    rather than 2. The densest units, including the city, therefore have
+    fewer CCDs per resident than the sparser ones.</p>
+    <fig id="tbl-gba-models">
+      <caption><p>Table 4: Inhomogeneous Poisson models for Greater
+      Buenos Aires (164 corroborated CCDs)</p></caption>
+      <table-wrap>
+        <table>
+          <colgroup>
+            <col width="9%" />
+            <col width="15%" />
+            <col width="15%" />
+            <col width="15%" />
+            <col width="15%" />
+            <col width="15%" />
+            <col width="15%" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th></th>
+              <th align="center">M0</th>
+              <th align="center">M1</th>
+              <th align="center">M2</th>
+              <th align="center">M3</th>
+              <th align="center">M4</th>
+              <th align="center">M5</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>log population density</td>
+              <td align="center">1 (fixed)</td>
+              <td align="center">0.82***</td>
+              <td align="center">0.73***</td>
+              <td align="center">0.76***</td>
+              <td align="center">0.80***</td>
+              <td align="center">0.80***</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td align="center"></td>
+              <td align="center">[0.70, 0.93]</td>
+              <td align="center">[0.60, 0.86]</td>
+              <td align="center">[0.63, 0.90]</td>
+              <td align="center">[0.69, 0.91]</td>
+              <td align="center">[0.63, 0.98]</td>
+            </tr>
+            <tr>
+              <td>Peronist share (per 10 points)</td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center">-0.18*</td>
+              <td align="center">0.06</td>
+              <td align="center"></td>
+              <td align="center">0.12</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center">[-0.34, -0.02]</td>
+              <td align="center">[-0.25, 0.38]</td>
+              <td align="center"></td>
+              <td align="center">[-0.23, 0.47]</td>
+            </tr>
+            <tr>
+              <td>Capital (city or La Plata)</td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center">0.61</td>
+              <td align="center"></td>
+              <td align="center">0.46</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center">[-0.08, 1.30]</td>
+              <td align="center"></td>
+              <td align="center">[-0.33, 1.25]</td>
+            </tr>
+            <tr>
+              <td>log victims per 100,000</td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center">0.42**</td>
+              <td align="center">0.26</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center">[0.12, 0.73]</td>
+              <td align="center">[-0.48, 1.00]</td>
+            </tr>
+            <tr>
+              <td>Log-likelihood</td>
+              <td align="center">-622</td>
+              <td align="center">-618</td>
+              <td align="center">-615</td>
+              <td align="center">-613</td>
+              <td align="center">-614</td>
+              <td align="center">-613</td>
+            </tr>
+            <tr>
+              <td>AIC</td>
+              <td align="center">1246</td>
+              <td align="center">1239</td>
+              <td align="center">1236</td>
+              <td align="center">1235</td>
+              <td align="center">1234</td>
+              <td align="center">1236</td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+      <p><named-content content-type="small"><italic>Note:</italic>
+      Coefficients are on the log scale, with 95% confidence intervals
+      in brackets. Significance from Wald tests: * p &lt; 0.05, ** p
+      &lt; 0.01, *** p &lt; 0.001. Stars for log population density test
+      whether the coefficient differs from 0; the test of strict
+      proportionality (a coefficient of 1) is the likelihood-ratio test
+      of M1 against M0, p = 0.003.</named-content></p>
+    </fig>
+    <p>Adding Peronist share (M2) improves the fit
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[\chi^2_1 = 5.00]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msubsup><mml:mi>χ</mml:mi><mml:mn>1</mml:mn><mml:mn>2</mml:mn></mml:msubsup><mml:mo>=</mml:mo><mml:mn>5.00</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.025]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.025</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    but the coefficient is negative, the opposite of the direction H2
+    predicts. Each additional 10 percentage points of Peronist vote is
+    associated with about 16% lower CCD intensity
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[e^{-0.18} \approx 0.84]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msup><mml:mi>e</mml:mi><mml:mrow><mml:mi>−</mml:mi><mml:mn>0.18</mml:mn></mml:mrow></mml:msup><mml:mo>≈</mml:mo><mml:mn>0.84</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    This effect disappears once the capital indicator is added in M3:
+    the Peronist coefficient falls to 0.06 with a confidence interval
+    centered on zero, while the capitals have about 1.8 times the CCD
+    intensity that population and vote share predict
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[e^{0.61}]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:msup><mml:mi>e</mml:mi><mml:mn>0.61</mml:mn></mml:msup></mml:math></alternatives></inline-formula>),
+    although this coefficient is only marginally significant
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[\chi^2_1 = 3.22]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msubsup><mml:mi>χ</mml:mi><mml:mn>1</mml:mn><mml:mn>2</mml:mn></mml:msubsup><mml:mo>=</mml:mo><mml:mn>3.22</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.073]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.073</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    The city and La Plata are the two least Peronist units in the
+    region, so the negative Peronist coefficient in M2 is largely
+    picking up the higher concentration of CCDs in the two capitals. The
+    victim rate is positively associated with CCD intensity (M4,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[\chi^2_1 = 7.29]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msubsup><mml:mi>χ</mml:mi><mml:mn>1</mml:mn><mml:mn>2</mml:mn></mml:msubsup><mml:mo>=</mml:mo><mml:mn>7.29</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.007]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.007</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    and M4 has the lowest AIC of the six models. The differences in AIC
+    among M2–M5 are small, however, and in the full model (M5) none of
+    the covariates besides population is individually distinguishable
+    from zero.</p>
+    <p>The unit-level quasi-Poisson regression of the M2 specification
+    gives a dispersion parameter of <inline-formula><alternatives>
+    <tex-math><![CDATA[\phi = 0.71]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>ϕ</mml:mi><mml:mo>=</mml:mo><mml:mn>0.71</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    meaning that the unit counts vary somewhat less around the model’s
+    predictions than a Poisson model assumes. The Poisson standard
+    errors are therefore not too small, and the Peronist coefficient
+    remains significant at this level (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.015]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.015</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).</p>
+  </sec>
+  <sec id="monte-carlo-tests">
+    <title>Monte Carlo tests</title>
+    <p><xref alt="Table 5" rid="tbl-gba-mc">Table 5</xref> summarizes
+    the Monte Carlo tests for the null model (M0), the political model
+    (M2), and the model with the lowest AIC (M4). Under the null
+    hypothesis that CCD intensity is proportional to population density,
+    the densest third of the units contains 76 corroborated CCDs,
+    compared with an average of 88.5 across the simulations
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.037]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.037</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>
+    for fewer CCDs than expected). This confirms the elasticity below 1
+    estimated above. The two capitals together contain 69 CCDs, compared
+    with 60 expected, but this excess is not significant
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.085]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.085</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    The deviance across all 21 units is also not significant
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.17]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.17</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    and none of the covariates is significantly correlated with the
+    units’ ratios of observed to expected CCDs.</p>
+    <fig id="tbl-gba-mc">
+      <caption><p>Table 5: Monte Carlo p-values for Greater Buenos Aires
+      (999 simulations from each model)</p></caption>
+      <table-wrap>
+        <table>
+          <colgroup>
+            <col width="25%" />
+            <col width="25%" />
+            <col width="25%" />
+            <col width="25%" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Test</th>
+              <th>M0 (H1)</th>
+              <th>M2 (H2)</th>
+              <th>M4 (best AIC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>A. Densest third of units: fewer CCDs than
+              expected</td>
+              <td>0.037</td>
+              <td>0.42</td>
+              <td>0.42</td>
+            </tr>
+            <tr>
+              <td>B. Deviance across all 21 units</td>
+              <td>0.17</td>
+              <td>0.88</td>
+              <td>0.93</td>
+            </tr>
+            <tr>
+              <td>C. Capitals: more CCDs than expected</td>
+              <td>0.085</td>
+              <td>0.17</td>
+              <td>0.35</td>
+            </tr>
+            <tr>
+              <td>D. Correlation with Peronist share</td>
+              <td>0.92</td>
+              <td>0.94</td>
+              <td>0.87</td>
+            </tr>
+            <tr>
+              <td>D. Correlation with Radical share</td>
+              <td>0.30</td>
+              <td>0.54</td>
+              <td>0.88</td>
+            </tr>
+            <tr>
+              <td>D. Correlation with victim rate</td>
+              <td>0.89</td>
+              <td>0.77</td>
+              <td>0.38</td>
+            </tr>
+            <tr>
+              <td>PCF: DCLF test</td>
+              <td>0.002</td>
+              <td>0.004</td>
+              <td>0.003</td>
+            </tr>
+            <tr>
+              <td>PCF: MAD test</td>
+              <td>0.002</td>
+              <td>0.004</td>
+              <td>0.003</td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </fig>
+    <p>The deviance test is not significant because most units are close
+    to their expected counts, so the large departures in a few units are
+    diluted across all 21.
+    <xref alt="Figure 5" rid="fig-gba-units">Figure 5</xref> compares
+    each unit’s observed count with the middle 95% of its simulated
+    counts under the null model. Only one unit falls outside this range.
+    La Plata has 21 corroborated CCDs, compared with 7.7 expected and a
+    simulated range of 3 to 13 (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.001]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.001</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    almost three times what its population would predict. Lomas de
+    Zamorais on the edge of the range with only 3, compared with 7.9
+    expected (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.043]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.043</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    The city has 48 CCDs, slightly fewer than the 52.8 expected, but
+    well within the simulated range of 40 to 64.</p>
+    <fig id="fig-gba-units">
+      <caption><p>Figure 5: Observed number of corroborated CCDs in each
+      unit (points) compared with the expected count (+) and the middle
+      95% of 999 simulations (grey bars) under the null model M0. Red
+      points fall outside the simulated range.</p></caption>
+      <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/figures/10_null_e_unit_counts.png" />
+    </fig>
+    <p>Under M2 and M4, all four unit-level tests are consistent with
+    the simulations, with deviance p-values of 0.88 and 0.93. Once the
+    model allows a non-proportional effect of population and either
+    Peronist share or the victim rate, the counts of CCDs per unit are
+    close to what it predicts.</p>
+  </sec>
+  <sec id="second-order-structure-1">
+    <title>Second-order structure</title>
+    <p>Although the counts per unit are well explained by M2 and M4, the
+    arrangement of CCDs within units is not. For all three models, the
+    observed inhomogeneous pair correlation function lies well above the
+    simulation envelope at short distances, and both global tests reject
+    the model (<inline-formula><alternatives>
+    <tex-math><![CDATA[p \le 0.004]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>≤</mml:mo><mml:mn>0.004</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>;
+    <xref alt="Figure 6" rid="fig-gba-pcf">Figure 6</xref>). CCDs in
+    Greater Buenos Aires are located closer to one another than any of
+    the first-order models predict, which supports H4.</p>
+    <fig id="fig-gba-pcf">
+      <caption><p>Figure 6: Inhomogeneous pair correlation function of
+      the corroborated CCDs in Greater Buenos Aires (red), with the
+      pointwise envelope of 999 simulations from each model (grey).
+      Values above the envelope indicate clustering beyond the model’s
+      intensity.</p></caption>
+      <table-wrap>
+        <table>
+          <colgroup>
+            <col width="50%" />
+            <col width="50%" />
+          </colgroup>
+          <tbody>
+            <tr>
+              <td align="left"><p specific-use="wrapper">
+                <fig id="fig-gba-pcf-null">
+                  <caption><p>(a) Null model (M0)</p></caption>
+                  <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/figures/10_null_h_pcf_envelope.png" />
+                </fig>
+              </p></td>
+              <td align="left"><p specific-use="wrapper">
+                <fig id="fig-gba-pcf-best">
+                  <caption><p>(b) Best-AIC model (M4)</p></caption>
+                  <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/figures/12_best_aic_h_pcf_envelope.png" />
+                </fig>
+              </p></td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </fig>
+    <p>A goodness-of-fit test does not reject the inhomogeneous Thomas
+    cluster process with the same trend as M2
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.86]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.86</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>;
+    <xref alt="Figure 7" rid="fig-gba-thomas">Figure 7</xref>),
+    indicating that it describes this clustering well. The fitted model
+    has a cluster scale of <inline-formula><alternatives>
+    <tex-math><![CDATA[\sigma = 1.0]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>σ</mml:mi><mml:mo>=</mml:mo><mml:mn>1.0</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>
+    km and an average of 6.9 CCDs per cluster. The CCDs therefore tend
+    to occur in groups of around seven centers within roughly a
+    kilometer of a common center, a scale much smaller than any of the
+    21 units. Because the Thomas model accounts for this dependence
+    between points, its standard errors for the trend are larger than
+    those of the Poisson model. Population density remains significant
+    (0.73, 95% CI 0.32–1.15), but the Peronist coefficient does not
+    (-0.15, 95% CI -0.81 to 0.50).</p>
+    <fig id="fig-gba-thomas">
+      <caption><p>Figure 7: Inhomogeneous <inline-formula><alternatives>
+      <tex-math><![CDATA[L]]></tex-math>
+      <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>L</mml:mi></mml:math></alternatives></inline-formula>-function
+      of the corroborated CCDs in Greater Buenos Aires (red) compared
+      with the envelope of 999 simulations from the fitted Thomas
+      cluster process (grey).</p></caption>
+      <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/figures/13_thomas_envelope.png" />
+    </fig>
+  </sec>
+  <sec id="robustness-checks-1">
+    <title>Robustness checks</title>
+    <p>The population elasticity is stable across samples. It is 0.84
+    (95% CI 0.73–0.95) when all 186 CCDs are included and 0.82 when
+    duplicated locations are dropped. The Peronist coefficient in M2 is
+    also similar in both samples (-0.15 and -0.19), but it depends
+    heavily on a single unit. Without La Plata, the unit-level
+    quasi-Poisson coefficient falls from -0.18 to -0.05
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.50]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.50</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    while dropping the city (<inline-formula><alternatives>
+    <tex-math><![CDATA[-0.19]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>−</mml:mi><mml:mn>0.19</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.065]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.065</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>)
+    or the four imputed partidos (<inline-formula><alternatives>
+    <tex-math><![CDATA[-0.22]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>−</mml:mi><mml:mn>0.22</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.012]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.012</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>)
+    changes it little. The Radical share shows the mirror-image pattern.
+    On its own it is positively associated with CCD intensity (0.46 per
+    10 points, <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.002]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.002</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    across 17 units), but this association also disappears without La
+    Plata (0.17, <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.34]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.34</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    In Greater Buenos Aires, the only political signal in the data is
+    the excess of CCDs in La Plata, a provincial capital with a
+    relatively low Peronist vote.</p>
+    <p>There is little evidence of spatial dependence between units once
+    population and Peronist share are accounted for. Moran’s I of the
+    quasi-Poisson residuals is -0.18 (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.46]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.46</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    and none of the Lagrange multiplier tests for lag or error
+    dependence are significant at the 5% level. In the linear models of
+    the log CCD rate, the Peronist coefficient is not significant in any
+    specification (OLS, SAR, SEM or SLX).</p>
+  </sec>
+  <sec id="police-stations-in-the-city-of-buenos-aires-1">
+    <title>Police stations in the City of Buenos Aires</title>
+    <p>Of the 50 mapped Federal Police stations, 27 became CCDs and 23
+    did not
+    (<xref alt="Figure 8" rid="fig-gba-stations">Figure 8</xref>). The
+    two groups are similar: the stations that became CCDs were on
+    average 6.2 km from Plaza de Mayo, compared with 6.1 km for the
+    others. None of the tests finds evidence that the converted stations
+    were selected from particular parts of the city. The difference
+    between the <inline-formula><alternatives>
+    <tex-math><![CDATA[K]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>K</mml:mi></mml:math></alternatives></inline-formula>-functions
+    of the converted and other stations lies within the random-labelling
+    envelope (DCLF <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.96]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.96</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    and the estimated probability of conversion does not vary
+    significantly across the city (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.92]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.92</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>
+    with a 1.5 km bandwidth, 0.94 with 1 km and 0.91 with 2.5 km).
+    Neighboring stations are no more likely than distant ones to share
+    the same status (Moran’s I = -0.15, <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.95]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.95</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    In the logistic regressions, the odds that a station became a CCD do
+    not change with its distance to Plaza de Mayo (odds ratio 1.00 per
+    km, 95% CI 0.87–1.16, <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.95]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.95</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    the size of its Voronoi cell (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.80]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.80</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    or its position along an east–west or north–south axis
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.78]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.78</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    Dropping the four geocoded stations does not change any of these
+    conclusions, as all p-values remain above 0.48. In the city, the CCD
+    stations look like a random draw from the stations that already
+    existed. The location of these CCDs is explained by the location of
+    the existing police network, with no additional spatial selection
+    within it.</p>
+    <fig id="fig-gba-stations">
+      <caption><p>Figure 8: Federal Police stations in the City of
+      Buenos Aires in 1976. Left: stations that became CCDs (red) and
+      those that did not (grey). Right: difference between the
+      <inline-formula><alternatives>
+      <tex-math><![CDATA[K]]></tex-math>
+      <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mi>K</mml:mi></mml:math></alternatives></inline-formula>-functions
+      of converted and other stations (red), with the envelope of 999
+      random relabellings (grey).</p></caption>
+      <table-wrap>
+        <table>
+          <colgroup>
+            <col width="50%" />
+            <col width="50%" />
+          </colgroup>
+          <tbody>
+            <tr>
+              <td align="left"><p specific-use="wrapper">
+                <fig id="fig-gba-stations-map">
+                  <caption><p>(a) Station locations</p></caption>
+                  <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/figures/comisarias_map.png" />
+                </fig>
+              </p></td>
+              <td align="left"><p specific-use="wrapper">
+                <fig id="fig-gba-stations-k">
+                  <caption><p>(b) Random-labelling test</p></caption>
+                  <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/figures/comisarias_kdiff.png" />
+                </fig>
+              </p></td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </fig>
+  </sec>
+  <sec id="summary">
+    <title>Summary</title>
+    <p>In Greater Buenos Aires, the evidence rejects H1 meaning that CCD
+    intensity rises with population density, but less than
+    proportionally, so the densest units have fewer CCDs per resident
+    than population alone would predict. The evidence for H2 is weak.
+    Peronist share has a negative rather than positive association with
+    CCD intensity, and this association reflects La Plata alone. The
+    evidence for H3 is mixed. The capitals have more CCDs than expected,
+    but the excess is concentrated in La Plata rather than in the city,
+    and in the city the CCDs that operated in police stations simply
+    follow the existing station network. Finally, the evidence supports
+    H4. CCDs cluster at a scale of about a kilometer, much more than any
+    of the unit-level covariates explain.</p>
+  </sec>
+</sec>
+<sec id="results-tucumán">
+  <title>Results: Tucumán</title>
+  <sec id="first-order-models-2">
+    <title>First-order models</title>
+    <p><xref alt="Table 6" rid="tbl-tuc-models">Table 6</xref> reports
+    the estimated coefficients of models M0–M7. As in Greater Buenos
+    Aires, CCD intensity rises less than proportionally with population
+    density. The elasticity in M1 is 0.88 (95% CI 0.79–0.97), and a
+    likelihood-ratio test of M1 against M0 rejects strict
+    proportionality (<inline-formula><alternatives>
+    <tex-math><![CDATA[\chi^2_1 = 6.51]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msubsup><mml:mi>χ</mml:mi><mml:mn>1</mml:mn><mml:mn>2</mml:mn></mml:msubsup><mml:mo>=</mml:mo><mml:mn>6.51</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.011]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.011</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).</p>
+    <fig id="tbl-tuc-models">
+      <caption><p>Table 6: Inhomogeneous Poisson models for Tucumán (77
+      corroborated CCDs)</p></caption>
+      <table-wrap>
+        <table>
+          <colgroup>
+            <col width="7%" />
+            <col width="12%" />
+            <col width="12%" />
+            <col width="12%" />
+            <col width="12%" />
+            <col width="12%" />
+            <col width="12%" />
+            <col width="12%" />
+            <col width="12%" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th></th>
+              <th align="center">M0</th>
+              <th align="center">M1</th>
+              <th align="center">M2</th>
+              <th align="center">M3</th>
+              <th align="center">M4</th>
+              <th align="center">M5</th>
+              <th align="center">M6</th>
+              <th align="center">M7</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>log population density</td>
+              <td align="center">1 (fixed)</td>
+              <td align="center">0.88***</td>
+              <td align="center">1.06***</td>
+              <td align="center">0.95***</td>
+              <td align="center">0.86***</td>
+              <td align="center">0.84***</td>
+              <td align="center">0.76***</td>
+              <td align="center">0.44***</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td align="center"></td>
+              <td align="center">[0.79, 0.97]</td>
+              <td align="center">[0.87, 1.25]</td>
+              <td align="center">[0.60, 1.30]</td>
+              <td align="center">[0.76, 0.95]</td>
+              <td align="center">[0.45, 1.23]</td>
+              <td align="center">[0.66, 0.86]</td>
+              <td align="center">[0.20, 0.67]</td>
+            </tr>
+            <tr>
+              <td>Peronist share (per 10 points)</td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center">0.59*</td>
+              <td align="center">0.72*</td>
+              <td align="center"></td>
+              <td align="center">0.72*</td>
+              <td align="center"></td>
+              <td align="center">-0.96**</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center">[0.09, 1.10]</td>
+              <td align="center">[0.12, 1.33]</td>
+              <td align="center"></td>
+              <td align="center">[0.07, 1.36]</td>
+              <td align="center"></td>
+              <td align="center">[-1.64, -0.28]</td>
+            </tr>
+            <tr>
+              <td>Capital (San Miguel de Tucumán)</td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center">0.79</td>
+              <td align="center"></td>
+              <td align="center">1.25</td>
+              <td align="center"></td>
+              <td align="center"></td>
+            </tr>
+            <tr>
+              <td></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center">[-1.34, 2.92]</td>
+              <td align="center"></td>
+              <td align="center">[-1.13, 3.64]</td>
+              <td align="center"></td>
+              <td align="center"></td>
+            </tr>
+            <tr>
+              <td>log victims per 100,000</td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center">0.44*</td>
+              <td align="center">0.45*</td>
+              <td align="center"></td>
+              <td align="center"></td>
+            </tr>
+            <tr>
+              <td></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center">[0.09, 0.80]</td>
+              <td align="center">[0.05, 0.85]</td>
+              <td align="center"></td>
+              <td align="center"></td>
+            </tr>
+            <tr>
+              <td>Distance to Famaillá (per 10 km)</td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center">-0.67***</td>
+              <td align="center">-0.80***</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center"></td>
+              <td align="center">[-0.83, -0.51]</td>
+              <td align="center">[-1.00, -0.61]</td>
+            </tr>
+            <tr>
+              <td>Log-likelihood</td>
+              <td align="center">-415</td>
+              <td align="center">-412</td>
+              <td align="center">-409</td>
+              <td align="center">-409</td>
+              <td align="center">-408</td>
+              <td align="center">-406</td>
+              <td align="center">-369</td>
+              <td align="center">-366</td>
+            </tr>
+            <tr>
+              <td>AIC</td>
+              <td align="center">832</td>
+              <td align="center">827</td>
+              <td align="center">824</td>
+              <td align="center">825</td>
+              <td align="center">822</td>
+              <td align="center">822</td>
+              <td align="center">744</td>
+              <td align="center">739</td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+      <p><named-content content-type="small"><italic>Note:</italic>
+      Coefficients are on the log scale, with 95% confidence intervals
+      in brackets. Significance from Wald tests: * p &lt; 0.05, ** p
+      &lt; 0.01, *** p &lt; 0.001. Stars for log population density test
+      whether the coefficient differs from 0; the test of strict
+      proportionality (a coefficient of 1) is the likelihood-ratio test
+      of M1 against M0, p = 0.011. The distance coefficient is estimated
+      per kilometer and shown here multiplied by 10.</named-content></p>
+    </fig>
+    <p>Unlike in Greater Buenos Aires, Peronist share enters M2 with a
+    positive coefficient, the direction H2 predicts
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[\chi^2_1 = 5.57]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msubsup><mml:mi>χ</mml:mi><mml:mn>1</mml:mn><mml:mn>2</mml:mn></mml:msubsup><mml:mo>=</mml:mo><mml:mn>5.57</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.018]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.018</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    Each additional 10 percentage points of Peronist vote is associated
+    with about 80% higher CCD intensity (<inline-formula><alternatives>
+    <tex-math><![CDATA[e^{0.59} \approx 1.81]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msup><mml:mi>e</mml:mi><mml:mn>0.59</mml:mn></mml:msup><mml:mo>≈</mml:mo><mml:mn>1.81</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    and once Peronist share is included, the population elasticity is no
+    longer distinguishable from 1. The capital indicator does not
+    improve the fit (M3, <inline-formula><alternatives>
+    <tex-math><![CDATA[\chi^2_1 = 0.52]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msubsup><mml:mi>χ</mml:mi><mml:mn>1</mml:mn><mml:mn>2</mml:mn></mml:msubsup><mml:mo>=</mml:mo><mml:mn>0.52</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.47]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.47</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    The victim rate is positively associated with CCD intensity (M4,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[\chi^2_1 = 6.71]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msubsup><mml:mi>χ</mml:mi><mml:mn>1</mml:mn><mml:mn>2</mml:mn></mml:msubsup><mml:mo>=</mml:mo><mml:mn>6.71</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.010]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.010</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    and in the full model (M5) Peronist share and the victim rate both
+    remain significant.</p>
+    <p>The models with distance to Famaillá fit far better than any of
+    the others. Adding distance to M1 reduces the AIC from 827 to 744
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[\chi^2_1 = 84.7]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msubsup><mml:mi>χ</mml:mi><mml:mn>1</mml:mn><mml:mn>2</mml:mn></mml:msubsup><mml:mo>=</mml:mo><mml:mn>84.7</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p < 0.001]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>&lt;</mml:mo><mml:mn>0.001</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    M7, which also includes Peronist share, has the lowest AIC of all
+    eight models. CCD intensity falls by about half for every 10 km
+    farther from Famaillá (<inline-formula><alternatives>
+    <tex-math><![CDATA[e^{-0.67} \approx 0.51]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msup><mml:mi>e</mml:mi><mml:mrow><mml:mi>−</mml:mi><mml:mn>0.67</mml:mn></mml:mrow></mml:msup><mml:mo>≈</mml:mo><mml:mn>0.51</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>
+    in M6). Once distance to Famaillá is accounted for, the sign of the
+    Peronist coefficient reverses. In M7, each additional 10 points of
+    Peronist vote is associated with about 60% <italic>lower</italic>
+    CCD intensity (<inline-formula><alternatives>
+    <tex-math><![CDATA[e^{-0.96} \approx 0.38]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msup><mml:mi>e</mml:mi><mml:mrow><mml:mi>−</mml:mi><mml:mn>0.96</mml:mn></mml:mrow></mml:msup><mml:mo>≈</mml:mo><mml:mn>0.38</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>;
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[\chi^2_1 = 7.36]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:msubsup><mml:mi>χ</mml:mi><mml:mn>1</mml:mn><mml:mn>2</mml:mn></mml:msubsup><mml:mo>=</mml:mo><mml:mn>7.36</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.007]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.007</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>
+    against M6). The departamentos around Famaillá are among the most
+    Peronist in the province, so the positive coefficient in M2 appears
+    to reflect their proximity to the operation’s base rather than their
+    vote. As discussed in the hypotheses, Famaillá lies at the center of
+    the main cluster of CCDs, so these models describe how concentrated
+    the centers were around the operation rather than providing an
+    independent test.</p>
+    <p>The unit-level quasi-Poisson regression of the M2 specification
+    gives a dispersion parameter of <inline-formula><alternatives>
+    <tex-math><![CDATA[\phi = 2.59]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>ϕ</mml:mi><mml:mo>=</mml:mo><mml:mn>2.59</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>.
+    Unlike in Greater Buenos Aires, the unit counts vary considerably
+    more than a Poisson model assumes, so the Poisson standard errors
+    are too small by a factor of about 1.6. Once this is accounted for,
+    the Peronist coefficient is no longer significant (0.57 per 10
+    points, <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.21]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.21</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).</p>
+  </sec>
+  <sec id="monte-carlo-tests-1">
+    <title>Monte Carlo tests</title>
+    <p><xref alt="Table 7" rid="tbl-tuc-mc">Table 7</xref> summarizes
+    the Monte Carlo tests for the null model (M0), the political model
+    (M2), and the model with the lowest AIC (M7). Under the null
+    hypothesis, the deviance across all 11 units is far larger than in
+    the simulations (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.003]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.003</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    so the population-only model clearly fails to reproduce the
+    distribution of CCDs across departamentos. The provincial capital
+    contains 24 CCDs, compared with 33.5 expected, which is
+    significantly fewer than its population would predict
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.023]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.023</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    The densest third of the units shows no significant departure
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.35]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.35</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    because the capital’s deficit is offset by Famaillá, which is also
+    in this group.</p>
+    <fig id="tbl-tuc-mc">
+      <caption><p>Table 7: Monte Carlo p-values for Tucumán (999
+      simulations from each model)</p></caption>
+      <table-wrap>
+        <table>
+          <colgroup>
+            <col width="17%" />
+            <col width="28%" />
+            <col width="28%" />
+            <col width="28%" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Test</th>
+              <th align="center">M0 (H1)</th>
+              <th align="center">M2 (H2)</th>
+              <th align="center">M7 (best AIC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>A. Densest third of units: fewer CCDs than
+              expected</td>
+              <td align="center">0.35</td>
+              <td align="center">0.76</td>
+              <td align="center">0.40</td>
+            </tr>
+            <tr>
+              <td>B. Deviance across all 11 units</td>
+              <td align="center">0.003</td>
+              <td align="center">0.036</td>
+              <td align="center">0.64</td>
+            </tr>
+            <tr>
+              <td>C. Capital: fewer CCDs than expected</td>
+              <td align="center">0.023</td>
+              <td align="center">0.77</td>
+              <td align="center">0.81</td>
+            </tr>
+            <tr>
+              <td>D. Correlation with Peronist share</td>
+              <td align="center">0.21</td>
+              <td align="center">0.79</td>
+              <td align="center">0.75</td>
+            </tr>
+            <tr>
+              <td>D. Correlation with Radical share</td>
+              <td align="center">0.21</td>
+              <td align="center">0.50</td>
+              <td align="center">0.15</td>
+            </tr>
+            <tr>
+              <td>D. Correlation with victim rate</td>
+              <td align="center">0.26</td>
+              <td align="center">0.30</td>
+              <td align="center">0.046</td>
+            </tr>
+            <tr>
+              <td>PCF: DCLF test</td>
+              <td align="center">0.004</td>
+              <td align="center">0.005</td>
+              <td align="center">0.15</td>
+            </tr>
+            <tr>
+              <td>PCF: MAD test</td>
+              <td align="center">0.005</td>
+              <td align="center">0.003</td>
+              <td align="center">0.10</td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </fig>
+    <p><xref alt="Figure 9" rid="fig-tuc-units">Figure 9</xref> compares
+    each unit’s observed count with its simulated range under the null
+    model. Famaillá has 16 corroborated CCDs, compared with 5.2 expected
+    and a simulated range of 1 to 10 (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.001]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.001</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    about three times what its population would predict. Its neighbors
+    Leales (6 observed, 2.7 expected, <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.047]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.047</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>)
+    and Monteros (11 observed, 6.1 expected,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.049]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.049</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>)
+    also have more CCDs than expected. The capital falls below its
+    simulated range of 25 to 42.</p>
+    <fig id="fig-tuc-units">
+      <caption><p>Figure 9: Observed number of corroborated CCDs in each
+      Tucumán departamento (points) compared with the expected count (+)
+      and the middle 95% of 999 simulations (grey bars) under the null
+      model M0. Red points fall outside the simulated
+      range.</p></caption>
+      <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/tucuman/figures/10_null_e_unit_counts.png" />
+    </fig>
+    <p>Adding Peronist share (M2) brings the capital’s count in line
+    with the model, but the deviance test still rejects it
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.036]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.036</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    Only M7 reproduces the counts across all units
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.64]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.64</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    Under M7, the ratio of observed to expected CCDs is negatively
+    correlated with the victim rate (<inline-formula><alternatives>
+    <tex-math><![CDATA[\rho = -0.74]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>ρ</mml:mi><mml:mo>=</mml:mo><mml:mi>−</mml:mi><mml:mn>0.74</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.046]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.046</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>):
+    the departamentos where M7 overestimates the number of CCDs tend to
+    be the ones with more documented victims.</p>
+  </sec>
+  <sec id="second-order-structure-2">
+    <title>Second-order structure</title>
+    <p>Under the null and political models, the observed pair
+    correlation function lies above the simulation envelope, and both
+    global tests reject the models (<inline-formula><alternatives>
+    <tex-math><![CDATA[p \le 0.005]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>≤</mml:mo><mml:mn>0.005</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>;
+    <xref alt="Figure 10" rid="fig-tuc-pcf">Figure 10</xref>). Under M7,
+    however, the observed function stays within the envelope at nearly
+    all distances, meaning that the real CCDs are no more clustered than
+    patterns simulated from M7, and neither global test rejects the
+    model (DCLF <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.15]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.15</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>,
+    MAD <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.10]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.10</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    In Tucumán, the apparent clustering of CCDs is largely explained by
+    their concentration around Famaillá. Once intensity is allowed to
+    decline with distance from the operation’s base, the centers are no
+    closer together than that pattern alone would produce. This differs
+    from Greater Buenos Aires, where clustering remained under every
+    first-order model.</p>
+    <fig id="fig-tuc-pcf">
+      <caption><p>Figure 10: Inhomogeneous pair correlation function of
+      the corroborated CCDs in Tucumán (red), with the pointwise
+      envelope of 999 simulations from each model (grey).</p></caption>
+      <table-wrap>
+        <table>
+          <colgroup>
+            <col width="50%" />
+            <col width="50%" />
+          </colgroup>
+          <tbody>
+            <tr>
+              <td align="left"><p specific-use="wrapper">
+                <fig id="fig-tuc-pcf-null">
+                  <caption><p>(a) Null model (M0)</p></caption>
+                  <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/tucuman/figures/10_null_h_pcf_envelope.png" />
+                </fig>
+              </p></td>
+              <td align="left"><p specific-use="wrapper">
+                <fig id="fig-tuc-pcf-best">
+                  <caption><p>(b) Best-AIC model (M7)</p></caption>
+                  <graphic mimetype="image" mime-subtype="png" xlink:href="outputs/tucuman/figures/12_best_aic_h_pcf_envelope.png" />
+                </fig>
+              </p></td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </fig>
+    <p>For comparison with Greater Buenos Aires, I also fit the Thomas
+    cluster process with the M2 trend, which does not include distance
+    to Famaillá. Its goodness-of-fit test does not reject the model
+    (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.64]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.64</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    The fitted clusters are larger and more spread out than in Greater
+    Buenos Aires, with an average of 5.1 CCDs per cluster and a cluster
+    scale of <inline-formula><alternatives>
+    <tex-math><![CDATA[\sigma = 4.4]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>σ</mml:mi><mml:mo>=</mml:mo><mml:mn>4.4</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>
+    km. As in Greater Buenos Aires, once the clustering is accounted
+    for, the Peronist coefficient is no longer significant (0.63, 95% CI
+    -0.70 to 1.96).</p>
+  </sec>
+  <sec id="robustness-checks-2">
+    <title>Robustness checks</title>
+    <p>The main results hold when all 81 CCDs are included or duplicated
+    locations are dropped. The Peronist coefficient in M2 is 0.58 and
+    0.57 in these samples, and in M7 it remains negative (-0.99 and
+    -0.94), with distance to Famaillá about as strong as in the main
+    sample. At the unit level, the positive Peronist association depends
+    on Famaillá: without it, the quasi-Poisson coefficient falls from
+    0.57 to 0.31 (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.41]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.41</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    while dropping the capital leaves it unchanged (0.72,
+    <inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.22]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.22</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>).
+    The Radical share is not significantly associated with CCD intensity
+    in any specification. Finally, there is no evidence of residual
+    spatial dependence between units. Moran’s I of the quasi-Poisson
+    residuals is -0.04 (<inline-formula><alternatives>
+    <tex-math><![CDATA[p = 0.67]]></tex-math>
+    <mml:math display="inline" xmlns:mml="http://www.w3.org/1998/Math/MathML"><mml:mrow><mml:mi>p</mml:mi><mml:mo>=</mml:mo><mml:mn>0.67</mml:mn></mml:mrow></mml:math></alternatives></inline-formula>),
+    none of the Lagrange multiplier tests are significant, and the
+    Peronist coefficient is not significant in any of the linear spatial
+    models.</p>
+  </sec>
+  <sec id="summary-1">
+    <title>Summary</title>
+    <p>In Tucumán, the evidence again rejects H1. The departamentos
+    around Famaillá have far more CCDs than their population would
+    predict, and the provincial capital has fewer. The evidence for H2
+    is again weak. Peronist share is positively associated with CCD
+    intensity in the simplest model, but this association does not
+    survive accounting for overdispersion or clustering, disappears
+    without Famaillá, and reverses once distance to Famaillá is
+    included. The capital indicator provides no support for H3, since
+    the capital has fewer CCDs than expected rather than more. The
+    concentration of centers around the command post of Operativo
+    Independencia, however, is the strongest pattern in the province. H4
+    is supported under the population and political models. Unlike in
+    Greater Buenos Aires, though, the clustering in Tucumán is largely
+    accounted for by the concentration of centers around Famaillá.</p>
+  </sec>
+</sec>
+<sec id="discussion-and-conclusion">
+  <title>Discussion and Conclusion</title>
+  <sec id="comparing-the-two-regions">
+    <title>Comparing the two regions</title>
+    <p><xref alt="Table 8" rid="tbl-compare">Table 8</xref> summarizes
+    the main results for both regions. Despite their differences in
+    size, density and the timing of the repression, the two regions
+    share several patterns. In both, CCD intensity rises with population
+    density but less than proportionally and the largest departure from
+    the population-only model is a single unit with roughly three times
+    the CCDs its population would predict. Peronist share is associated
+    with CCD intensity in both regions, but in opposite directions, and
+    in neither case does the association survive the robustness checks.
+    The main difference between the regions lies in their second-order
+    structure. In Greater Buenos Aires, CCDs cluster at a scale of about
+    a kilometer under every first-order model, while in Tucumán the
+    clustering disappears once intensity is allowed to decline with
+    distance from Famaillá.</p>
+    <fig id="tbl-compare">
+      <caption><p>Table 8: Main results for the two
+      regions</p></caption>
+      <table-wrap>
+        <table>
+          <colgroup>
+            <col width="23%" />
+            <col width="38%" />
+            <col width="38%" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th></th>
+              <th align="center">Greater Buenos Aires</th>
+              <th align="center">Tucumán</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Corroborated CCDs</td>
+              <td align="center">164</td>
+              <td align="center">77</td>
+            </tr>
+            <tr>
+              <td>Population elasticity (M1)</td>
+              <td align="center">0.82 [0.70, 0.93]</td>
+              <td align="center">0.88 [0.79, 0.97]</td>
+            </tr>
+            <tr>
+              <td>Peronist share (M2, per 10 points)</td>
+              <td align="center">-0.18 [-0.34, -0.02]</td>
+              <td align="center">0.59 [0.09, 1.10]</td>
+            </tr>
+            <tr>
+              <td>Peronist effect robust?</td>
+              <td align="center">No: disappears without La Plata or with
+              the capital indicator</td>
+              <td align="center">No: disappears with overdispersion or
+              without Famaillá, and reverses with distance to
+              Famaillá</td>
+            </tr>
+            <tr>
+              <td>Unit with the largest excess (observed vs. expected
+              under M0)</td>
+              <td align="center">La Plata (21 vs. 7.7)</td>
+              <td align="center">Famaillá (16 vs. 5.2)</td>
+            </tr>
+            <tr>
+              <td>Capital(s) under M0</td>
+              <td align="center">69 vs. 60 expected (p = 0.085)</td>
+              <td align="center">24 vs. 33.5 expected (fewer, p =
+              0.023)</td>
+            </tr>
+            <tr>
+              <td>Clustering beyond the best-AIC model (PCF, DCLF)</td>
+              <td align="center">Yes (p = 0.003)</td>
+              <td align="center">No (p = 0.15)</td>
+            </tr>
+            <tr>
+              <td>Thomas cluster scale and size (M2 trend)</td>
+              <td align="center">1.0 km, 6.9 CCDs</td>
+              <td align="center">4.4 km, 5.1 CCDs</td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </fig>
+  </sec>
+  <sec id="final-conclusion">
+    <title>Final Conclusion</title>
+    <p>The results suggest that the locations of the CCDs did not simply
+    follow the population. In both regions the densest areas, the city
+    of Buenos Aires and San Miguel de Tucumán, have fewer CCDs per
+    resident than the rest of the region. One explanation lies in where
+    the centers were set up. Most operated inside existing police
+    stations, military bases and prisons
+    (<xref alt="Table 1" rid="tbl-ccd-types">Table 1</xref>), and the
+    analysis of the 1976 police stations in the city of Buenos Aires
+    shows that, given where the stations were, the ones that became CCDs
+    were spread across the city at random. A network of police stations
+    is organized by jurisdiction rather than in strict proportion to
+    residents, and sparsely populated areas still need stations. If the
+    regime turned existing facilities into detention centers, the number
+    of centers would grow more slowly than the population, as observed.
+    The number of CCDs also says nothing about their size. A single
+    large center in a dense area could hold far more detainees than
+    several small ones elsewhere, so a lower number of centers per
+    resident in the densest areas does not imply less repression
+    there.</p>
+    <p>The results provide little support for the idea that CCDs were
+    placed according to the political ideology of an area, at least as
+    measured by the 1973 Peronist vote. The association has opposite
+    signs in the two regions, and in each case it is driven by a single
+    unit whose importance has another explanation. In Greater Buenos
+    Aires, the negative coefficient reflects La Plata, a provincial
+    capital with a relatively low Peronist vote, and disappears once the
+    capitals are accounted for. In Tucumán, the positive coefficient
+    reflects the strongly Peronist rural departamentos around Famaillá
+    and reverses once their proximity to the operation’s base is
+    accounted for. This does not mean that political targeting played no
+    role. As Pion-Berlin &amp; Lopez
+    (<xref alt="1991" rid="ref-pion-berlin_victims_1991" ref-type="bibr">1991</xref>)
+    show, the regime targeted union members and political activists
+    rather than Peronist voters as a whole, and an aggregate vote share
+    is a poor proxy for where those people lived and worked.</p>
+    <p>The strongest patterns point instead to the organization of the
+    repressive apparatus itself. The two units with the largest excesses
+    of CCDs are both places with a specific role in that apparatus. La
+    Plata was the seat of the provincial government and one of the areas
+    Directive 404/75 named for the “main effort” of the offensive
+    (<xref alt="Montero, 2026" rid="ref-montero_ejercito_2026" ref-type="bibr">Montero,
+    2026</xref>), and Famaillá was the command post of Operativo
+    Independencia
+    (<xref alt="Cattaneo, 2022" rid="ref-cattaneo_arquitectura_2022" ref-type="bibr">Cattaneo,
+    2022</xref>). The concentration of centers around Famaillá is by far
+    the best predictor of CCD locations in Tucumán, though, as noted
+    above, the fit of this model is partly built in. These findings are
+    consistent with Bautista et al.
+    (<xref alt="2023" rid="ref-bautista_geography_2023" ref-type="bibr">2023</xref>),
+    who find that proximity to pre-existing military bases predicted
+    repression in Chile. The clustering of CCDs at a scale of about a
+    kilometer in Greater Buenos Aires is also consistent with the
+    qualitative literature, which describes the centers as organized
+    into circuits run by specific forces rather than as independent
+    sites
+    (<xref alt="Cattaneo, 2018" rid="ref-cattaneo_trayectorias_2018" ref-type="bibr">Cattaneo,
+    2018</xref>;
+    <xref alt="Rosignoli, 2020" rid="ref-rosignoli_administracion_2020" ref-type="bibr">Rosignoli,
+    2020</xref>).</p>
+    <p>The initial conclusion, then, is that the CCDs did not simply
+    track where people lived, but they also did not consistently track
+    the political ideology of an area. They appear instead to reflect
+    the geography of the repressive apparatus, such as the existing
+    police and military facilities and the places from which the
+    repression was commanded.</p>
+  </sec>
+  <sec id="limitations">
+    <title>Limitations</title>
+    <p>These conclusions are subject to several limitations.</p>
+    <p>First, the registry of CCDs is incomplete, and the RUVTE itself
+    attributes much of the underreporting of victims to fear and to
+    limited access to the justice system in rural and marginalized areas
+    (<xref alt="El Cronista, 2016" rid="ref-el_cronista_segun_2016" ref-type="bibr">El
+    Cronista, 2016</xref>). If CCDs in some areas were less likely to be
+    documented, the observed pattern reflects documentation as well as
+    repression. This may affect Tucumán in particular, where many
+    centers were in rural areas.</p>
+    <p>Second, the number of units is small, 21 in Greater Buenos Aires
+    and 11 in Tucumán. This limits the power of the unit-level tests,
+    and several of the main results depend on a single unit.</p>
+    <p>Third, population and vote share are only measured for whole
+    units, so the models assume they are uniform within each unit. This
+    prevents the covariates from explaining any variation within units,
+    and some of the clustering detected by the pair correlation function
+    may reflect where people actually lived within a unit rather than
+    the organization of the repression.</p>
+    <p>Fourth, the distance to Famaillá was chosen for its historical
+    role, but because Famaillá lies at the center of the main cluster of
+    CCDs, the models that include it describe the concentration of
+    centers rather than testing an independent explanation.</p>
+    <p>Fifth, the political covariates come from the 1973 election,
+    three years before the coup. Peronist vote share is an imperfect
+    proxy for the groups the regime targeted, the share had to be
+    imputed for four partidos in Greater Buenos Aires, and the Radical
+    share is available for only 17 of the 21 units.</p>
+    <p>Finally, each CCD is counted equally regardless of its size or
+    how long it operated, and the analysis of police stations covers
+    only the Federal Police in the city of Buenos Aires.</p>
+  </sec>
+  <sec id="next-steps">
+    <title>Next steps</title>
+    <p>There are several ways we could extend the analysis to better
+    test these conclusions:</p>
+    <list list-type="bullet">
+      <list-item>
+        <p><bold>Map the repressive infrastructure across both
+        regions.</bold> The test of the police stations in the city
+        could be extended to the provincial police stations of the
+        Conurbano and to the military bases and units of both regions.
+        This would allow the infrastructure explanation to be tested as
+        a covariate in the point process models rather than inferred
+        from the residuals.</p>
+      </list-item>
+      <list-item>
+        <p><bold>Add the military jurisdictions.</bold> The boundaries
+        of the military zones, subzones and areas, and the force
+        responsible for each CCD, would make it possible to test whether
+        centers cluster within jurisdictions and around their command
+        posts.</p>
+      </list-item>
+      <list-item>
+        <p><bold>Use finer population data.</bold> Population counts
+        from the 1970 and 1980 censuses at the level of census tracts
+        would let the null model vary within units and separate
+        clustering due to population from clustering due to the
+        repression.</p>
+      </list-item>
+      <list-item>
+        <p><bold>Add time and size.</bold> Dates of operation would
+        separate the centers of the 1975 operation in Tucumán from those
+        set up after the coup. The number of detainees held at each
+        center could enter the analysis as a mark, so that large centers
+        count for more than small ones.</p>
+      </list-item>
+      <list-item>
+        <p><bold>Model the circuits directly.</bold> Records of detainee
+        transfers between centers, from survivor testimony and court
+        cases, would allow the circuits described in the literature to
+        be modeled as a network.</p>
+      </list-item>
+      <list-item>
+        <p><bold>Measure the targeted groups more directly.</bold>
+        Locations of factories, sugar mills, unions, and universities,
+        and the occupations of the victims, would capture the groups the
+        regime targeted better than aggregate vote shares.</p>
+      </list-item>
+      <list-item>
+        <p><bold>Test the Famaillá result.</bold> Comparing the fit of
+        distance to Famaillá with the fit of distance to many other
+        locations would show whether Famaillá stands out because of its
+        historical role or simply because it lies near the densest part
+        of the pattern.</p>
+      </list-item>
+      <list-item>
+        <p><bold>Extend to other regions.</bold> Córdoba, Rosario and
+        Bahía Blanca were also priority areas of the repression
+        (<xref alt="Montero, 2026" rid="ref-montero_ejercito_2026" ref-type="bibr">Montero,
+        2026</xref>;
+        <xref alt="Rosignoli, 2015" rid="ref-rosignoli_archaeology_2015" ref-type="bibr">Rosignoli,
+        2015</xref>), and would show whether the patterns found here
+        hold elsewhere.</p>
+      </list-item>
+    </list>
+  </sec>
+</sec>
+</body>
+
+<back>
+<ref-list>
+  <title>References</title>
+  <ref id="ref-poblaciones_centros_nodate">
+    <element-citation>
+      <person-group person-group-type="author">
+        <string-name>Poblaciones</string-name>
+      </person-group>
+      <article-title>Centros clandestinos de detención</article-title>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-19">2026</year><month>11</month><day>19</day></date-in-citation>
+      <uri>https://poblaciones.org/2019/06/28/centros-clandestinos-de-detencion/</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-lupu_social_2009">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Lupu</surname><given-names>Noam</given-names></name>
+        <name><surname>Stokes</surname><given-names>Susan C.</given-names></name>
+      </person-group>
+      <article-title>The Social Bases of Political Parties in Argentina, 1912-2003</article-title>
+      <source>Latin American Research Review</source>
+      <publisher-name>The Latin American Studies Association</publisher-name>
+      <year iso-8601-date="2009">2009</year>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-19">2026</year><month>11</month><day>19</day></date-in-citation>
+      <volume>44</volume>
+      <issue>1</issue>
+      <issn>0023-8791</issn>
+      <uri>https://www.jstor.org/stable/20488169</uri>
+      <fpage>58</fpage>
+      <lpage>87</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-aguila_ultima_2023">
+    <element-citation>
+      <person-group person-group-type="author">
+        <name><surname>Águila</surname><given-names>Gabriela</given-names></name>
+      </person-group>
+      <article-title>La última dictadura militar argentina</article-title>
+      <source>Nueva Sociedad  Democracia y política en América Latina</source>
+      <year iso-8601-date="2023-12">2023</year><month>12</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-19">2026</year><month>11</month><day>19</day></date-in-citation>
+      <uri>https://www.nuso.org/articulo/308-la-ultima-dictadura-militar-argentina/</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-rossi_peronism_2022">
+    <element-citation publication-type="chapter">
+      <person-group person-group-type="author">
+        <name><surname>Rossi</surname><given-names>Federico M.</given-names></name>
+      </person-group>
+      <article-title>Peronism</article-title>
+      <source>The Wiley-Blackwell Encyclopedia of Social and Political Movements</source>
+      <publisher-name>John Wiley &amp; Sons, Ltd</publisher-name>
+      <year iso-8601-date="2022">2022</year>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-19">2026</year><month>11</month><day>19</day></date-in-citation>
+      <isbn>978-0-470-67487-1</isbn>
+      <uri>https://onlinelibrary.wiley.com/doi/abs/10.1002/9780470674871.wbespm366.pub2</uri>
+      <pub-id pub-id-type="doi">10.1002/9780470674871.wbespm366.pub2</pub-id>
+      <fpage>1</fpage>
+      <lpage>4</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-marongiu_politicas_2006">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Marongiu</surname><given-names>Federico</given-names></name>
+      </person-group>
+      <article-title>Políticas de shock en la agonía del estado peronista: El Rodrigazo y el Mondelliazo&lt;BR&gt;[Shock policies in the agony of the Peronist state: The Rodrigazo and the Mondelliazo]</article-title>
+      <source>MPRA Paper</source>
+      <publisher-name>University Library of Munich, Germany</publisher-name>
+      <year iso-8601-date="2006-07">2006</year><month>07</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-19">2026</year><month>11</month><day>19</day></date-in-citation>
+      <uri>https://ideas.repec.org//p/pra/mprapa/6338.html</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-gomes_actitudes_2026">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Gomes</surname><given-names>Gabriela</given-names></name>
+        <name><surname>Robertini</surname><given-names>Camillo</given-names></name>
+      </person-group>
+      <article-title>Actitudes sociales en dictadura: Entre la oposición y la resistencia. Argentina (1976-1983)</article-title>
+      <source>Sociohistórica</source>
+      <year iso-8601-date="2026-03">2026</year><month>03</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-19">2026</year><month>11</month><day>19</day></date-in-citation>
+      <issue>57</issue>
+      <issn>1852-1606</issn>
+      <uri>https://www.sociohistorica.fahce.unlp.edu.ar/article/view/SHe273</uri>
+      <pub-id pub-id-type="doi">10.24215/18521606e273</pub-id>
+      <fpage>e273</fpage>
+      <lpage>e273</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-kaiser_argentinas_2015">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Kaiser</surname><given-names>Susana</given-names></name>
+      </person-group>
+      <article-title>Argentina’s Trials: New Ways of Writing Memory</article-title>
+      <source>Latin American Perspectives</source>
+      <year iso-8601-date="2015-05">2015</year><month>05</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-19">2026</year><month>11</month><day>19</day></date-in-citation>
+      <volume>42</volume>
+      <issue>3</issue>
+      <issn>0094-582X, 1552-678X</issn>
+      <uri>https://journals.sagepub.com/doi/10.1177/0094582X15570885</uri>
+      <pub-id pub-id-type="doi">10.1177/0094582X15570885</pub-id>
+      <fpage>193</fpage>
+      <lpage>206</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-franco_final_2020">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Franco</surname><given-names>Marina</given-names></name>
+      </person-group>
+      <article-title>El final del silencio. Dictadura, sociedad y derechos humanos en la transición (Argentina, 1979-1983)</article-title>
+      <source>Prismas - Revista de historia intelectual</source>
+      <year iso-8601-date="2020-06">2020</year><month>06</month>
+      <volume>24</volume>
+      <pub-id pub-id-type="doi">10.48160/18520499prismas24.1157</pub-id>
+      <fpage>345</fpage>
+      <lpage>347</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-comision_nacional_sobre_la_desaparicion_de_personas_conadep_nunca_1986">
+    <element-citation publication-type="book">
+      <person-group person-group-type="author">
+        <string-name>Comisión Nacional sobre la Desaparición de Personas (CONADEP)</string-name>
+      </person-group>
+      <source>Nunca más : The report of the Argentine National Commission on the Disappeared ; with an introduction by Ronald Dworkin</source>
+      <publisher-name>New York : Farrar, Straus, Giroux</publisher-name>
+      <year iso-8601-date="1986">1986</year>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-19">2026</year><month>11</month><day>19</day></date-in-citation>
+      <isbn>978-0-374-22350-2</isbn>
+      <uri>http://archive.org/details/nuncamsreportofa0000arge</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-noauthor_registro_2022">
+    <element-citation>
+      <article-title>Registro Unificado de Víctimas del Terrorismo de Estado</article-title>
+      <source>Argentina.gob.ar</source>
+      <year iso-8601-date="2022-06">2022</year><month>06</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-19">2026</year><month>11</month><day>19</day></date-in-citation>
+      <uri>https://www.argentina.gob.ar/derechoshumanos/ANM/rutve</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-junta_electoral_de_la_provincia_de_buenos_aires_elecciones_1973">
+    <element-citation publication-type="report">
+      <person-group person-group-type="author">
+        <string-name>Junta Electoral de la Provincia de Buenos Aires</string-name>
+      </person-group>
+      <article-title>Elecciones 11 de marzo de 1973</article-title>
+      <publisher-name>Junta Electoral de la Provincia de Buenos Aires</publisher-name>
+      <publisher-loc>La Plata</publisher-loc>
+      <year iso-8601-date="1973">1973</year>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-23">2026</year><month>11</month><day>23</day></date-in-citation>
+      <uri>https://www.juntaelectoral.gba.gov.ar/resultados/poranio/1973.pdf</uri>
+      <fpage>158</fpage>
+      <lpage></lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-observatorio_del_conurbano_bonaerense_universidad_nacional_de_general_sarmiento_poblacion_nodate">
+    <element-citation>
+      <person-group person-group-type="author">
+        <string-name>Observatorio del Conurbano Bonaerense; Universidad Nacional de General Sarmiento</string-name>
+      </person-group>
+      <article-title>Población de los Partidos de la Región Metropolitana de Buenos Aires por partido según sexo, 1869–2022</article-title>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-23">2026</year><month>11</month><day>23</day></date-in-citation>
+      <uri>https://observatorioconurbano.ungs.edu.ar/wp-content/uploads/074-Poblacion-de-los-Partidos-de-la-RMBA-1869-2022.pdf</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-instituto_nacional_de_estadistica_y_censos_indec_localidades_nodate">
+    <element-citation publication-type="report">
+      <person-group person-group-type="author">
+        <string-name>Instituto Nacional de Estadística y Censos (INDEC)</string-name>
+      </person-group>
+      <article-title>Localidades con mil y más habitantes: Total del país</article-title>
+      <publisher-name>INDEC</publisher-name>
+      <publisher-loc>Buenos Aires</publisher-loc>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-23">2026</year><month>11</month><day>23</day></date-in-citation>
+      <uri>https://biblioteca.indec.gob.ar/bases/minde/1c1980e9.pdf</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-noauthor_partido_2026">
+    <element-citation>
+      <article-title>Partido de General Sarmiento</article-title>
+      <source>Wikipedia, la enciclopedia libre</source>
+      <year iso-8601-date="2026-10">2026</year><month>10</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-23">2026</year><month>11</month><day>23</day></date-in-citation>
+      <uri>https://es.wikipedia.org/wiki/Partido_de_General_Sarmiento</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-noauthor_demografiarea_2026">
+    <element-citation>
+      <article-title>Demografía del área Metropolitana de Buenos Aires</article-title>
+      <source>Wikipedia, la enciclopedia libre</source>
+      <year iso-8601-date="2026-10">2026</year><month>10</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-23">2026</year><month>11</month><day>23</day></date-in-citation>
+      <uri>https://es.wikipedia.org/wiki/Demograf%C3%ADa_del_%C3%81rea_Metropolitana_de_Buenos_Aires</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-direccion_nacional_de_datos_e_informacion_publica_single-field_mode_jefatura_de_gabinete_de_ministros_argentina_departamentos_2026">
+    <element-citation>
+      <person-group person-group-type="author">
+        <string-name>Dirección Nacional de Datos e Información Pública (single-field mode); Jefatura de Gabinete de Ministros, Argentina</string-name>
+      </person-group>
+      <article-title>Departamentos</article-title>
+      <publisher-name>datos.gob.ar, Servicio de Normalización de Datos Geográficos (Georef)</publisher-name>
+      <year iso-8601-date="2026-11">2026</year><month>11</month>
+      <uri>https://apis.datos.gob.ar/georef/api/v2.0/departamentos.geojson</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-calveiro_poder_1998">
+    <element-citation publication-type="book">
+      <person-group person-group-type="author">
+        <name><surname>Calveiro</surname><given-names>Pilar</given-names></name>
+      </person-group>
+      <source>Poder y desaparición: Los campos de concentración en Argentina</source>
+      <publisher-name>Colihue</publisher-name>
+      <publisher-loc>Buenos Aires</publisher-loc>
+      <year iso-8601-date="1998">1998</year>
+      <isbn>978-950-581-185-4</isbn>
+    </element-citation>
+  </ref>
+  <ref id="ref-feld_adentro_2019">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Feld</surname><given-names>Claudia</given-names></name>
+      </person-group>
+      <article-title>El “adentro” y el “afuera” durante el cautiverio en la ESMA. Apuntes para repensar la desaparición forzada de personas</article-title>
+      <source>Sociohistórica</source>
+      <year iso-8601-date="2019-09">2019</year><month>09</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-24">2026</year><month>11</month><day>24</day></date-in-citation>
+      <issue>44</issue>
+      <issn>1852-1606</issn>
+      <uri>https://www.sociohistorica.fahce.unlp.edu.ar/article/view/SHe087</uri>
+      <pub-id pub-id-type="doi">10.24215/18521606e087</pub-id>
+      <fpage>e087</fpage>
+      <lpage>e087</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-noauthor_informe_2015">
+    <element-citation>
+      <article-title>Informe de investigación sobre víctimas del accionar represivo ilegal del Estado: Desaparición forzada y asesinato. Centros clandestinos de detención y otros lugares de reclusión clandestina</article-title>
+      <source>Argentina.gob.ar</source>
+      <year iso-8601-date="2015-06">2015</year><month>06</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-24">2026</year><month>11</month><day>24</day></date-in-citation>
+      <uri>https://www.argentina.gob.ar/derechoshumanos/ANM/ruvte/2015</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-el_cronista_segun_2016">
+    <element-citation>
+      <person-group person-group-type="author">
+        <string-name>El Cronista</string-name>
+      </person-group>
+      <article-title>Según un organismo oficial, hay 6348 casos registrados de desaparecidos en la dictadura</article-title>
+      <source>El Cronista</source>
+      <year iso-8601-date="2016-11">2016</year><month>11</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-24">2026</year><month>11</month><day>24</day></date-in-citation>
+      <uri>https://www.cronista.com/economia-politica/segun-un-organismo-oficial-hay-6348-casos-registrados-de-desaparecidos-en-la-dictadura/</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-noauthor_sitios_2017">
+    <element-citation>
+      <article-title>Sitios de Memoria</article-title>
+      <source>Argentina.gob.ar</source>
+      <year iso-8601-date="2017-08">2017</year><month>08</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-24">2026</year><month>11</month><day>24</day></date-in-citation>
+      <uri>https://www.argentina.gob.ar/derechoshumanos/sitiosdememoria/centrosclandestinos</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-cattaneo_arquitectura_2022">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Cattaneo</surname><given-names>Constanza</given-names></name>
+      </person-group>
+      <article-title>Arquitectura para disciplinar. Reconstruyendo el funcionamiento de la base militar de Santa Lucia, Tucumán-Argentina. (1975-1983)</article-title>
+      <source>Revista del Museo de Antropología</source>
+      <year iso-8601-date="2022-12">2022</year><month>12</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-24">2026</year><month>11</month><day>24</day></date-in-citation>
+      <volume>15</volume>
+      <issue>3</issue>
+      <issn>1852-4826</issn>
+      <uri>https://revistas.unc.edu.ar/index.php/antropologia/article/view/36085</uri>
+      <pub-id pub-id-type="doi">10.31048/1852.4826.v15.n3.36085</pub-id>
+      <fpage>07</fpage>
+      <lpage>20</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-montero_ejercito_2026">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Montero</surname><given-names>María Lorena</given-names></name>
+      </person-group>
+      <article-title>El Ejército y la Armada en la estructura represiva a escala local : Bahía Blanca durante la última dictadura militar argentina</article-title>
+      <source>Perspectivas Bonaerenses. Revista de Humanidades y Ciencias Sociales de la provincia de Buenos Aires</source>
+      <year iso-8601-date="2026-06">2026</year><month>06</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-25">2026</year><month>11</month><day>25</day></date-in-citation>
+      <volume>1</volume>
+      <issue>2</issue>
+      <issn>3072-9408</issn>
+      <uri>https://perspectivasbonaerenses.cic.gba.gob.ar/index.php/revista/article/view/73</uri>
+      <pub-id pub-id-type="doi">10.5281/zenodo.20848585</pub-id>
+      <fpage>280</fpage>
+      <lpage>301</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-rosignoli_archaeology_2015">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Rosignoli</surname><given-names>Bruno Alessandro</given-names></name>
+      </person-group>
+      <article-title>Archaeology of State Terrorism: Exploring the Territorial Strategies of Clandestine Repression in Argentina (1976–1983)</article-title>
+      <source>Archaeologies</source>
+      <publisher-name>Springer</publisher-name>
+      <year iso-8601-date="2015-09">2015</year><month>09</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-25">2026</year><month>11</month><day>25</day></date-in-citation>
+      <volume>11</volume>
+      <issn>1555-8622</issn>
+      <uri>https://ri.conicet.gov.ar/items/60618aa4-91d5-4b85-9a89-e300ac7fa541</uri>
+      <fpage>144</fpage>
+      <lpage>168</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-cattaneo_trayectorias_2018">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Cattaneo</surname><given-names>Constanza</given-names></name>
+      </person-group>
+      <article-title>Trayectorias de un espacio de reclusión. La ex Alcaidía de Roque Sáenz Peña – Chaco</article-title>
+      <source>Urbania. Revista latinoamericana de arqueología e historia de las ciudades</source>
+      <year iso-8601-date="2018">2018</year>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-25">2026</year><month>11</month><day>25</day></date-in-citation>
+      <volume>7</volume>
+      <uri>https://www.aacademica.org/urbania/64</uri>
+      <fpage>21</fpage>
+      <lpage>46</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-ministerio_de_justicia_y_derechos_humanos_de_la_nacion_responsabilidad_2015">
+    <element-citation publication-type="book">
+      <person-group person-group-type="author">
+        <string-name>Ministerio de Justicia y Derechos Humanos de la Nación</string-name>
+      </person-group>
+      <source>Responsabilidad empresarial en delitos de lesa humanidad: Represión a trabajadores durante el terrorismo de Estado</source>
+      <publisher-name>Infojus, Ministerio de Justicia y Derechos Humanos de la Nación</publisher-name>
+      <publisher-loc>Buenos Aires</publisher-loc>
+      <year iso-8601-date="2015">2015</year>
+      <uri>https://www.argentina.gob.ar/sites/default/files/empresas_tomo_1-digital_infojus.pdf</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-pion-berlin_victims_1991">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Pion-Berlin</surname><given-names>David</given-names></name>
+        <name><surname>Lopez</surname><given-names>George A.</given-names></name>
+      </person-group>
+      <article-title>Of Victims and Executioners: Argentine State Terror, 1975-1979</article-title>
+      <source>International Studies Quarterly</source>
+      <publisher-name>[Oxford University Press, The International Studies Association]</publisher-name>
+      <year iso-8601-date="1991">1991</year>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-25">2026</year><month>11</month><day>25</day></date-in-citation>
+      <volume>35</volume>
+      <issue>1</issue>
+      <issn>0020-8833</issn>
+      <uri>https://www.jstor.org/stable/2600389</uri>
+      <pub-id pub-id-type="doi">10.2307/2600389</pub-id>
+      <fpage>63</fpage>
+      <lpage>86</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-alvarez_represion_2022">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Álvarez</surname><given-names>Gonzalo Pérez</given-names></name>
+        <name><surname>Narváez</surname><given-names>Natalí</given-names></name>
+      </person-group>
+      <article-title>Represión estatal y sindical contra la lucha obrera: La huelga de Hipasam (1975) y Guilford (1976). Sierra Grande y Comodoro Rivadavia, Patagonia argentina</article-title>
+      <source>Sociohistórica</source>
+      <year iso-8601-date="2022-03">2022</year><month>03</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-26">2026</year><month>11</month><day>26</day></date-in-citation>
+      <issue>49</issue>
+      <issn>1852-1606</issn>
+      <uri>https://www.sociohistorica.fahce.unlp.edu.ar/article/view/she157</uri>
+      <pub-id pub-id-type="doi">10.24215/18521606e157</pub-id>
+      <fpage>e157</fpage>
+      <lpage>e157</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-scharpf_ideology_2018">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Scharpf</surname><given-names>Adam</given-names></name>
+      </person-group>
+      <article-title>Ideology and state terror: How officer beliefs shaped repression during Argentina’s ‘Dirty War’</article-title>
+      <source>Journal of Peace Research</source>
+      <publisher-name>Sage Publications, Inc.</publisher-name>
+      <year iso-8601-date="2018">2018</year>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-26">2026</year><month>11</month><day>26</day></date-in-citation>
+      <volume>55</volume>
+      <issue>2</issue>
+      <issn>0022-3433</issn>
+      <uri>https://www.jstor.org/stable/48596166</uri>
+      <fpage>206</fpage>
+      <lpage>221</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-scharpf_international_2023">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Scharpf</surname><given-names>Adam</given-names></name>
+        <name><surname>GLÄßEL</surname><given-names>Christian</given-names></name>
+        <name><surname>Edwards</surname><given-names>Pearce</given-names></name>
+      </person-group>
+      <article-title>International Sports Events and Repression in Autocracies: Evidence from the 1978 FIFA World Cup</article-title>
+      <source>American Political Science Review</source>
+      <year iso-8601-date="2023-08">2023</year><month>08</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-26">2026</year><month>11</month><day>26</day></date-in-citation>
+      <volume>117</volume>
+      <issue>3</issue>
+      <issn>0003-0554, 1537-5943</issn>
+      <uri>https://www.cambridge.org/core/journals/american-political-science-review/article/abs/international-sports-events-and-repression-in-autocracies-evidence-from-the-1978-fifa-world-cup/19FA0D5B0DD55259AA6A3E4FEBB7978A</uri>
+      <pub-id pub-id-type="doi">10.1017/S0003055422000958</pub-id>
+      <fpage>909</fpage>
+      <lpage>926</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-bautista_geography_2023">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Bautista</surname><given-names>Maria Angélica</given-names></name>
+        <name><surname>González</surname><given-names>Felipe</given-names></name>
+        <name><surname>Martínez</surname><given-names>Luis R.</given-names></name>
+        <name><surname>Muñoz</surname><given-names>Pablo</given-names></name>
+        <name><surname>Prem</surname><given-names>Mounu</given-names></name>
+      </person-group>
+      <article-title>The Geography of Repression and Opposition to Autocracy</article-title>
+      <source>American Journal of Political Science</source>
+      <year iso-8601-date="2023">2023</year>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-11-26">2026</year><month>11</month><day>26</day></date-in-citation>
+      <volume>67</volume>
+      <issue>1</issue>
+      <issn>1540-5907</issn>
+      <uri>https://onlinelibrary.wiley.com/doi/abs/10.1111/ajps.12614</uri>
+      <pub-id pub-id-type="doi">10.1111/ajps.12614</pub-id>
+      <fpage>101</fpage>
+      <lpage>118</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-noauthor_decreto_1958">
+    <element-citation>
+      <article-title>Decreto Reglamentario 6580/1958 - POLICIA FEDERAL</article-title>
+      <source>Argentina.gob.ar</source>
+      <year iso-8601-date="1958-04">1958</year><month>04</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-12-04">2026</year><month>12</month><day>04</day></date-in-citation>
+      <uri>https://www.argentina.gob.ar/normativa/nacional/norma-183747/actualizacion</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-noauthor_datos_nodate">
+    <element-citation>
+      <article-title>Datos abiertos de la Ciudad de Buenos Aires</article-title>
+      <source>Buenos Aires Data</source>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-12-04">2026</year><month>12</month><day>04</day></date-in-citation>
+      <uri>https://data.buenosaires.gob.ar/</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-noauthor_policia_nodate">
+    <element-citation>
+      <article-title>Policia federal</article-title>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-12-04">2026</year><month>12</month><day>04</day></date-in-citation>
+      <uri>http://lascomisarias.blogspot.com/p/policia-federal.html</uri>
+    </element-citation>
+  </ref>
+  <ref id="ref-rosignoli_administracion_2020">
+    <element-citation publication-type="chapter">
+      <person-group person-group-type="author">
+        <name><surname>Rosignoli</surname><given-names>Bruno Alessandro</given-names></name>
+      </person-group>
+      <article-title>La administración de lo clandestino. Revisitando las relaciones entre circuitos represivos y estrategias de disposición final a escala local (Rosario 1976-1983)</article-title>
+      <source>Arqueología de la dictadura en Latinoamérica y Europa</source>
+      <publisher-name>British Archaeological Reports Publishing</publisher-name>
+      <year iso-8601-date="2020">2020</year>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-12-09">2026</year><month>12</month><day>09</day></date-in-citation>
+      <isbn>978-1-4073-5654-9</isbn>
+      <uri>https://bicyt.conicet.gov.ar/fichas/produccion/en/12277892</uri>
+      <fpage>112</fpage>
+      <lpage>126</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-baddeley_spatial_2015">
+    <element-citation publication-type="book">
+      <person-group person-group-type="author">
+        <name><surname>Baddeley</surname><given-names>Adrian</given-names></name>
+        <name><surname>Rubak</surname><given-names>Ege</given-names></name>
+        <name><surname>Turner</surname><given-names>Rolf</given-names></name>
+      </person-group>
+      <source>Spatial Point Patterns: Methodology and Applications with R</source>
+      <publisher-name>Chapman; Hall/CRC</publisher-name>
+      <publisher-loc>New York</publisher-loc>
+      <year iso-8601-date="2015-11">2015</year><month>11</month>
+      <isbn>978-0-429-16170-4</isbn>
+      <pub-id pub-id-type="doi">10.1201/b19708</pub-id>
+    </element-citation>
+  </ref>
+</ref-list>
+<fn-group>
+  <fn id="fn1">
+    <label>1</label><p>The only available 1970 figure for General
+    Sarmiento counts the residents of its urbanized localities, so its
+    1973 estimate is about 1% too low.</p>
+  </fn>
+</fn-group>
+</back>
+
+<!-- (F2ED4C6E)[nb-1]:/home/jupyter-ag2635/final_project/old/showcase.qmd -->
+
+</article>
